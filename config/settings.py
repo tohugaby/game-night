@@ -1,0 +1,75 @@
+"""Réglages Django du site « Organisateur de soirée jeux ».
+
+Tout ce qui change selon l'environnement passe par des variables d'environnement
+(voir .env.example) : rien de secret dans le code.
+"""
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+
+# --- Workflow n8n -------------------------------------------------------------
+# HYPOTHÈSE : l'URL du webhook n'est pas encore connue.
+# Vide ou "mock" = réponse d'exemple intégrée (démo sans n8n).
+N8N_WEBHOOK_URL = os.environ.get("N8N_WEBHOOK_URL", "mock").strip()
+# En-tête d'authentification optionnel, si le nœud Webhook est protégé (Header Auth).
+N8N_WEBHOOK_AUTH_HEADER = os.environ.get("N8N_WEBHOOK_AUTH_HEADER", "")  # ex. "X-Api-Key"
+N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")
+# Les appels LLM sont lents : délai max d'attente de la réponse du workflow.
+N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
+
+# Durées proposées dans le formulaire (en minutes).
+PARTY_DURATION_OPTIONS = [90, 120, 180, 240, 300]
+PARTY_DEFAULT_DURATION = 180
+# Modes de saisie proposés : "A" (un texte par joueur), "B" (un texte pour tous), "A+B".
+ENABLED_INPUT_MODES = [m for m in os.environ.get("ENABLED_INPUT_MODES", "A").split(",") if m]
+MAX_PLAYERS = 12
+MAX_TEXT_LENGTH = 1000
+
+INSTALLED_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.staticfiles",
+    "organizer",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+# Pas de base de données pour l'instant (option plus tard : joueurs et historique).
+DATABASES = {}
+
+LANGUAGE_CODE = "fr-fr"
+TIME_ZONE = "Europe/Paris"
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGGING = {
+    "version": 1,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"organizer": {"handlers": ["console"], "level": "INFO"}},
+}

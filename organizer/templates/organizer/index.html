@@ -1,0 +1,64 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organisateur de soirée jeux</title>
+  <link rel="stylesheet" href="{% static 'organizer/style.css' %}">
+</head>
+<body>
+<main>
+  <h1>🎲 Organisateur de soirée jeux</h1>
+  <p class="subtitle">Dites-nous qui vient et ce dont chacun a envie : on vous propose des jeux et un planning.</p>
+
+  <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-max-text="{{ max_text_length }}">
+    {% csrf_token %}
+    <section class="card">
+      <h2>La soirée</h2>
+      <div class="row">
+        <div>
+          <label for="party-date">Date</label>
+          <input type="date" id="party-date" required>
+        </div>
+        <div>
+          <label for="party-start">Heure de début</label>
+          <input type="time" id="party-start" value="20:00">
+        </div>
+        <div>
+          <label for="party-duration">Temps disponible</label>
+          <select id="party-duration">
+            {% for d in durations %}<option value="{{ d.minutes }}"{% if d.selected %} selected{% endif %}>{{ d.label }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Les joueurs</h2>
+      <div class="mode-switch{% if input_modes|length < 2 %} hidden{% endif %}" role="radiogroup" aria-label="Mode de saisie">
+        {% for value, label in input_modes %}<label><input type="radio" name="input_mode" value="{{ value }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>
+        {% endfor %}
+      </div>
+
+      <div id="players"></div>
+      <button type="button" id="add-player">+ Ajouter un joueur</button>
+      <p class="hint" id="players-hint">Écrivez librement : univers, durée, jeux à rejouer ou à essayer… « J'aime tout » convient aussi.</p>
+
+      <div id="organizer-block" class="hidden" style="margin-top:14px">
+        <label for="organizer-text">Message de l'organisateur</label>
+        <textarea id="organizer-text" placeholder="Ex. : Cédric aime tout, Régis veut un jeu court, Giao veut du Cthulhu. Pas trop long pour tout le monde."></textarea>
+        <p class="hint">Nommez les joueurs par leur pseudo, tel qu'il est saisi au-dessus.</p>
+      </div>
+    </section>
+
+    <div id="form-error" class="status error hidden" role="alert"></div>
+    <button type="submit" class="primary" id="submit-btn">Trouver nos jeux</button>
+  </form>
+
+  <section id="result" aria-live="polite" style="margin-top:24px"></section>
+
+  {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
+</main>
+<script src="{% static 'organizer/app.js' %}"></script>
+</body>
+</html>
