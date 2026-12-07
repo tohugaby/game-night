@@ -1,15 +1,10 @@
-{% load static %}<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Organisateur de soirée jeux</title>
-  <link rel="stylesheet" href="{% static 'organizer/style.css' %}">
-</head>
-<body>
-<main>
-  <h1>🎲 Organisateur de soirée jeux</h1>
-  <p class="subtitle">Dites-nous qui vient et ce dont chacun a envie : on vous propose des jeux et un planning.</p>
+{% extends "organizer/base.html" %}
+{% load static %}
+{% block content %}
+  <section class="hero">
+    <h1>Qui joue ce soir&nbsp;?</h1>
+    <p class="subtitle">Dites-nous qui vient et ce dont chacun a envie : on vous propose des jeux et un planning.</p>
+  </section>
 
   <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-max-text="{{ max_text_length }}">
     {% csrf_token %}
@@ -58,7 +53,9 @@
   <section id="result" aria-live="polite" style="margin-top:24px"></section>
 
   {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
-</main>
+{% if prefill %}{{ prefill|json_script:"prefill-data" }}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'organizer/render.js' %}"></script>
 <script src="{% static 'organizer/app.js' %}"></script>
-</body>
-</html>
+{% endblock %}

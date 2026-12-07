@@ -2,8 +2,11 @@ import json
 from unittest import mock
 
 import requests
-from django.test import SimpleTestCase, override_settings
+from django.contrib.auth.models import User
+from django.test import TestCase, override_settings
 from django.urls import reverse
+
+from organizer.models import PartyRequest
 
 VALID = {
     "party": {"date": "2026-12-12", "start_time": "20:00", "total_duration_min": 180},
@@ -16,7 +19,7 @@ VALID = {
 }
 
 
-class PageTests(SimpleTestCase):
+class PageTests(TestCase):
     def test_index(self):
         resp = self.client.get(reverse("organizer:index"))
         self.assertEqual(resp.status_code, 200)
@@ -24,7 +27,7 @@ class PageTests(SimpleTestCase):
 
 
 @override_settings(N8N_WEBHOOK_URL="mock")
-class PlanApiTests(SimpleTestCase):
+class PlanApiTests(TestCase):
     def post(self, data):
         return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
 
@@ -63,7 +66,7 @@ class PlanApiTests(SimpleTestCase):
 
 @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree", N8N_WEBHOOK_AUTH_HEADER="X-Api-Key",
                    N8N_WEBHOOK_AUTH_VALUE="secret")
-class N8nCallTests(SimpleTestCase):
+class N8nCallTests(TestCase):
     def post(self):
         return self.client.post(reverse("organizer:plan"), json.dumps(VALID), content_type="application/json")
 
@@ -86,3 +89,71 @@ class N8nCallTests(SimpleTestCase):
     def test_http_error(self, post):
         post.return_value = mock.Mock(status_code=500, text="boom")
         self.assertEqual(self.post().status_code, 502)
+
+
+@override_settings(N8N_WEBHOOK_URL="mock")
+class ArchiveTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("equipe", password="motdepasse-test")
+
+    def post(self, data=VALID):
+        return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
+
+    def test_successful_request_is_archived(self):
+        resp = self.post()
+        record = PartyRequest.objects.get(pk=resp.json()["archive_id"])
+        self.assertEqual(record.status, PartyRequest.Status.SUCCESS)
+        self.assertEqual(record.nicknames, "Giao, Cédric")
+        self.assertIn("RoboRally", record.game_names)
+        self.assertEqual(record.player_count, 2)
+
+    @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree")
+    @mock.patch("organizer.services.requests.post", side_effect=requests.ConnectionError)
+    def test_failed_request_is_archived_as_error(self, post):
+        self.assertEqual(self.post().status_code, 502)
+        record = PartyRequest.objects.get()
+        self.assertEqual(record.status, PartyRequest.Status.ERROR)
+        self.assertTrue(record.error_message)
+
+    def test_invalid_request_not_archived(self):
+        self.post({**VALID, "players": []})
+        self.assertFalse(PartyRequest.objects.exists())
+
+    def test_archive_requires_login(self):
+        self.post()
+        record = PartyRequest.objects.get()
+        for url in (reverse("organizer:archive"), reverse("organizer:archive_detail", args=[record.pk])):
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 302)
+            self.assertIn(reverse("login"), resp["Location"])
+
+    def test_archive_search_and_detail(self):
+        self.post()
+        other = {**VALID, "players": [{"nickname": "Luc", "text": "un jeu court"}, {"nickname": "Tom", "text": "coopératif"}]}
+        self.post(other)
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("organizer:archive"), {"q": "cthulhu"})
+        self.assertContains(resp, "Giao")
+        self.assertNotContains(resp, "Luc")
+        resp = self.client.get(reverse("organizer:archive"), {"q": "Luc"})
+        self.assertContains(resp, "1 demande trouvée")
+        record = PartyRequest.objects.get(nicknames__contains="Giao")
+        resp = self.client.get(reverse("organizer:archive_detail", args=[record.pk]))
+        self.assertContains(resp, "Relancer cette demande")
+        self.assertContains(resp, "response-data")
+
+    def test_archive_filters_by_date_and_status(self):
+        self.post()
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(reverse("organizer:archive"), {"from": "2026-12-13"}), "0 demande")
+        self.assertContains(self.client.get(reverse("organizer:archive"), {"status": "success"}), "1 demande")
+
+    def test_relaunch_prefills_form(self):
+        record_id = self.post().json()["archive_id"]
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("organizer:index"), {"from": record_id})
+        self.assertContains(resp, 'id="prefill-data"')
+
+    def test_login_page(self):
+        resp = self.client.post(reverse("login"), {"username": "equipe", "password": "motdepasse-test"})
+        self.assertRedirects(resp, reverse("organizer:archive"))

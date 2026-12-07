@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Soirée jeux{% endblock %} · Organisateur de soirée jeux</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'organizer/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'organizer:index' %}">
+    <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <span>Soirée<strong>Jeux</strong></span>
+  </a>
+  <nav>
+    <a href="{% url 'organizer:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Organiser</a>
+    <a href="{% url 'organizer:archive' %}" class="{% if 'archive' in request.resolver_match.url_name %}active{% endif %}">Archive</a>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="nav-btn" title="Déconnexion de {{ user.get_username }}">Déconnexion</button></form>
+    {% endif %}
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>
