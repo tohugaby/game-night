@@ -22,6 +22,9 @@ N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")
 # Les appels LLM sont lents : délai max d'attente de la réponse du workflow.
 N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
 
+# Thème visuel : "jdr" (parchemin et taverne) ou "ludique" (coloré).
+SITE_THEME = os.environ.get("SITE_THEME", "jdr")
+
 # Durées proposées dans le formulaire (en minutes).
 PARTY_DURATION_OPTIONS = [90, 120, 180, 240, 300]
 PARTY_DEFAULT_DURATION = 180
@@ -31,15 +34,22 @@ MAX_PLAYERS = 12
 MAX_TEXT_LENGTH = 1000
 
 INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
     "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
     "django.contrib.staticfiles",
     "organizer",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -50,14 +60,31 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [],
         "APP_DIRS": True,
-        "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "organizer.context_processors.theme",
+            ]
+        },
     },
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Pas de base de données pour l'instant (option plus tard : joueurs et historique).
-DATABASES = {}
+# SQLite suffit pour le projet (archive des demandes). Chemin réglable pour l'hébergement.
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+    }
+}
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "organizer:archive"
+LOGOUT_REDIRECT_URL = "organizer:index"
+ARCHIVE_PAGE_SIZE = 20
 
 LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "Europe/Paris"

@@ -1,0 +1,69 @@
+{% extends "organizer/base.html" %}
+{% block title %}Archive{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{% if theme == "jdr" %}Les chroniques de la taverne{% else %}Archive des soirées{% endif %}</h1>
+  <p class="subtitle">{{ total }} demande{{ total|pluralize }} trouvée{{ total|pluralize }}.</p>
+</section>
+
+<form method="get" class="card filters" role="search">
+  <div class="filter-q">
+    <label for="q">Rechercher</label>
+    <input type="search" id="q" name="q" value="{{ q }}" placeholder="Pseudo, jeu proposé ou mot d'un texte (ex. Cthulhu)">
+  </div>
+  <div>
+    <label for="from">Soirée du</label>
+    <input type="date" id="from" name="from" value="{{ date_from }}">
+  </div>
+  <div>
+    <label for="to">au</label>
+    <input type="date" id="to" name="to" value="{{ date_to }}">
+  </div>
+  <div>
+    <label for="status">Statut</label>
+    <select id="status" name="status">
+      <option value="">Tous</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="primary">Filtrer</button>
+    {% if querystring %}<a href="{% url 'organizer:archive' %}" class="ghost">Effacer</a>{% endif %}
+  </div>
+</form>
+
+{% if page.object_list %}
+<ul class="archive-list">
+  {% for r in page.object_list %}
+  <li>
+    <a class="archive-item card" href="{% url 'organizer:archive_detail' r.pk %}">
+      <div class="archive-date">
+        <span class="day">{{ r.party_date|date:"d" }}</span>
+        <span class="month">{{ r.party_date|date:"M Y" }}</span>
+      </div>
+      <div class="archive-main">
+        <div class="archive-players">{% for p in r.players %}<span class="chip c{{ forloop.counter0 }}">{{ p.nickname }}</span>{% endfor %}</div>
+        <div class="meta">{% if r.game_names %}🎲 {{ r.game_names|truncatechars:120 }}{% elif r.error_message %}{{ r.error_message|truncatechars:120 }}{% else %}Pas de proposition{% endif %}</div>
+      </div>
+      <div class="archive-side">
+        <span class="badge {{ r.status }}">{{ r.get_status_display }}</span>
+        <span class="meta">demandé le {{ r.created_at|date:"d/m/Y H:i" }}</span>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% if page.has_other_pages %}
+<nav class="pager" aria-label="Pages">
+  {% if page.has_previous %}<a class="ghost" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
+  <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="ghost" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Suivant →</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="card empty">
+  <p>Aucune demande pour l'instant{% if querystring %} avec ces filtres{% endif %}.</p>
+  <a class="primary" href="{% url 'organizer:index' %}">Organiser une soirée</a>
+</div>
+{% endif %}
+{% endblock %}

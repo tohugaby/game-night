@@ -37,7 +37,20 @@
     items.forEach((p) => { p.querySelector("button.link").disabled = items.length <= 1; });
   }
   document.getElementById("add-player").addEventListener("click", () => addPlayer());
-  addPlayer(); addPlayer();
+  // Préremplissage depuis une demande archivée (bouton « Relancer »), sinon 2 joueurs vides.
+  const prefillEl = document.getElementById("prefill-data");
+  const prefill = prefillEl ? JSON.parse(prefillEl.textContent) : null;
+  if (prefill && Array.isArray(prefill.players) && prefill.players.length) {
+    prefill.players.forEach((p) => addPlayer(p.nickname, p.text));
+    if (prefill.party) {
+      if (prefill.party.date) document.getElementById("party-date").value = prefill.party.date;
+      if (prefill.party.start_time) document.getElementById("party-start").value = prefill.party.start_time;
+      if (prefill.party.total_duration_min) durationSelect.value = String(prefill.party.total_duration_min);
+    }
+    if (prefill.organizer_text) document.getElementById("organizer-text").value = prefill.organizer_text;
+  } else {
+    addPlayer(); addPlayer();
+  }
 
   // ---------- Mode de saisie (A / B / A+B) ----------
   function currentMode() { return document.querySelector('input[name="input_mode"]:checked').value; }
@@ -103,86 +116,8 @@
     return data;
   }
 
-  // ---------- Affichage du résultat (aucun innerHTML : les textes du LLM sont échappés) ----------
-  function el(tag, attrs, ...children) {
-    const node = document.createElement(tag);
-    Object.entries(attrs || {}).forEach(([k, v]) => { if (v !== null && v !== undefined) node.setAttribute(k, v); });
-    children.flat().forEach((c) => { if (c !== null && c !== undefined && c !== "") node.append(c instanceof Node ? c : String(c)); });
-    return node;
-  }
-  function safeLink(url, text) {
-    try {
-      const u = new URL(url);
-      if (u.protocol === "https:" || u.protocol === "http:") return el("a", { href: u.href, target: "_blank", rel: "noopener noreferrer" }, text);
-    } catch (e) {}
-    return null;
-  }
-  function renderGame(g) {
-    const meta = [];
-    if (g.duration_min) meta.push(g.duration_min + " min de jeu");
-    if (g.rules_explanation_min) meta.push(g.rules_explanation_min + " min de règles");
-    if (g.players_satisfied && g.players_satisfied.length) meta.push("contente : " + g.players_satisfied.join(", "));
-    const links = [g.bgg_url && safeLink(g.bgg_url, "Fiche BGG"), g.buy_url && safeLink(g.buy_url, "Acheter")].filter(Boolean);
-    const linkSpan = el("span", { class: "meta" });
-    links.forEach((l, i) => { if (i) linkSpan.append(" · "); linkSpan.append(l); });
-    return el("div", { class: "game" },
-      el("strong", null, g.name || "(jeu sans nom)"),
-      meta.length ? el("div", { class: "meta" }, meta.join(" · ")) : null,
-      links.length ? linkSpan : null);
-  }
-  function renderProposal(p) {
-    const card = el("article", { class: "card proposal" },
-      el("h3", null, (p.rank ? "#" + p.rank + " " : "") + (p.title || "Proposition")),
-      p.reason ? el("p", { class: "meta" }, p.reason) : null);
-    (p.games || []).forEach((g) => card.append(renderGame(g)));
-    if (p.schedule && p.schedule.length) {
-      const table = el("table", { class: "schedule" });
-      p.schedule.forEach((s) => table.append(el("tr", null,
-        el("td", null, (s.start || "") + (s.end ? " – " + s.end : "")), el("td", null, s.label || s.game || ""))));
-      card.append(el("h4", null, "Planning"), table);
-    }
-    return card;
-  }
-  const PROFILE_FIELDS = [
-    ["themes", "Univers"], ["mode", "Mode"], ["type", "Type"], ["luck", "Hasard"], ["complexity", "Complexité"],
-    ["max_game_duration_min", "Durée max (min)"], ["games_to_replay", "À rejouer"], ["games_to_try", "À essayer"],
-    ["games_to_avoid", "À éviter"], ["personal_note", "Note"],
-  ];
-  function renderProfile(pr) {
-    const items = PROFILE_FIELDS
-      .map(([key, label]) => [label, Array.isArray(pr[key]) ? pr[key].join(", ") : pr[key]])
-      .filter(([, v]) => v !== null && v !== undefined && v !== "");
-    const ul = el("ul", null, items.map(([label, v]) => el("li", null, label + " : " + v)));
-    return el("div", { class: "game" },
-      el("strong", null, pr.nickname || "?"),
-      pr.source_text ? el("div", { class: "meta" }, "« " + pr.source_text + " »") : null,
-      items.length ? ul : el("div", { class: "meta" }, "Aucune préférence particulière."));
-  }
-  function renderResult(data, req) {
-    const box = document.getElementById("result");
-    box.replaceChildren();
-    const proposals = (data && Array.isArray(data.proposals)) ? data.proposals : [];
-    if (!proposals.length) {
-      box.append(el("div", { class: "status error" }, (data && data.message) || "Aucune proposition reçue. Voir la réponse brute ci-dessous."));
-    } else {
-      box.append(el("h2", null, "Nos propositions"));
-      proposals.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).forEach((p) => box.append(renderProposal(p)));
-    }
-    if (data && Array.isArray(data.rejected_requests) && data.rejected_requests.length) {
-      const ul = el("ul", { class: "rejected" });
-      data.rejected_requests.forEach((r) => ul.append(el("li", null, (r.nickname ? r.nickname + " : " : "") + (r.message || ""))));
-      box.append(el("section", { class: "card" }, el("h3", null, "Demandes écartées"), ul));
-    }
-    if (data && Array.isArray(data.player_profiles) && data.player_profiles.length) {
-      const det = el("details", { class: "card" }, el("summary", null, "Ce que l'IA a compris de chaque joueur"));
-      data.player_profiles.forEach((pr) => det.append(renderProfile(pr)));
-      box.append(det);
-    }
-    // Pour vérifier ce qui est envoyé et reçu (utile en démo et au débogage).
-    box.append(
-      el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(req, null, 2))),
-      el("details", null, el("summary", null, "Réponse brute du workflow (JSON)"), el("pre", null, JSON.stringify(data, null, 2))));
-  }
+  const el = window.SoireeRender.el;
+  const renderResult = window.SoireeRender.renderResult;
 
   // ---------- Soumission ----------
   const errBox = document.getElementById("form-error");
@@ -199,7 +134,7 @@
     if (errors.length) return;
 
     const box = document.getElementById("result");
-    box.replaceChildren(el("div", { class: "status loading" }, "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"));
+    box.replaceChildren(el("div", { class: "status loading" }, document.body.classList.contains("theme-jdr") ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"));
     submitBtn.disabled = true;
     try {
       const data = await callApi(req);
