@@ -23,7 +23,7 @@ class PageTests(TestCase):
     def test_index(self):
         resp = self.client.get(reverse("organizer:index"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Trouver nos jeux")
+        self.assertContains(resp, "id=\"submit-btn\"")
 
 
 @override_settings(N8N_WEBHOOK_URL="mock")

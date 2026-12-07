@@ -63,7 +63,7 @@ window.SoireeRender = (function () {
     if (!proposals.length) {
       box.append(el("div", { class: "status error" }, (data && data.message) || "Aucune proposition reçue. Voir la réponse brute ci-dessous."));
     } else {
-      box.append(el("h2", null, "Nos propositions"));
+      box.append(el("h2", null, document.body.classList.contains("theme-jdr") ? "Les quêtes proposées" : "Nos propositions"));
       proposals.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).forEach((p) => box.append(renderProposal(p)));
     }
     if (data && Array.isArray(data.rejected_requests) && data.rejected_requests.length) {
@@ -72,7 +72,7 @@ window.SoireeRender = (function () {
       box.append(el("section", { class: "card" }, el("h3", null, "Demandes écartées"), ul));
     }
     if (data && Array.isArray(data.player_profiles) && data.player_profiles.length) {
-      const det = el("details", { class: "card" }, el("summary", null, "Ce que l'IA a compris de chaque joueur"));
+      const det = el("details", { class: "card" }, el("summary", null, document.body.classList.contains("theme-jdr") ? "Fiches de personnage (ce que l'IA a compris)" : "Ce que l'IA a compris de chaque joueur"));
       data.player_profiles.forEach((pr) => det.append(renderProfile(pr)));
       box.append(det);
     }

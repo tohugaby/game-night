@@ -134,7 +134,7 @@
     if (errors.length) return;
 
     const box = document.getElementById("result");
-    box.replaceChildren(el("div", { class: "status loading" }, "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"));
+    box.replaceChildren(el("div", { class: "status loading" }, document.body.classList.contains("theme-jdr") ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"));
     submitBtn.disabled = true;
     try {
       const data = await callApi(req);

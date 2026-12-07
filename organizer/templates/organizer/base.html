@@ -9,12 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'organizer/style.css' %}">
+  {% if theme == "jdr" %}
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}">
+  {% endif %}
 </head>
-<body>
+<body class="theme-{{ theme }}">
 <header class="topbar">
   <a class="brand" href="{% url 'organizer:index' %}">
     <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span>Soirée<strong>Jeux</strong></span>
+    <span>{% if theme == "jdr" %}La Taverne <strong>des Joueurs</strong>{% else %}Soirée<strong>Jeux</strong>{% endif %}</span>
   </a>
   <nav>
     <a href="{% url 'organizer:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Organiser</a>
@@ -27,7 +31,7 @@
 <main>
 {% block content %}{% endblock %}
 </main>
-<footer class="footer">Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
+<footer class="footer">{% if theme == "jdr" %}⚔ {% endif %}Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,154 @@
+/* Thème « jeu de rôle » : parchemin, cuir, or et taverne. Surcharge style.css. */
+.theme-jdr {
+  --bg: #efe2c4;
+  --card: #fbf3df;
+  --ink: #3a2414;
+  --muted: #7a5c3e;
+  --border: #d8c095;
+  --accent: #8c1c13;       /* rouge sceau de cire */
+  --accent-dark: #5e110b;
+  --gold: #b8892d;
+  --leather: #5b3a21;
+  --red: #8c1c13;
+  --blue: #2c4a6e;
+  --green: #3f6b35;
+  --yellow: #b8892d;
+  --orange: #a3551f;
+  --pink: #7a2f5c;
+  --teal: #2f6a6a;
+  --err: #8c1c13;
+  --radius: 6px;
+  --shadow: 0 1px 0 rgba(91, 58, 33, .15), 0 12px 22px -14px rgba(58, 36, 20, .55);
+  --font-title: "Cinzel", "Trajan Pro", Georgia, serif;
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1.06rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 248, 225, .7), transparent 60%),
+    radial-gradient(ellipse at 0% 100%, rgba(120, 80, 30, .25), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(120, 80, 30, .25), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(120, 80, 30, .025) 0 2px, transparent 2px 5px),
+    var(--bg);
+  background-attachment: fixed;
+}
+.theme-jdr h1 { font-family: "Cinzel Decorative", var(--font-title); font-weight: 700; letter-spacing: .01em; color: var(--leather); }
+.theme-jdr h2, .theme-jdr h3, .theme-jdr h4 { color: var(--leather); letter-spacing: .02em; }
+.theme-jdr a { color: var(--accent); }
+
+/* Barre du haut : bandeau de cuir */
+.theme-jdr .topbar {
+  background: linear-gradient(180deg, #6b4527, #4a2d18);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+  backdrop-filter: none;
+}
+.theme-jdr .brand { color: #f6e7c1; font-family: var(--font-title); font-size: 1.2rem; }
+.theme-jdr .brand strong { color: #e7c46a; }
+.theme-jdr .topbar nav a, .theme-jdr .nav-btn { color: #f6e7c1; font-family: var(--font-title); font-size: .95rem; }
+.theme-jdr .topbar nav a:hover, .theme-jdr .nav-btn:hover { background: rgba(255, 255, 255, .1); }
+.theme-jdr .topbar nav a.active { background: var(--gold); color: #2b1a0c; border-radius: 4px; }
+
+/* Dé à 20 faces à la place du dé à 6 faces */
+.theme-jdr .brand-dice {
+  width: 36px; height: 40px; border-radius: 0; background: linear-gradient(160deg, #c9a14a, #8a6420);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  box-shadow: none; transform: none;
+}
+.theme-jdr .brand-dice i { display: none; }
+.theme-jdr .brand-dice::after {
+  content: "20"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-title); font-weight: 700; font-size: .85rem; color: #2b1a0c;
+}
+.theme-jdr .brand:hover .brand-dice { transform: rotate(360deg); }
+
+/* Cartes : parchemin avec double filet doré */
+.theme-jdr .card {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(150, 105, 45, .16) 100%),
+    var(--card);
+  border: 1px solid var(--border);
+  outline: 1px solid rgba(184, 137, 45, .45);
+  outline-offset: -7px;
+  padding: 24px;
+}
+.theme-jdr .card h2 { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+
+/* Champs : encre sur papier */
+.theme-jdr input[type=text], .theme-jdr input[type=password], .theme-jdr input[type=search],
+.theme-jdr input[type=date], .theme-jdr input[type=time], .theme-jdr select, .theme-jdr textarea {
+  background: #fffaf0; border: 1px solid #cdb284; border-radius: 4px; font-family: inherit; font-size: 1.02rem;
+}
+.theme-jdr textarea { font-style: italic; }
+.theme-jdr input:focus, .theme-jdr select:focus, .theme-jdr textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184, 137, 45, .25); }
+
+/* Joueurs : fiches de personnage avec blason */
+.theme-jdr .player {
+  background: #fffaf0; border: 1px solid var(--border); border-left: 6px double var(--pawn);
+  border-radius: 4px;
+}
+.theme-jdr .player-head::before {
+  /* blason */
+  flex: 0 0 26px; height: 30px; background: linear-gradient(135deg, var(--pawn) 50%, color-mix(in srgb, var(--pawn) 70%, #000) 50%);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+.theme-jdr .player-head input { font-family: var(--font-title); font-weight: 600; }
+
+/* Boutons : sceau de cire et cuir */
+.theme-jdr button, .theme-jdr .primary, .theme-jdr .ghost {
+  border-radius: 4px; font-family: var(--font-title); letter-spacing: .03em;
+  border-color: var(--leather); color: var(--leather); background: transparent;
+}
+.theme-jdr button:hover, .theme-jdr .ghost:hover { background: rgba(91, 58, 33, .08); }
+.theme-jdr .primary {
+  background: linear-gradient(180deg, #a3271c, #7a170f); color: #fbeacc; border: 1px solid #5e110b;
+  box-shadow: 0 3px 0 #4a0d08, inset 0 1px 0 rgba(255, 255, 255, .2); text-shadow: 0 1px 0 rgba(0, 0, 0, .4);
+}
+.theme-jdr .primary:hover { background: linear-gradient(180deg, #b02d21, #841a11); box-shadow: 0 4px 0 #4a0d08, inset 0 1px 0 rgba(255, 255, 255, .2); }
+.theme-jdr .primary:active { box-shadow: 0 1px 0 #4a0d08; }
+.theme-jdr #submit-btn::before { content: "⚔"; }
+.theme-jdr button.link { color: var(--accent); border: none; font-family: inherit; }
+.theme-jdr #add-player { border-style: dashed; }
+.theme-jdr .mode-switch label { border-radius: 4px; border: 1px solid var(--border); }
+
+/* Messages */
+.theme-jdr .status.loading { background: #f3e6c6; color: var(--leather); border: 1px solid var(--border); }
+.theme-jdr .status.loading::before {
+  /* d20 qui roule */
+  background: linear-gradient(160deg, #c9a14a, #8a6420); border-radius: 0; height: 38px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.theme-jdr .status.error { background: #f6dcd2; border: 1px solid #d9a99a; }
+
+/* Résultat : quêtes */
+.theme-jdr .proposal { border: 1px solid var(--border); }
+.theme-jdr .proposal::after {
+  /* sceau de cire numéroté */
+  border-radius: 50% 46% 52% 48%; color: #fbeacc; font-family: var(--font-title);
+  background: radial-gradient(circle at 35% 30%, #b8433a, #6e140d); box-shadow: 0 2px 4px rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(0, 0, 0, .15);
+}
+.theme-jdr #result > h2 + .proposal { border-color: var(--gold); }
+.theme-jdr #result > h2 + .proposal::after {
+  background: radial-gradient(circle at 35% 30%, #e3c06a, #8a6420); color: #2b1a0c; box-shadow: 0 2px 4px rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(0, 0, 0, .12);
+}
+.theme-jdr .game { border-top: 1px solid var(--border); }
+.theme-jdr .game strong { font-family: var(--font-title); }
+.theme-jdr table.schedule td { background: rgba(184, 137, 45, .12); }
+.theme-jdr table.schedule td:first-child { color: var(--accent); font-family: var(--font-title); border-radius: 3px 0 0 3px; }
+.theme-jdr table.schedule td:last-child { border-radius: 0 3px 3px 0; }
+.theme-jdr .rejected li { color: var(--accent); font-style: italic; }
+.theme-jdr details > summary { color: var(--accent); font-family: var(--font-title); }
+.theme-jdr details pre { background: #f3e6c6; }
+
+/* Archive : chroniques */
+.theme-jdr .archive-date {
+  background: linear-gradient(180deg, #6b4527, #4a2d18) !important; color: #f6e7c1; border-radius: 4px;
+  border: 1px solid var(--gold); box-shadow: none;
+}
+.theme-jdr .archive-date .day { font-family: var(--font-title); }
+.theme-jdr .archive-item:hover { transform: translateY(-2px); }
+.theme-jdr .chip { border-radius: 3px; font-family: var(--font-title); font-size: .78rem; letter-spacing: .03em; font-weight: 600; }
+.theme-jdr .chip.c3, .theme-jdr .chip.c11 { background: var(--gold); }
+.theme-jdr .badge { border-radius: 3px; font-family: var(--font-title); font-size: .72rem; }
+.theme-jdr .badge.success { background: #dfe9cf; color: #3f6b35; }
+.theme-jdr .badge.error { background: #f6dcd2; color: var(--accent); }
+.theme-jdr .badge.pending { background: #f3e2b5; color: #7a5a14; }
+.theme-jdr .footer { font-style: italic; }

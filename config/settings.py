@@ -22,6 +22,9 @@ N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")
 # Les appels LLM sont lents : délai max d'attente de la réponse du workflow.
 N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
 
+# Thème visuel : "jdr" (parchemin et taverne) ou "ludique" (coloré).
+SITE_THEME = os.environ.get("SITE_THEME", "jdr")
+
 # Durées proposées dans le formulaire (en minutes).
 PARTY_DURATION_OPTIONS = [90, 120, 180, 240, 300]
 PARTY_DEFAULT_DURATION = 180
@@ -62,6 +65,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "organizer.context_processors.theme",
             ]
         },
     },

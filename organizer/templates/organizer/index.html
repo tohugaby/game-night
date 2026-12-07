@@ -2,14 +2,19 @@
 {% load static %}
 {% block content %}
   <section class="hero">
+    {% if theme == "jdr" %}
+    <h1>Qui rejoint la compagnie ce soir&nbsp;?</h1>
+    <p class="subtitle">Présentez chaque aventurier et ses envies : le maître du jeu vous propose les quêtes de la soirée.</p>
+    {% else %}
     <h1>Qui joue ce soir&nbsp;?</h1>
     <p class="subtitle">Dites-nous qui vient et ce dont chacun a envie : on vous propose des jeux et un planning.</p>
+    {% endif %}
   </section>
 
   <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-max-text="{{ max_text_length }}">
     {% csrf_token %}
     <section class="card">
-      <h2>La soirée</h2>
+      <h2>{% if theme == "jdr" %}📜 La veillée{% else %}La soirée{% endif %}</h2>
       <div class="row">
         <div>
           <label for="party-date">Date</label>
@@ -29,14 +34,14 @@
     </section>
 
     <section class="card">
-      <h2>Les joueurs</h2>
+      <h2>{% if theme == "jdr" %}🛡 La compagnie{% else %}Les joueurs{% endif %}</h2>
       <div class="mode-switch{% if input_modes|length < 2 %} hidden{% endif %}" role="radiogroup" aria-label="Mode de saisie">
         {% for value, label in input_modes %}<label><input type="radio" name="input_mode" value="{{ value }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>
         {% endfor %}
       </div>
 
       <div id="players"></div>
-      <button type="button" id="add-player">+ Ajouter un joueur</button>
+      <button type="button" id="add-player">{% if theme == "jdr" %}+ Recruter un aventurier{% else %}+ Ajouter un joueur{% endif %}</button>
       <p class="hint" id="players-hint">Écrivez librement : univers, durée, jeux à rejouer ou à essayer… « J'aime tout » convient aussi.</p>
 
       <div id="organizer-block" class="hidden" style="margin-top:14px">
@@ -47,7 +52,7 @@
     </section>
 
     <div id="form-error" class="status error hidden" role="alert"></div>
-    <button type="submit" class="primary" id="submit-btn">Trouver nos jeux</button>
+    <button type="submit" class="primary" id="submit-btn">{% if theme == "jdr" %}Lancer les dés du destin{% else %}Trouver nos jeux{% endif %}</button>
   </form>
 
   <section id="result" aria-live="polite" style="margin-top:24px"></section>

@@ -32,6 +32,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/templates/organizer/` : pages (accueil, archive, détail, connexion) ; `style.css` : thème.
 - `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive).
+- `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
 - `config/settings.py` : durées proposées, modes de saisie (`ENABLED_INPUT_MODES`, "A" par défaut), délai max.
 
 ## HYPOTHÈSES (à valider en équipe)
