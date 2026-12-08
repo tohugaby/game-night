@@ -4,3 +4,11 @@ __pycache__/
 db.sqlite3
 staticfiles/
 .venv/
+
+# Données du RAG (trop lourdes, à partager hors dépôt)
+bgg_data/
+*.jsonl
+*.csv
+*.csv.gz
+*.env
+!.env.example

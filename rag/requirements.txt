@@ -1,0 +1,4 @@
+# Dépendances des scripts du RAG (séparées de celles du site Django)
+psycopg[binary]>=3.1
+openai>=1.0
+requests>=2.31   # bgg/bgg_fetch.py

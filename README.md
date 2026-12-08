@@ -61,6 +61,7 @@ Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` 
 - Jeux : choisis par autocomplétion dans la table `games` (fonction `find_games_by_name`), envoyés avec leur `bgg_id`.
 
 ## Base de jeux Supabase (lecture seule)
+- Les scripts qui créent et remplissent cette base sont dans `rag/` (dépendances à part, voir `rag/README.md`).
 - `SUPABASE_DB_URL` : URL Postgres du rôle `site_reader` (créé par `rag/create_site_reader.sql`, après `rag/schema.sql`) :
   `postgresql://site_reader.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`.
 - Le site lit `vocabulary` (cache 10 min, `VOCABULARY_CACHE_SECONDS`) et appelle `find_games_by_name` pour l'autocomplétion.
