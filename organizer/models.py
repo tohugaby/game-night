@@ -13,8 +13,10 @@ class PartyRequest(models.Model):
     created_at = models.DateTimeField("créée le", auto_now_add=True, db_index=True)
     party_date = models.DateField("date de la soirée", db_index=True)
     start_time = models.TimeField("heure de début", null=True, blank=True)
-    total_duration_min = models.PositiveIntegerField("temps disponible (min)")
-    input_mode = models.CharField("mode de saisie", max_length=8)
+    end_time = models.TimeField("heure de fin", null=True, blank=True)
+    # Anciennes demandes (avant le contrat V1 du 8 déc.) : durée choisie dans une liste, mode de saisie.
+    total_duration_min = models.PositiveIntegerField("temps disponible (min)", null=True, blank=True)
+    input_mode = models.CharField("mode de saisie", max_length=8, blank=True)
     player_count = models.PositiveSmallIntegerField("nombre de joueurs")
     # Champs texte dénormalisés pour la recherche (SQLite ne cherche pas bien dans le JSON).
     nicknames = models.CharField("pseudos", max_length=600)

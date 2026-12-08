@@ -11,7 +11,7 @@
     {% endif %}
   </section>
 
-  <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-max-text="{{ max_text_length }}">
+  <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-games-url="{% url 'organizer:games_search' %}" data-max-text="{{ max_text_length }}">
     {% csrf_token %}
     <section class="card">
       <h2>{% if theme == "jdr" %}📜 La veillée{% else %}La soirée{% endif %}</h2>
@@ -22,33 +22,25 @@
         </div>
         <div>
           <label for="party-start">Heure de début</label>
-          <input type="time" id="party-start" value="20:00">
+          <input type="time" id="party-start" value="20:00" required>
         </div>
         <div>
-          <label for="party-duration">Temps disponible</label>
-          <select id="party-duration">
-            {% for d in durations %}<option value="{{ d.minutes }}"{% if d.selected %} selected{% endif %}>{{ d.label }}</option>{% endfor %}
-          </select>
+          <label for="party-end">Heure de fin</label>
+          <input type="time" id="party-end" value="23:30" required>
+          <p class="hint">Après minuit, c'est accepté (ex. 01:00).</p>
         </div>
       </div>
+      <label for="organizer-note" style="margin-top:12px">Note de l'organisateur <span class="optional">(facultatif)</span></label>
+      <textarea id="organizer-note" placeholder="Ex. : on joue chez Régis, la table est petite ; pas trop long pour tout le monde."></textarea>
     </section>
 
     <section class="card">
       <h2>{% if theme == "jdr" %}🛡 La compagnie{% else %}Les joueurs{% endif %}</h2>
-      <div class="mode-switch{% if input_modes|length < 2 %} hidden{% endif %}" role="radiogroup" aria-label="Mode de saisie">
-        {% for value, label in input_modes %}<label><input type="radio" name="input_mode" value="{{ value }}"{% if forloop.first %} checked{% endif %}> {{ label }}</label>
-        {% endfor %}
+      <div class="tabs" role="tablist" aria-label="Joueurs" id="player-tabs">
+        <button type="button" id="add-player" class="tab-add" title="Ajouter un joueur">{% if theme == "jdr" %}+ Recruter un aventurier{% else %}+ Ajouter un joueur{% endif %}</button>
       </div>
-
       <div id="players"></div>
-      <button type="button" id="add-player">{% if theme == "jdr" %}+ Recruter un aventurier{% else %}+ Ajouter un joueur{% endif %}</button>
-      <p class="hint" id="players-hint">Écrivez librement : univers, durée, jeux à rejouer ou à essayer… « J'aime tout » convient aussi.</p>
-
-      <div id="organizer-block" class="hidden" style="margin-top:14px">
-        <label for="organizer-text">Message de l'organisateur</label>
-        <textarea id="organizer-text" placeholder="Ex. : Cédric aime tout, Régis veut un jeu court, Giao veut du Cthulhu. Pas trop long pour tout le monde."></textarea>
-        <p class="hint">Nommez les joueurs par leur pseudo, tel qu'il est saisi au-dessus.</p>
-      </div>
+      <p class="hint">Seuls le pseudo et l'âge sont obligatoires. Ce qui n'est pas rempli compte comme « indifférent ».</p>
     </section>
 
     <div id="form-error" class="status error hidden" role="alert"></div>
@@ -58,6 +50,8 @@
   <section id="result" aria-live="polite" style="margin-top:24px"></section>
 
   {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
+  {% if is_demo_catalog %}<p class="config-bar">Catalogue de démo : l'autocomplétion ne propose qu'une vingtaine de jeux (définir SUPABASE_DB_URL pour chercher dans la base).</p>{% endif %}
+{{ vocabulary|json_script:"vocabulary-data" }}
 {% if prefill %}{{ prefill|json_script:"prefill-data" }}{% endif %}
 {% endblock %}
 {% block scripts %}

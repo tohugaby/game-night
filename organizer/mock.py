@@ -67,15 +67,7 @@ def mock_response(request: dict) -> dict:
         "player_profiles": [
             {
                 "nickname": p["nickname"],
-                "themes": [],
-                "mode": None,
-                "type": None,
-                "luck": None,
-                "complexity": None,
-                "max_game_duration_min": None,
-                "games_to_replay": [],
-                "games_to_try": [],
-                "games_to_avoid": [],
+                **{k: v for k, v in (p.get("player_info") or {}).items() if k != "owned_games"},
                 "personal_note": None,
                 "source_text": p.get("text"),
             }

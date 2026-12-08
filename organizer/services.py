@@ -1,20 +1,26 @@
 """Validation de la saisie et appel au workflow n8n.
 
-HYPOTHÈSE : le format JSON envoyé au webhook (bloc 1) et celui de la réponse (bloc 5)
-sont encore « à trancher en équipe ». Ils sont regroupés ici pour être faciles à adapter.
+Le JSON envoyé suit le contrat V1 arrêté par l'équipe le 8 déc. 2026 (voir README).
+HYPOTHÈSE : le format de la réponse (bloc 5) reste à trancher en équipe.
 """
 import logging
 import secrets
 from dataclasses import dataclass, field
+from datetime import date, time as dtime
 
 import requests
 from django.conf import settings
 
 from .mock import mock_response
+from .vocabulary import allowed_values, get_vocabulary
 
 logger = logging.getLogger(__name__)
 
-INPUT_MODES = {"A", "B", "A+B"}
+GAME_LISTS = ("owned_games", "games_to_replay", "games_to_try", "games_to_avoid")
+SINGLE_CHOICES = ("experience", "preferred_mode", "complexity", "luck")
+MULTI_CHOICES = ("preferred_types", "preferred_themes")
+# Champ du joueur -> liste de valeurs du vocabulaire
+VOCAB_FIELD = {"preferred_types": "types", "preferred_themes": "themes"}
 
 
 class WorkflowError(Exception):
@@ -33,64 +39,154 @@ def _clean_text(value, max_len):
     return str(value).strip()[:max_len]
 
 
+def _parse_time(value):
+    value = _clean_text(value, 5)
+    if not value:
+        return None
+    try:
+        return dtime.fromisoformat(value).strftime("%H:%M")
+    except ValueError:
+        return False
+
+
+def _parse_int(value):
+    if value in (None, ""):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return False
+
+
+def _clean_games(raw, label, who, errors):
+    """Liste de jeux choisis par autocomplétion : [{"bgg_id": int, "name": str}], sans doublon."""
+    games, seen = [], set()
+    for item in raw or []:
+        if not isinstance(item, dict):
+            continue
+        bgg_id = _parse_int(item.get("bgg_id"))
+        name = _clean_text(item.get("name"), 200)
+        if not bgg_id or bgg_id < 1 or not name:
+            errors.append(f"{who} : jeu invalide dans « {label} » (choisissez-le dans la liste proposée).")
+            continue
+        if bgg_id not in seen:
+            seen.add(bgg_id)
+            games.append({"bgg_id": bgg_id, "name": name})
+    if len(games) > settings.MAX_GAMES_PER_LIST:
+        errors.append(f"{who} : {settings.MAX_GAMES_PER_LIST} jeux maximum dans « {label} ».")
+    return games
+
+
+GAME_LIST_LABELS = {
+    "owned_games": "jeux possédés",
+    "games_to_replay": "à rejouer",
+    "games_to_try": "à essayer",
+    "games_to_avoid": "à éviter",
+}
+
+
+def _clean_player_info(raw, who, vocab, errors):
+    """player_info du contrat V1. Tout est facultatif sauf l'âge ; null = indifférent."""
+    raw = raw if isinstance(raw, dict) else {}
+    info = {}
+
+    age = _parse_int(raw.get("age"))
+    if age is None:
+        errors.append(f"{who} : l'âge est obligatoire.")
+    elif age is False or not 1 <= age <= settings.MAX_PLAYER_AGE:
+        errors.append(f"{who} : âge invalide.")
+        age = None
+    info["age"] = age
+
+    for key in SINGLE_CHOICES:
+        value = raw.get(key) or None
+        if value is not None and value not in allowed_values(vocab, key):
+            errors.append(f"{who} : valeur inconnue pour {key}.")
+            value = None
+        info[key] = value
+
+    for key in MULTI_CHOICES:
+        allowed = allowed_values(vocab, VOCAB_FIELD[key])
+        values = [v for v in (raw.get(key) or []) if isinstance(v, str)]
+        unknown = [v for v in values if v not in allowed]
+        if unknown:
+            errors.append(f"{who} : valeur inconnue pour {key}.")
+        values = list(dict.fromkeys(v for v in values if v in allowed))
+        info[key] = values or None  # aucune case cochée = indifférent
+
+    duration = _parse_int(raw.get("max_game_duration_min"))
+    if duration is False or (duration is not None and not 5 <= duration <= 600):
+        errors.append(f"{who} : durée max par jeu invalide (entre 5 et 600 minutes).")
+        duration = None
+    info["max_game_duration_min"] = duration
+
+    for key in GAME_LISTS:
+        info[key] = _clean_games(raw.get(key), GAME_LIST_LABELS[key], who, errors)
+
+    # Ordre des clés identique au contrat V1.
+    order = ["age", "experience", "preferred_mode", "preferred_types", "preferred_themes", "complexity",
+             "luck", "max_game_duration_min", *GAME_LISTS]
+    return {k: info[k] for k in order}
+
+
 def build_workflow_request(data: dict) -> ValidationResult:
-    """Vérifie la saisie du formulaire et construit le JSON envoyé au webhook (bloc 1)."""
+    """Vérifie la saisie du formulaire et construit le JSON envoyé au webhook (contrat V1)."""
     errors = []
     max_len = settings.MAX_TEXT_LENGTH
+    vocab = get_vocabulary()
 
-    mode = data.get("input_mode")
-    if mode not in INPUT_MODES or mode not in settings.ENABLED_INPUT_MODES:
-        errors.append("Mode de saisie inconnu.")
-        mode = "A"
-
-    party = data.get("party") or {}
-    date = _clean_text(party.get("date"), 10)
-    if not date:
-        errors.append("Indiquez la date de la soirée.")
-    start_time = _clean_text(party.get("start_time"), 5) or None
+    party = data.get("party") if isinstance(data.get("party"), dict) else {}
+    party_date = _clean_text(party.get("date"), 10)
     try:
-        duration = int(party.get("total_duration_min"))
-    except (TypeError, ValueError):
-        duration = None
-    if duration not in settings.PARTY_DURATION_OPTIONS:
-        errors.append("Choisissez un temps disponible dans la liste.")
+        date.fromisoformat(party_date)
+    except ValueError:
+        errors.append("Indiquez la date de la soirée.")
+    start_time = _parse_time(party.get("start_time"))
+    end_time = _parse_time(party.get("end_time"))
+    if not start_time:
+        errors.append("Indiquez l'heure de début.")
+    if not end_time:
+        errors.append("Indiquez l'heure de fin.")
+    if start_time and end_time and start_time == end_time:
+        errors.append("L'heure de fin doit être différente de l'heure de début.")
+    organizer_note = _clean_text(party.get("organizer_note"), max_len) or None
 
     players = []
-    for raw in data.get("players") or []:
+    raw_players = data.get("players") if isinstance(data.get("players"), list) else []
+    for index, raw in enumerate(raw_players, start=1):
+        if not isinstance(raw, dict):
+            continue
         nickname = _clean_text(raw.get("nickname"), 40)
-        text = _clean_text(raw.get("text"), max_len) if mode != "B" else ""
-        if nickname or text:
-            players.append({"nickname": nickname, "text": text or None})
+        who = nickname or f"Joueur {index}"
+        if not nickname:
+            errors.append(f"Joueur {index} : le pseudo est obligatoire.")
+        players.append({
+            "nickname": nickname,
+            "text": _clean_text(raw.get("text"), max_len) or None,
+            "player_info_source": "formulaire",  # "profil" en V2 (profil enregistré)
+            "player_info": _clean_player_info(raw.get("player_info"), who, vocab, errors),
+        })
 
     if len(players) < 2:
         errors.append("Ajoutez au moins 2 joueurs.")
     if len(players) > settings.MAX_PLAYERS:
         errors.append(f"{settings.MAX_PLAYERS} joueurs maximum.")
-    if any(not p["nickname"] for p in players):
-        errors.append("Chaque joueur doit avoir un pseudo.")
     nicknames = [p["nickname"].casefold() for p in players if p["nickname"]]
     if len(set(nicknames)) != len(nicknames):
         errors.append("Deux joueurs ont le même pseudo.")
-    if mode == "A" and any(not p["text"] for p in players):
-        errors.append("Chaque joueur doit écrire au moins quelques mots (même « j'aime tout »).")
-
-    organizer_text = _clean_text(data.get("organizer_text"), max_len * 3) if mode != "A" else ""
-    if mode != "A" and not organizer_text:
-        errors.append("Écrivez le message de l'organisateur.")
 
     if errors:
-        return ValidationResult(errors=errors)
+        return ValidationResult(errors=list(dict.fromkeys(errors)))
 
     payload = {
         "party": {
-            "party_id": f"soiree-{date}-{secrets.token_hex(3)}",
-            "date": date,
+            "party_id": f"soiree-{party_date}-{secrets.token_hex(3)}",
+            "date": party_date,
             "start_time": start_time,
-            "total_duration_min": duration,
+            "end_time": end_time,  # peut être après minuit (end_time < start_time = lendemain)
+            "organizer_note": organizer_note,
         },
-        "input_mode": mode,
         "players": players,
-        "organizer_text": organizer_text or None,
     }
     return ValidationResult(payload=payload)
 

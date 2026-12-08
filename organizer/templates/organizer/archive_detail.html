@@ -6,7 +6,7 @@
 <section class="hero">
   <h1>Soirée du {{ record.party_date|date:"l j F Y" }}</h1>
   <p class="subtitle">
-    {% if record.start_time %}À partir de {{ record.start_time|time:"H:i" }} · {% endif %}{{ duration_label }} de jeu · {{ record.player_count }} joueurs
+    {% if record.start_time %}De {{ record.start_time|time:"H:i" }}{% if record.end_time %} à {{ record.end_time|time:"H:i" }}{% endif %} · {% endif %}{% if duration_label %}{{ duration_label }} de jeu · {% endif %}{{ record.player_count }} joueurs
     · <span class="badge {{ record.status }}">{{ record.get_status_display }}</span>
   </p>
   <a class="primary" href="{% url 'organizer:index' %}?from={{ record.pk }}">Relancer cette demande</a>
@@ -15,11 +15,13 @@
 <section class="card">
   <h2>Les envies des joueurs</h2>
   <ul class="players-recap">
-    {% for p in record.players %}
-    <li><span class="chip c{{ forloop.counter0 }}">{{ p.nickname }}</span> {% if p.text %}« {{ p.text }} »{% endif %}</li>
+    {% for p in players %}
+    <li><span class="chip c{{ forloop.counter0 }}">{{ p.nickname }}</span> {% if p.text %}« {{ p.text }} »{% endif %}
+      {% if p.details %}<div class="details">{% for label, value in p.details %}{{ label }} : {{ value }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+    </li>
     {% endfor %}
   </ul>
-  {% if record.request_payload.organizer_text %}<p><strong>Organisateur :</strong> « {{ record.request_payload.organizer_text }} »</p>{% endif %}
+  {% if record.request_payload.party.organizer_note %}<p><strong>Note de l'organisateur :</strong> « {{ record.request_payload.party.organizer_note }} »</p>{% elif record.request_payload.organizer_text %}<p><strong>Organisateur :</strong> « {{ record.request_payload.organizer_text }} »</p>{% endif %}
   <p class="meta">Demandé le {{ record.created_at|date:"d/m/Y à H:i" }}{% if record.duration_ms %} · réponse en {{ record.duration_ms }} ms{% endif %} · {{ record.party_id }}</p>
 </section>
 

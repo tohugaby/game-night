@@ -25,12 +25,16 @@ N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
 # Thème visuel : "jdr" (parchemin et taverne) ou "ludique" (coloré).
 SITE_THEME = os.environ.get("SITE_THEME", "jdr")
 
-# Durées proposées dans le formulaire (en minutes).
-PARTY_DURATION_OPTIONS = [90, 120, 180, 240, 300]
-PARTY_DEFAULT_DURATION = 180
-# Modes de saisie proposés : "A" (un texte par joueur), "B" (un texte pour tous), "A+B".
-ENABLED_INPUT_MODES = [m for m in os.environ.get("ENABLED_INPUT_MODES", "A").split(",") if m]
+# --- Base de jeux Supabase (lecture seule) ----------------------------------
+# URL Postgres du rôle site_reader (voir rag/create_site_reader.sql), ex. :
+# postgresql://site_reader.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres
+# Vide = mode démo (liste de valeurs par défaut, petit catalogue de jeux d'exemple).
+SUPABASE_DB_URL = os.environ.get("SUPABASE_DB_URL", "").strip()
+VOCABULARY_CACHE_SECONDS = int(os.environ.get("VOCABULARY_CACHE_SECONDS", "600"))
+
 MAX_PLAYERS = 12
+MAX_GAMES_PER_LIST = 20
+MAX_PLAYER_AGE = 120
 MAX_TEXT_LENGTH = 1000
 
 INSTALLED_APPS = [
