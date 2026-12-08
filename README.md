@@ -2,7 +2,7 @@
 
 Page où l'organisateur saisit les joueurs et leurs envies. Django valide la saisie,
 appelle le webhook n8n côté serveur, puis affiche les propositions renvoyées.
-Chaque demande et sa réponse sont archivées (SQLite) ; l'archive, réservée à l'équipe,
+Chaque demande et sa réponse sont archivées (SQLite en local, Supabase en version hébergée) ; l'archive, réservée à l'équipe,
 permet de chercher par pseudo, jeu proposé ou mot d'un texte, de filtrer par date et statut,
 de revoir le résultat et de relancer une demande.
 
@@ -34,7 +34,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive).
 - `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
 - `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.
-- `config/settings.py` : délai max, nombre max de joueurs et de jeux par liste.
+- `config/settings.py` : base de données (`DATABASE_URL`), délai max, nombre max de joueurs et de jeux par liste.
 
 ## Contrat JSON envoyé à n8n (V1, arrêté le 8 déc. 2026)
 Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` sont obligatoires ;
@@ -66,6 +66,35 @@ Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` 
   `postgresql://site_reader.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`.
 - Le site lit `vocabulary` (cache 10 min, `VOCABULARY_CACHE_SECONDS`) et appelle `find_games_by_name` pour l'autocomplétion.
 - Sans cette variable (ou si la base ne répond pas) : liste de valeurs par défaut et petit catalogue de démo (~20 jeux).
+
+## Tables du site dans Supabase (version hébergée)
+En local, rien à faire : sans `DATABASE_URL`, Django utilise SQLite (`db.sqlite3`).
+Pour la version hébergée, les tables du site (archive, comptes, sessions) vont dans le même projet Supabase
+que la base de jeux, mais dans un schéma à part (`site`) et avec un rôle à part (`site_app`) :
+- `site_app` crée et modifie ses tables dans `site` ; il lit `vocabulary` et appelle `find_games_by_name`
+  (droits hérités de `site_reader`) ; il ne peut ni modifier ni lire directement la table `games`.
+- Le schéma `site` n'est pas exposé par l'API REST de Supabase.
+
+Mise en place (une seule fois) :
+1. Éditeur SQL de Supabase : lancer `db/create_site_schema.sql` (après `rag/schema.sql` et
+   `rag/create_site_reader.sql`), en remplaçant `MOT_DE_PASSE`.
+2. Renseigner `DATABASE_URL` (Session pooler, port 5432, compatible IPv4) :
+   `postgresql://site_app.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`.
+   Un mot de passe avec des caractères spéciaux (`@`, `:`, `/`, `#`…) doit être encodé (ex. `@` → `%40`).
+   La même URL peut servir pour `SUPABASE_DB_URL`.
+3. `python manage.py migrate`, puis `python manage.py createsuperuser` pour chaque membre de l'équipe.
+
+Reprendre l'archive locale et les comptes (facultatif, juste après `migrate`, à la place de `createsuperuser`) :
+```bash
+python manage.py dumpdata organizer auth.user --indent 2 > archive.json   # sans DATABASE_URL (SQLite)
+DATABASE_URL=... python manage.py loaddata archive.json                    # vers Supabase
+```
+- `DATABASE_SCHEMA` (défaut `site`) : schéma utilisé par Django sur Postgres.
+- Quota : le plan gratuit est limité à 500 Mo pour tout le projet ; la base de jeux en prend la plus grosse part,
+  les tables du site restent légères. Taille par schéma :
+  `select schemaname, pg_size_pretty(sum(pg_total_relation_size(schemaname||'.'||tablename))) from pg_tables where schemaname in ('public','site') group by 1;`
+- Les tests (`python manage.py test`) tournent toujours sur SQLite : lancer-les sans `DATABASE_URL`
+  (le rôle `site_app` ne peut pas créer de base de test).
 
 ## HYPOTHÈSES (à valider en équipe)
 - URL du webhook inconnue : configurable, "mock" par défaut.

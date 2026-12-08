@@ -283,3 +283,27 @@ class ArchiveTests(TestCase):
     def test_login_page(self):
         resp = self.client.post(reverse("login"), {"username": "equipe", "password": "motdepasse-test"})
         self.assertRedirects(resp, reverse("organizer:archive"))
+
+
+class SearchPathTests(TestCase):
+    """Sur Postgres (Supabase), les tables Django vont dans le schéma dédié."""
+
+    def _connection(self, vendor):
+        conn = mock.MagicMock(vendor=vendor)
+        return conn, conn.cursor.return_value.__enter__.return_value
+
+    @override_settings(DATABASE_SCHEMA="site")
+    def test_postgres_sets_schema(self):
+        from organizer.apps import set_search_path
+
+        conn, cursor = self._connection("postgresql")
+        set_search_path(sender=None, connection=conn)
+        cursor.execute.assert_called_once_with("select set_config('search_path', %s, false)", ["site"])
+
+    @override_settings(DATABASE_SCHEMA="site")
+    def test_sqlite_untouched(self):
+        from organizer.apps import set_search_path
+
+        conn, cursor = self._connection("sqlite")
+        set_search_path(sender=None, connection=conn)
+        conn.cursor.assert_not_called()

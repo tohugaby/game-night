@@ -77,13 +77,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# SQLite suffit pour le projet (archive des demandes). Chemin réglable pour l'hébergement.
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+# Base du site (archive des demandes, comptes, sessions).
+# - DATABASE_URL vide (par défaut, en local) : SQLite, chemin réglable par DJANGO_DB_PATH.
+# - DATABASE_URL renseignée (version hébergée) : Postgres Supabase, rôle `site_app` (voir db/create_site_schema.sql) :
+#   postgresql://site_app.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres
+#   Les tables Django vont dans le schéma DATABASE_SCHEMA ("site" par défaut), séparé de la base de jeux (public).
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+DATABASE_SCHEMA = os.environ.get("DATABASE_SCHEMA", "site").strip()
+if DATABASE_URL:
+    import dj_database_url
+
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=int(os.environ.get("DATABASE_CONN_MAX_AGE", "60")),
+            conn_health_checks=True,
+        )
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DJANGO_DB_PATH", str(BASE_DIR / "db.sqlite3")),
+        }
+    }
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "organizer:archive"
