@@ -4,9 +4,19 @@ Tout ce qui change selon l'environnement passe par des variables d'environnement
 (voir .env.example) : rien de secret dans le code.
 """
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Charge le fichier .env à la racine du projet, s'il existe. Une variable déjà définie
+# dans l'environnement (export, hébergeur) garde la priorité sur le .env.
+try:
+    from dotenv import load_dotenv
+except ImportError:  # python-dotenv non installé : seules les variables exportées comptent
+    pass
+else:
+    load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
@@ -83,6 +93,9 @@ WSGI_APPLICATION = "config.wsgi.application"
 #   postgresql://site_app.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres
 #   Les tables Django vont dans le schéma DATABASE_SCHEMA ("site" par défaut), séparé de la base de jeux (public).
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+# Les tests tournent toujours sur SQLite (site_app ne peut pas créer de base de test sur Supabase).
+if len(sys.argv) > 1 and sys.argv[1] == "test":
+    DATABASE_URL = ""
 DATABASE_SCHEMA = os.environ.get("DATABASE_SCHEMA", "site").strip()
 if DATABASE_URL:
     import dj_database_url

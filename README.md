@@ -10,8 +10,7 @@ de revoir le résultat et de relancer une demande.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # puis renseigner N8N_WEBHOOK_URL (ou laisser "mock")
-set -a && source .env && set +a
+cp .env.example .env          # puis renseigner les variables (lu automatiquement par Django)
 python manage.py migrate
 python manage.py createsuperuser   # un compte par membre de l'équipe (ou via /admin/)
 python manage.py runserver
@@ -93,7 +92,7 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 - Quota : le plan gratuit est limité à 500 Mo pour tout le projet ; la base de jeux en prend la plus grosse part,
   les tables du site restent légères. Taille par schéma :
   `select schemaname, pg_size_pretty(sum(pg_total_relation_size(schemaname||'.'||tablename))) from pg_tables where schemaname in ('public','site') group by 1;`
-- Les tests (`python manage.py test`) tournent toujours sur SQLite : lancer-les sans `DATABASE_URL`
+- Les tests (`python manage.py test`) tournent toujours sur SQLite, même si `DATABASE_URL` est renseignée
   (le rôle `site_app` ne peut pas créer de base de test).
 
 ## HYPOTHÈSES (à valider en équipe)
