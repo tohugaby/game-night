@@ -3,7 +3,7 @@
 -- Remplacer MOT_DE_PASSE avant de lancer (ne jamais l'écrire dans le dépôt).
 --
 -- Résultat :
---   - schéma `site` : tables Django (archive des demandes, comptes, sessions), possédé par le rôle `site_app` ;
+--   - schéma `site` : tables Django (archive des demandes, comptes, sessions), créées par le rôle `site_app` ;
 --   - rôle `site_app` : crée et modifie ses tables dans `site`, hérite des droits de lecture de `site_reader`
 --     (vocabulary + find_games_by_name), sans aucun droit d'écriture sur la base de jeux (schéma public) ;
 --   - le schéma `site` n'est pas exposé par l'API REST de Supabase (seul `public` l'est par défaut).
@@ -17,7 +17,10 @@ do $$ begin
   end if;
 end $$;
 
-create schema if not exists site authorization site_app;
+-- Schéma possédé par postgres (sur Supabase, postgres n'est pas superutilisateur et ne peut pas
+-- donner un schéma à un autre rôle) ; site_app y reçoit le droit de créer ses tables, dont il sera propriétaire.
+create schema if not exists site;
+grant usage, create on schema site to site_app;
 
 -- Lecture du vocabulaire et autocomplétion, comme site_reader : la même URL peut servir pour SUPABASE_DB_URL.
 grant site_reader to site_app;
@@ -28,5 +31,6 @@ revoke create on schema public from site_app;
 -- Tables Django dans `site` ; `public` reste lisible pour vocabulary et find_games_by_name.
 alter role site_app set search_path = site, public;
 
--- Vérification : doit renvoyer « site | site_app ».
-select nspname as schema, pg_get_userbyid(nspowner) as owner from pg_namespace where nspname = 'site';
+-- Vérification : doit renvoyer « true | true ».
+select has_schema_privilege('site_app', 'site', 'CREATE') as create_site,
+       not has_schema_privilege('site_app', 'public', 'CREATE') as no_create_public;
