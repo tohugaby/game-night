@@ -41,14 +41,18 @@ window.SoireeRender = (function () {
     }
     return card;
   }
+  // Profils compris par le LLM : clés de la synthèse (themes, mode…) ou du contrat V1 (preferred_*).
   const PROFILE_FIELDS = [
-    ["themes", "Univers"], ["mode", "Mode"], ["type", "Type"], ["luck", "Hasard"], ["complexity", "Complexité"],
-    ["max_game_duration_min", "Durée max (min)"], ["games_to_replay", "À rejouer"], ["games_to_try", "À essayer"],
-    ["games_to_avoid", "À éviter"], ["personal_note", "Note"],
+    ["age", "Âge"], ["experience", "Expérience"], ["preferred_mode", "Mode"], ["mode", "Mode"],
+    ["preferred_types", "Types"], ["type", "Type"], ["preferred_themes", "Univers"], ["themes", "Univers"],
+    ["complexity", "Complexité"], ["luck", "Hasard"], ["max_game_duration_min", "Durée max (min)"],
+    ["games_to_replay", "À rejouer"], ["games_to_try", "À essayer"], ["games_to_avoid", "À éviter"],
+    ["personal_note", "Note"],
   ];
+  const showValue = (v) => (v && typeof v === "object" ? v.name || JSON.stringify(v) : v);
   function renderProfile(pr) {
     const items = PROFILE_FIELDS
-      .map(([key, label]) => [label, Array.isArray(pr[key]) ? pr[key].join(", ") : pr[key]])
+      .map(([key, label]) => [label, Array.isArray(pr[key]) ? pr[key].map(showValue).join(", ") : showValue(pr[key])])
       .filter(([, v]) => v !== null && v !== undefined && v !== "");
     const ul = el("ul", null, items.map(([label, v]) => el("li", null, label + " : " + v)));
     return el("div", { class: "game" },

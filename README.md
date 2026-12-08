@@ -33,12 +33,41 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive).
 - `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
-- `config/settings.py` : durées proposées, modes de saisie (`ENABLED_INPUT_MODES`, "A" par défaut), délai max.
+- `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.
+- `config/settings.py` : délai max, nombre max de joueurs et de jeux par liste.
+
+## Contrat JSON envoyé à n8n (V1, arrêté le 8 déc. 2026)
+Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` sont obligatoires ;
+`null` = indifférent (aucune case cochée = `null`) ; listes de jeux vides = `[]`.
+```json
+{
+  "party": {"party_id": "soiree-2026-12-12-a1b2c3", "date": "2026-12-12", "start_time": "20:00",
+            "end_time": "01:00", "organizer_note": "Chez Régis"},
+  "players": [{
+    "nickname": "Giao", "text": "Je veux bien refaire un Cthulhu", "player_info_source": "formulaire",
+    "player_info": {
+      "age": 34, "experience": "expert", "preferred_mode": "cooperative",
+      "preferred_types": ["thematic"], "preferred_themes": ["horror"],
+      "complexity": "medium", "luck": "low", "max_game_duration_min": 90,
+      "owned_games": [{"bgg_id": 13, "name": "Catan"}],
+      "games_to_replay": [{"bgg_id": 205059, "name": "Mansions of Madness: Second Edition"}],
+      "games_to_try": [], "games_to_avoid": []
+    }
+  }]
+}
+```
+- `end_time` antérieure à `start_time` = soirée qui finit après minuit (le calcul de durée se fait en Python dans n8n).
+- Valeurs autorisées : table Supabase `vocabulary` (experience, mode → `preferred_mode`, complexity, luck, types, themes).
+- Jeux : choisis par autocomplétion dans la table `games` (fonction `find_games_by_name`), envoyés avec leur `bgg_id`.
+
+## Base de jeux Supabase (lecture seule)
+- `SUPABASE_DB_URL` : URL Postgres du rôle `site_reader` (créé par `rag/create_site_reader.sql`, après `rag/schema.sql`) :
+  `postgresql://site_reader.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`.
+- Le site lit `vocabulary` (cache 10 min, `VOCABULARY_CACHE_SECONDS`) et appelle `find_games_by_name` pour l'autocomplétion.
+- Sans cette variable (ou si la base ne répond pas) : liste de valeurs par défaut et petit catalogue de démo (~20 jeux).
 
 ## HYPOTHÈSES (à valider en équipe)
 - URL du webhook inconnue : configurable, "mock" par défaut.
-- Format envoyé à n8n (bloc 1) :
-  `{"party": {"party_id", "date", "start_time", "total_duration_min"}, "input_mode": "A", "players": [{"nickname", "text"}], "organizer_text": null}`
 - Format attendu en retour (bloc 5, encore « à trancher ») :
   `{"party_id", "proposals": [{"rank", "title", "reason", "games": [{"bgg_id", "name", "duration_min", "rules_explanation_min", "players_satisfied", "bgg_url", "buy_url"}], "schedule": [{"start", "end", "label"}]}], "rejected_requests": [{"nickname", "message"}], "player_profiles": [profil du bloc 2]}`
   Si le format diffère, la page affiche quand même la réponse brute.

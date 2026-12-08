@@ -233,3 +233,46 @@ details.card > summary { font-family: var(--font-title); font-size: 1.1rem; }
   .archive-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
   .topbar { padding: 10px 14px; }
 }
+
+/* ---------- Formulaire V1 : onglets joueurs, préférences, autocomplétion ---------- */
+.optional { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.field { margin-bottom: 12px; flex: 1 1 170px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: -2px; position: relative; z-index: 1; }
+.tab {
+  border: 2px solid var(--border); border-bottom: none; border-radius: 12px 12px 0 0; background: #f7f3ff;
+  color: var(--ink); padding: 8px 16px; box-shadow: none;
+}
+.tab.active { background: #fff; color: var(--accent-dark); border-color: var(--accent); position: relative; top: 2px; padding-bottom: 10px; }
+.tab-add { border-style: dashed; border-radius: 12px 12px 0 0; padding: 8px 14px; }
+#players .player { border-radius: 0 14px 14px 14px; animation: none; }
+.player-head { display: flex; gap: 10px; align-items: center; }
+.player-head .nickname { flex: 3; }
+.player-head .age { flex: 0 0 90px; width: 90px; padding: 10px; border: 2px solid var(--border); border-radius: 12px; font: inherit; }
+.player-actions { text-align: right; }
+details.prefs { border: 2px dashed var(--border); border-radius: 12px; padding: 4px 12px; margin: 6px 0 10px; }
+details.prefs[open] { padding-bottom: 12px; }
+details.prefs .row { gap: 12px; }
+input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--border); border-radius: 12px; font: inherit; background: #fdfcff; color: var(--ink); }
+.checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.check {
+  display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: .9rem; margin: 0;
+  padding: 4px 10px; border: 2px solid var(--border); border-radius: 999px; cursor: pointer; background: #fff;
+}
+.check:has(input:checked) { border-color: var(--accent); background: #f2edff; color: var(--accent-dark); }
+.check input { accent-color: var(--accent); }
+.game-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.game-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px;
+  background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem;
+}
+.chip-remove { border: none; background: rgba(255, 255, 255, .25); color: #fff; padding: 0 7px; border-radius: 999px; font-size: 1rem; line-height: 1.4; box-shadow: none; }
+.chip-remove:hover { background: rgba(255, 255, 255, .45); }
+.picker-box { position: relative; }
+.suggestions {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 20; list-style: none; margin: 4px 0 0; padding: 4px;
+  background: #fff; border: 2px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); max-height: 260px; overflow: auto;
+}
+.suggestion { padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.suggestion:hover, .suggestion.active { background: #f2edff; }
+.suggestion-empty { padding: 7px 10px; color: var(--muted); }
+.players-recap .details { margin: 4px 0 0 0; font-size: .9rem; color: var(--muted); }

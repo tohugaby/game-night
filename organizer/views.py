@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 from datetime import date, time as dtime
 
@@ -11,14 +12,10 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import PartyRequest
-from .services import WorkflowError, build_workflow_request, call_workflow
+from .services import GAME_LISTS, WorkflowError, build_workflow_request, call_workflow
+from .vocabulary import get_vocabulary, search_games
 
-MODE_LABELS = [
-    ("A", "Un texte par joueur"),
-    ("B", "Un texte pour tous (organisateur)"),
-    ("A+B", "Les deux"),
-]
-
+logger = logging.getLogger(__name__)
 
 def _duration_label(minutes):
     hours, rest = divmod(minutes, 60)
@@ -27,10 +24,6 @@ def _duration_label(minutes):
 
 @require_GET
 def index(request):
-    durations = [
-        {"minutes": m, "label": _duration_label(m), "selected": m == settings.PARTY_DEFAULT_DURATION}
-        for m in settings.PARTY_DURATION_OPTIONS
-    ]
     # « Relancer » une demande archivée : on préremplit le formulaire.
     prefill = None
     from_id = request.GET.get("from")
@@ -39,28 +32,40 @@ def index(request):
         if archived:
             prefill = archived.request_payload
     url = settings.N8N_WEBHOOK_URL
+    vocab = get_vocabulary()
     return render(request, "organizer/index.html", {
-        "durations": durations,
         "is_mock": not url or url == "mock",
+        "is_demo_catalog": not settings.SUPABASE_DB_URL,
         "max_text_length": settings.MAX_TEXT_LENGTH,
-        "input_modes": [m for m in MODE_LABELS if m[0] in settings.ENABLED_INPUT_MODES],
+        "vocabulary": {k: [{"value": v, "label": lab} for v, lab in items] for k, items in vocab.items()},
         "prefill": prefill,
     })
+
+
+@require_GET
+def games_search(request):
+    """Autocomplétion des noms de jeux (table games de Supabase, ou catalogue de démo)."""
+    try:
+        results = search_games(request.GET.get("q", ""))
+    except Exception:
+        logger.exception("Recherche de jeux impossible")
+        return JsonResponse({"results": [], "error": "Recherche indisponible pour le moment."}, status=503)
+    return JsonResponse({"results": results})
 
 
 def _archive(payload):
     party = payload["party"]
     players = payload["players"]
-    texts = [p.get("text") or "" for p in players] + [payload.get("organizer_text") or ""]
+    texts = [p.get("text") or "" for p in players] + [party.get("organizer_note") or ""]
+    chosen = [g["name"] for p in players for key in GAME_LISTS for g in p["player_info"].get(key, [])]
     return PartyRequest.objects.create(
         party_id=party["party_id"],
         party_date=date.fromisoformat(party["date"]),
         start_time=dtime.fromisoformat(party["start_time"]) if party.get("start_time") else None,
-        total_duration_min=party["total_duration_min"],
-        input_mode=payload["input_mode"],
+        end_time=dtime.fromisoformat(party["end_time"]) if party.get("end_time") else None,
         player_count=len(players),
         nicknames=", ".join(p["nickname"] for p in players)[:600],
-        search_text="\n".join(t for t in texts if t),
+        search_text="\n".join(t for t in texts + chosen if t),
         request_payload=payload,
     )
 
@@ -135,7 +140,36 @@ def archive(request):
 @require_GET
 def archive_detail(request, pk):
     record = get_object_or_404(PartyRequest, pk=pk)
+    vocab = get_vocabulary()
+    labels = {field: dict(items) for field, items in vocab.items()}
+    labels["preferred_types"] = labels.get("types", {})
+    labels["preferred_themes"] = labels.get("themes", {})
     return render(request, "organizer/archive_detail.html", {
         "record": record,
-        "duration_label": _duration_label(record.total_duration_min),
+        "duration_label": _duration_label(record.total_duration_min) if record.total_duration_min else None,
+        "players": [_player_summary(p, labels) for p in record.players],
     })
+
+
+PLAYER_INFO_LABELS = [
+    ("age", "Âge"), ("experience", "Expérience"), ("preferred_mode", "Mode"), ("preferred_types", "Types"),
+    ("preferred_themes", "Thèmes"), ("complexity", "Complexité"), ("luck", "Hasard"),
+    ("max_game_duration_min", "Durée max par jeu (min)"), ("owned_games", "Possède"),
+    ("games_to_replay", "À rejouer"), ("games_to_try", "À essayer"), ("games_to_avoid", "À éviter"),
+]
+
+
+def _player_summary(player, labels):
+    """Préférences lisibles d'un joueur archivé (libellés français, valeurs vides masquées)."""
+    info = player.get("player_info") or {}
+    details = []
+    for key, label in PLAYER_INFO_LABELS:
+        value = info.get(key)
+        if value in (None, [], ""):
+            continue
+        if isinstance(value, list):
+            shown = ", ".join(v["name"] if isinstance(v, dict) else labels.get(key, {}).get(v, v) for v in value)
+        else:
+            shown = labels.get(key, {}).get(value, value)
+        details.append((label, shown))
+    return {"nickname": player.get("nickname"), "text": player.get("text"), "details": details}

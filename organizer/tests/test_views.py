@@ -1,71 +1,187 @@
+import copy
 import json
 from unittest import mock
 
 import requests
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from organizer.models import PartyRequest
+from organizer.vocabulary import DEFAULT_VOCABULARY, get_vocabulary
 
 VALID = {
-    "party": {"date": "2026-12-12", "start_time": "20:00", "total_duration_min": 180},
-    "input_mode": "A",
+    "party": {"date": "2026-12-12", "start_time": "20:00", "end_time": "01:00", "organizer_note": "Chez Régis"},
     "players": [
-        {"nickname": "Giao", "text": "Je veux bien refaire un Cthulhu"},
-        {"nickname": "Cédric", "text": "m'en fous, j'aime tout"},
+        {
+            "nickname": "Giao",
+            "text": "Je veux bien refaire un Cthulhu",
+            "player_info": {
+                "age": 34, "experience": "expert", "preferred_mode": "cooperative",
+                "preferred_types": ["thematic"], "preferred_themes": ["horror"],
+                "complexity": "medium", "luck": "low", "max_game_duration_min": 90,
+                "owned_games": [{"bgg_id": 13, "name": "Catan"}],
+                "games_to_replay": [{"bgg_id": 205059, "name": "Mansions of Madness: Second Edition"}],
+                "games_to_try": [], "games_to_avoid": [],
+            },
+        },
+        {"nickname": "Cédric", "text": "m'en fous, j'aime tout", "player_info": {"age": 9}},
     ],
-    "organizer_text": None,
 }
+
+
+def payload(**changes):
+    data = copy.deepcopy(VALID)
+    for path, value in changes.items():
+        target = data
+        keys = path.split("__")
+        for key in keys[:-1]:
+            target = target[int(key)] if key.isdigit() else target[key]
+        target[keys[-1]] = value
+    return data
 
 
 class PageTests(TestCase):
     def test_index(self):
         resp = self.client.get(reverse("organizer:index"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "id=\"submit-btn\"")
+        self.assertContains(resp, 'id="submit-btn"')
+        self.assertContains(resp, 'id="vocabulary-data"')
+        self.assertContains(resp, "\"value\": \"casual\"")  # valeurs anglaises, libellés français
 
 
-@override_settings(N8N_WEBHOOK_URL="mock")
+@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
 class PlanApiTests(TestCase):
     def post(self, data):
         return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
 
-    def test_mock_ok(self):
+    def test_contract_v1_payload(self):
         resp = self.post(VALID)
-        self.assertEqual(resp.status_code, 200)
-        body = resp.json()
-        self.assertTrue(body["request"]["party"]["party_id"].startswith("soiree-2026-12-12-"))
-        self.assertEqual(len(body["response"]["proposals"]), 2)
+        self.assertEqual(resp.status_code, 200, resp.content)
+        req = resp.json()["request"]
+        self.assertEqual(set(req), {"party", "players"})
+        self.assertTrue(req["party"]["party_id"].startswith("soiree-2026-12-12-"))
+        self.assertEqual(req["party"]["end_time"], "01:00")
+        self.assertEqual(req["party"]["organizer_note"], "Chez Régis")
+        giao, cedric = req["players"]
+        self.assertEqual(giao["player_info_source"], "formulaire")
+        self.assertEqual(giao["player_info"]["owned_games"], [{"bgg_id": 13, "name": "Catan"}])
+        self.assertEqual(list(giao["player_info"]), [
+            "age", "experience", "preferred_mode", "preferred_types", "preferred_themes", "complexity",
+            "luck", "max_game_duration_min", "owned_games", "games_to_replay", "games_to_try", "games_to_avoid"])
+        # Tout ce qui n'est pas rempli = indifférent (null), listes de jeux vides
+        info = cedric["player_info"]
+        self.assertEqual(info["age"], 9)
+        for key in ("experience", "preferred_mode", "preferred_types", "preferred_themes", "complexity", "luck",
+                    "max_game_duration_min"):
+            self.assertIsNone(info[key], key)
+        self.assertEqual(info["games_to_try"], [])
 
-    def test_validation_errors(self):
-        data = {**VALID, "players": [{"nickname": "Giao", "text": ""}]}
-        resp = self.post(data)
+    def test_age_required(self):
+        resp = self.post(payload(players__1__player_info={}))
         self.assertEqual(resp.status_code, 400)
-        self.assertIn("Ajoutez au moins 2 joueurs.", resp.json()["errors"])
+        self.assertIn("Cédric : l'âge est obligatoire.", resp.json()["errors"])
 
-    def test_duplicate_nickname(self):
-        data = {**VALID, "players": [{"nickname": "Giao", "text": "a"}, {"nickname": "giao", "text": "b"}]}
-        self.assertIn("Deux joueurs ont le même pseudo.", self.post(data).json()["errors"])
+    def test_age_invalid(self):
+        self.assertIn("Cédric : âge invalide.", self.post(payload(players__1__player_info={"age": 0})).json()["errors"])
+        self.assertEqual(self.post(payload(players__1__player_info={"age": "abc"})).status_code, 400)
 
-    def test_duration_must_be_in_list(self):
-        data = {**VALID, "party": {**VALID["party"], "total_duration_min": 7}}
-        self.assertEqual(self.post(data).status_code, 400)
+    def test_unknown_enum_value_rejected(self):
+        resp = self.post(payload(players__0__player_info__luck="faible"))  # valeurs françaises refusées
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn("Giao : valeur inconnue pour luck.", resp.json()["errors"])
+        resp = self.post(payload(players__0__player_info__preferred_themes=["horror", "pirates"]))
+        self.assertIn("Giao : valeur inconnue pour preferred_themes.", resp.json()["errors"])
 
-    def test_mode_b_disabled_by_default(self):
-        self.assertEqual(self.post({**VALID, "input_mode": "B", "organizer_text": "x"}).status_code, 400)
+    def test_games_need_bgg_id(self):
+        resp = self.post(payload(players__0__player_info__games_to_try=[{"name": "Jeu inventé"}]))
+        self.assertEqual(resp.status_code, 400)
 
-    @override_settings(ENABLED_INPUT_MODES=["A", "B"])
-    def test_mode_b_enabled(self):
-        data = {**VALID, "input_mode": "B", "organizer_text": "Giao veut du Cthulhu",
-                "players": [{"nickname": "Giao"}, {"nickname": "Cédric"}]}
-        resp = self.post(data)
-        self.assertEqual(resp.status_code, 200)
-        self.assertIsNone(resp.json()["request"]["players"][0]["text"])
+    def test_duplicate_games_removed(self):
+        games = [{"bgg_id": 13, "name": "Catan"}, {"bgg_id": "13", "name": "Catan"}]
+        resp = self.post(payload(players__0__player_info__owned_games=games))
+        self.assertEqual(resp.json()["request"]["players"][0]["player_info"]["owned_games"], [{"bgg_id": 13, "name": "Catan"}])
+
+    def test_times(self):
+        self.assertIn("Indiquez l'heure de fin.", self.post(payload(party__end_time="")).json()["errors"])
+        errors = self.post(payload(party__end_time="20:00")).json()["errors"]
+        self.assertIn("L'heure de fin doit être différente de l'heure de début.", errors)
+
+    def test_players_rules(self):
+        self.assertIn("Ajoutez au moins 2 joueurs.", self.post(payload(players=VALID["players"][:1])).json()["errors"])
+        errors = self.post(payload(players__1__nickname="giao")).json()["errors"]
+        self.assertIn("Deux joueurs ont le même pseudo.", errors)
+        errors = self.post(payload(players__1__nickname="")).json()["errors"]
+        self.assertIn("Joueur 2 : le pseudo est obligatoire.", errors)
+
+    def test_duration_bounds(self):
+        resp = self.post(payload(players__0__player_info__max_game_duration_min=2))
+        self.assertEqual(resp.status_code, 400)
+
+
+@override_settings(SUPABASE_DB_URL="")
+class GamesSearchTests(TestCase):
+    def test_demo_catalog(self):
+        resp = self.client.get(reverse("organizer:games_search"), {"q": "cat"})
+        names = [g["name"] for g in resp.json()["results"]]
+        self.assertEqual(names[0], "Catan")  # commence par la saisie -> en premier
+        self.assertIn("Carcassonne", [g["name"] for g in self.client.get(reverse("organizer:games_search"), {"q": "carc"}).json()["results"]])
+
+    def test_too_short(self):
+        self.assertEqual(self.client.get(reverse("organizer:games_search"), {"q": "c"}).json()["results"], [])
+
+    @override_settings(SUPABASE_DB_URL="postgresql://site_reader.x:pw@host:5432/postgres")
+    @mock.patch("organizer.vocabulary._connect")
+    def test_supabase_function(self, connect):
+        conn = connect.return_value.__enter__.return_value
+        conn.execute.return_value.fetchall.return_value = [(13, "Catan", 1995)]
+        resp = self.client.get(reverse("organizer:games_search"), {"q": "Catan"})
+        self.assertEqual(resp.json()["results"], [{"bgg_id": 13, "name": "Catan", "year": 1995}])
+        sql, params = conn.execute.call_args[0]
+        self.assertIn("find_games_by_name", sql)
+        self.assertEqual(params, ("Catan", 8))
+
+    @override_settings(SUPABASE_DB_URL="postgresql://x")
+    @mock.patch("organizer.vocabulary._connect", side_effect=OSError("down"))
+    def test_supabase_down(self, connect):
+        resp = self.client.get(reverse("organizer:games_search"), {"q": "Catan"})
+        self.assertEqual(resp.status_code, 503)
+
+
+class VocabularyTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
+    @override_settings(SUPABASE_DB_URL="")
+    def test_default_without_supabase(self):
+        self.assertEqual(get_vocabulary()["luck"], DEFAULT_VOCABULARY["luck"])
+
+    @override_settings(SUPABASE_DB_URL="postgresql://x")
+    @mock.patch("organizer.vocabulary._connect")
+    def test_reads_table_and_maps_mode(self, connect):
+        conn = connect.return_value.__enter__.return_value
+        conn.execute.return_value.fetchall.return_value = [
+            ("mode", "cooperative", "Coopératif"), ("themes", "pirates", "Pirates"), ("themes", "horror", "Horreur"),
+        ]
+        vocab = get_vocabulary()
+        self.assertEqual(vocab["preferred_mode"], [("cooperative", "Coopératif")])
+        self.assertEqual(vocab["themes"], [("pirates", "Pirates"), ("horror", "Horreur")])
+        self.assertEqual(vocab["luck"], DEFAULT_VOCABULARY["luck"])  # absent de la table : valeur par défaut
+        get_vocabulary()
+        self.assertEqual(connect.call_count, 1)  # mis en cache
+
+    @override_settings(SUPABASE_DB_URL="postgresql://x")
+    @mock.patch("organizer.vocabulary._connect", side_effect=OSError("down"))
+    def test_fallback_when_down(self, connect):
+        self.assertEqual(get_vocabulary()["types"], DEFAULT_VOCABULARY["types"])
 
 
 @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree", N8N_WEBHOOK_AUTH_HEADER="X-Api-Key",
-                   N8N_WEBHOOK_AUTH_VALUE="secret")
+                   N8N_WEBHOOK_AUTH_VALUE="secret", SUPABASE_DB_URL="")
 class N8nCallTests(TestCase):
     def post(self):
         return self.client.post(reverse("organizer:plan"), json.dumps(VALID), content_type="application/json")
@@ -77,7 +193,7 @@ class N8nCallTests(TestCase):
         self.assertEqual(resp.json()["response"], {"proposals": [{"rank": 1}]})
         _, kwargs = post.call_args
         self.assertEqual(kwargs["headers"]["X-Api-Key"], "secret")
-        self.assertEqual(kwargs["json"]["players"][0]["nickname"], "Giao")
+        self.assertEqual(kwargs["json"]["players"][0]["player_info"]["age"], 34)
 
     @mock.patch("organizer.services.requests.post", side_effect=requests.Timeout)
     def test_timeout(self, post):
@@ -91,7 +207,7 @@ class N8nCallTests(TestCase):
         self.assertEqual(self.post().status_code, 502)
 
 
-@override_settings(N8N_WEBHOOK_URL="mock")
+@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
 class ArchiveTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("equipe", password="motdepasse-test")
@@ -100,47 +216,46 @@ class ArchiveTests(TestCase):
         return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
 
     def test_successful_request_is_archived(self):
-        resp = self.post()
-        record = PartyRequest.objects.get(pk=resp.json()["archive_id"])
+        record = PartyRequest.objects.get(pk=self.post().json()["archive_id"])
         self.assertEqual(record.status, PartyRequest.Status.SUCCESS)
         self.assertEqual(record.nicknames, "Giao, Cédric")
+        self.assertEqual(str(record.end_time), "01:00:00")
         self.assertIn("RoboRally", record.game_names)
-        self.assertEqual(record.player_count, 2)
+        self.assertIn("Catan", record.search_text)  # jeux choisis cherchables
 
     @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree")
     @mock.patch("organizer.services.requests.post", side_effect=requests.ConnectionError)
     def test_failed_request_is_archived_as_error(self, post):
         self.assertEqual(self.post().status_code, 502)
-        record = PartyRequest.objects.get()
-        self.assertEqual(record.status, PartyRequest.Status.ERROR)
-        self.assertTrue(record.error_message)
+        self.assertEqual(PartyRequest.objects.get().status, PartyRequest.Status.ERROR)
 
     def test_invalid_request_not_archived(self):
-        self.post({**VALID, "players": []})
+        self.post(payload(players=[]))
         self.assertFalse(PartyRequest.objects.exists())
 
     def test_archive_requires_login(self):
-        self.post()
-        record = PartyRequest.objects.get()
-        for url in (reverse("organizer:archive"), reverse("organizer:archive_detail", args=[record.pk])):
+        record_id = self.post().json()["archive_id"]
+        for url in (reverse("organizer:archive"), reverse("organizer:archive_detail", args=[record_id])):
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 302)
             self.assertIn(reverse("login"), resp["Location"])
 
     def test_archive_search_and_detail(self):
         self.post()
-        other = {**VALID, "players": [{"nickname": "Luc", "text": "un jeu court"}, {"nickname": "Tom", "text": "coopératif"}]}
+        other = payload(players__0__nickname="Luc", players__0__text="un jeu court", players__1__nickname="Tom",
+                        players__0__player_info__owned_games=[], players__0__player_info__games_to_replay=[])
         self.post(other)
         self.client.force_login(self.user)
         resp = self.client.get(reverse("organizer:archive"), {"q": "cthulhu"})
         self.assertContains(resp, "Giao")
         self.assertNotContains(resp, "Luc")
-        resp = self.client.get(reverse("organizer:archive"), {"q": "Luc"})
-        self.assertContains(resp, "1 demande trouvée")
+        self.assertContains(self.client.get(reverse("organizer:archive"), {"q": "Mansions"}), "1 demande trouvée")
         record = PartyRequest.objects.get(nicknames__contains="Giao")
         resp = self.client.get(reverse("organizer:archive_detail", args=[record.pk]))
         self.assertContains(resp, "Relancer cette demande")
-        self.assertContains(resp, "response-data")
+        self.assertContains(resp, "Expérience : Confirmé")
+        self.assertContains(resp, "Possède : Catan")
+        self.assertContains(resp, "De 20:00 à 01:00")
 
     def test_archive_filters_by_date_and_status(self):
         self.post()
@@ -153,6 +268,17 @@ class ArchiveTests(TestCase):
         self.client.force_login(self.user)
         resp = self.client.get(reverse("organizer:index"), {"from": record_id})
         self.assertContains(resp, 'id="prefill-data"')
+
+    def test_old_archived_request_still_displays(self):
+        """Demande archivée avant le contrat V1 (durée en liste, pas de player_info)."""
+        old = PartyRequest.objects.create(
+            party_id="soiree-old", party_date="2026-12-07", total_duration_min=180, input_mode="A", player_count=2,
+            nicknames="A, B", request_payload={"party": {"date": "2026-12-07"}, "players": [
+                {"nickname": "A", "text": "x"}, {"nickname": "B", "text": "y"}]},
+            status=PartyRequest.Status.SUCCESS)
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("organizer:archive_detail", args=[old.pk]))
+        self.assertContains(resp, "3 h de jeu")
 
     def test_login_page(self):
         resp = self.client.post(reverse("login"), {"username": "equipe", "password": "motdepasse-test"})

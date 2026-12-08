@@ -152,3 +152,18 @@
 .theme-jdr .badge.error { background: #f6dcd2; color: var(--accent); }
 .theme-jdr .badge.pending { background: #f3e2b5; color: #7a5a14; }
 .theme-jdr .footer { font-style: italic; }
+
+/* Formulaire V1 : onglets = marque-pages, préférences = fiche de personnage */
+.theme-jdr .tab { background: #ead9b4; border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0; font-family: var(--font-title); color: var(--leather); }
+.theme-jdr .tab.active { background: #fffaf0; border-color: var(--gold); color: var(--accent); }
+.theme-jdr .tab-add { border-radius: 6px 6px 0 0; }
+.theme-jdr #players .player { border-radius: 0 4px 4px 4px; }
+.theme-jdr .player-head .age, .theme-jdr input[type=number] { background: #fffaf0; border: 1px solid #cdb284; border-radius: 4px; font-family: inherit; }
+.theme-jdr details.prefs { border: 1px dashed #cdb284; border-radius: 4px; background: rgba(255, 250, 240, .6); }
+.theme-jdr .check { border-radius: 3px; border: 1px solid var(--border); background: #fffaf0; font-family: inherit; }
+.theme-jdr .check:has(input:checked) { border-color: var(--gold); background: #f3e2b5; color: var(--leather); }
+.theme-jdr .check input { accent-color: var(--accent); }
+.theme-jdr .game-chip { background: var(--leather); border-radius: 3px; font-family: var(--font-title); font-weight: 600; letter-spacing: .02em; }
+.theme-jdr .chip-remove { border-radius: 3px; color: #f6e7c1; }
+.theme-jdr .suggestions { background: #fffaf0; border: 1px solid var(--gold); border-radius: 4px; }
+.theme-jdr .suggestion:hover, .theme-jdr .suggestion.active { background: #f3e2b5; }
