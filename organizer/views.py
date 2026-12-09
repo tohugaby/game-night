@@ -11,6 +11,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
+from .demo_scenarios import scenarios_for_page
 from .models import PartyRequest
 from .services import GAME_LISTS, WorkflowError, build_workflow_request, call_workflow
 from .vocabulary import get_vocabulary, search_games
@@ -39,6 +40,7 @@ def index(request):
         "max_text_length": settings.MAX_TEXT_LENGTH,
         "vocabulary": {k: [{"value": v, "label": lab} for v, lab in items] for k, items in vocab.items()},
         "prefill": prefill,
+        "demo_scenarios": scenarios_for_page() if settings.DEMO_SCENARIOS_ENABLED else None,
     })
 
 

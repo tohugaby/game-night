@@ -13,6 +13,18 @@
 
   <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-games-url="{% url 'organizer:games_search' %}" data-max-text="{{ max_text_length }}">
     {% csrf_token %}
+    {% if demo_scenarios %}
+    <section class="card demo-scenarios">
+      <label for="demo-scenario">{% if theme == "jdr" %}🎲 Scénario de démo{% else %}Scénario de démo{% endif %}</label>
+      <div class="demo-row">
+        <select id="demo-scenario">
+          {% for s in demo_scenarios %}<option value="{{ forloop.counter0 }}">{{ s.label }} ({{ s.players|length }} joueurs)</option>{% endfor %}
+        </select>
+        <button type="button" id="demo-fill">Remplir le formulaire</button>
+      </div>
+      <p class="hint">Remplace tout ce qui est saisi (sauf la date). Réservé à la démo : DEMO_SCENARIOS_ENABLED=0 pour le masquer.</p>
+    </section>
+    {% endif %}
     <section class="card">
       <h2>{% if theme == "jdr" %}📜 La veillée{% else %}La soirée{% endif %}</h2>
       <div class="row">
@@ -52,6 +64,7 @@
   {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
   {% if is_demo_catalog %}<p class="config-bar">Catalogue de démo : l'autocomplétion ne propose qu'une vingtaine de jeux (définir SUPABASE_DB_URL pour chercher dans la base).</p>{% endif %}
 {{ vocabulary|json_script:"vocabulary-data" }}
+{% if demo_scenarios %}{{ demo_scenarios|json_script:"demo-scenarios-data" }}{% endif %}
 {% if prefill %}{{ prefill|json_script:"prefill-data" }}{% endif %}
 {% endblock %}
 {% block scripts %}

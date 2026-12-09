@@ -276,3 +276,8 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .suggestion:hover, .suggestion.active { background: #f2edff; }
 .suggestion-empty { padding: 7px 10px; color: var(--muted); }
 .players-recap .details { margin: 4px 0 0 0; font-size: .9rem; color: var(--muted); }
+
+/* Scénarios de démo (DEMO_SCENARIOS_ENABLED) */
+.demo-scenarios { border-style: dashed; }
+.demo-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.demo-row select { flex: 1 1 260px; width: auto; }

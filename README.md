@@ -34,6 +34,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive).
 - `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
+- `organizer/demo_scenarios.py` : les 5 scénarios du bouton « Scénario de démo » (affiché si `DEMO_SCENARIOS_ENABLED=1`, valeur par défaut ; `0` pour le masquer).
 - `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.
 - `config/settings.py` : base de données (`DATABASE_URL`), délai max, nombre max de joueurs et de jeux par liste.
 

@@ -307,3 +307,38 @@ class SearchPathTests(TestCase):
         conn, cursor = self._connection("sqlite")
         set_search_path(sender=None, connection=conn)
         conn.cursor.assert_not_called()
+
+
+class DemoScenarioTests(TestCase):
+    def test_button_shown_by_default(self):
+        resp = self.client.get(reverse("organizer:index"))
+        self.assertContains(resp, 'id="demo-fill"')
+        self.assertContains(resp, 'id="demo-scenarios-data"')
+
+    @override_settings(DEMO_SCENARIOS_ENABLED=False)
+    def test_button_hidden_when_disabled(self):
+        resp = self.client.get(reverse("organizer:index"))
+        self.assertNotContains(resp, 'id="demo-fill"')
+        self.assertNotContains(resp, 'id="demo-scenarios-data"')
+
+    @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
+    def test_every_scenario_is_a_valid_request(self):
+        """Chaque scénario passe la validation du serveur, sans perdre aucune valeur ni aucun jeu."""
+        from organizer.demo_scenarios import SCENARIOS
+        from organizer.services import GAME_LISTS
+        from organizer.vocabulary import DEMO_GAMES
+
+        known_games = {(i, n) for i, n, _ in DEMO_GAMES}
+        self.assertGreaterEqual(len(SCENARIOS), 4)
+        for scenario in SCENARIOS:
+            with self.subTest(scenario=scenario["id"]):
+                data = {"party": dict(scenario["party"], date="2026-12-12"), "players": scenario["players"]}
+                resp = self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
+                self.assertEqual(resp.status_code, 200, resp.content)
+                sent = resp.json()["request"]["players"]
+                for original, cleaned in zip(scenario["players"], sent):
+                    for key, value in original["player_info"].items():
+                        self.assertEqual(cleaned["player_info"][key], value, (original["nickname"], key))
+                        if key in GAME_LISTS:
+                            for g in value:
+                                self.assertIn((g["bgg_id"], g["name"]), known_games)

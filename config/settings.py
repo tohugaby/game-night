@@ -35,6 +35,10 @@ N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
 # Thème visuel : "jdr" (parchemin et taverne) ou "ludique" (coloré).
 SITE_THEME = os.environ.get("SITE_THEME", "jdr")
 
+# Bouton « Scénario de démo » qui remplit tout le formulaire (joueurs, préférences, textes libres).
+# Activé par défaut ; mettre 0 pour le masquer (ex. version présentée à de vrais utilisateurs).
+DEMO_SCENARIOS_ENABLED = os.environ.get("DEMO_SCENARIOS_ENABLED", "1") == "1"
+
 # --- Base de jeux Supabase (lecture seule) ----------------------------------
 # URL Postgres du rôle site_reader (voir rag/create_site_reader.sql), ex. :
 # postgresql://site_reader.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres
