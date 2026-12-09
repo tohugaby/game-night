@@ -5,8 +5,11 @@ le site, et le workflow n8n. Suivez les étapes **dans l'ordre** : chacune a bes
 Comptez environ 1 h la première fois.
 
 > 💡 **Mots utiles**
-> - **Terminal** : la fenêtre où l'on tape des commandes (Mac : app « Terminal » ; Windows : « PowerShell »).
+> - **Terminal** : la fenêtre où l'on tape des commandes. Mac : app « Terminal ». Linux : « Terminal ».
+>   Windows : « PowerShell » (menu Démarrer → tapez PowerShell).
 >   Les blocs gris de ce guide sont des commandes à copier-coller, puis touche Entrée.
+>   Quand les commandes diffèrent selon le système, il y a un bloc **🍎🐧 Mac / Linux** et un bloc **🪟 Windows** :
+>   ne lancez que celui de votre système.
 > - **Dépôt** : le dossier du projet, stocké sur GitHub.
 > - **Environnement virtuel (`.venv`)** : une « boîte » qui contient les bibliothèques Python du projet,
 >   sans toucher au reste de votre ordinateur. On l'**active** à chaque nouveau terminal.
@@ -23,16 +26,20 @@ Comptez environ 1 h la première fois.
 - [ ] n8n : votre accès à l'instance fournie par Jedha.
 - [ ] Une clé API OpenAI (pour l'IA du workflow).
 
-**Logiciels**
-- [ ] Python 3.12 ou plus récent. Vérifier : `python3 --version` (Windows : `python --version`).
-- [ ] Git. Vérifier : `git --version`.
+**Logiciels** : Python 3.12 ou plus récent, et Git.
+
+| Système | Installer | Vérifier |
+|---|---|---|
+| 🍎 Mac | `brew install python git` (avec [Homebrew](https://brew.sh)), ou les installeurs de [python.org](https://www.python.org/downloads/) et [git-scm.com](https://git-scm.com) | `python3 --version` et `git --version` |
+| 🐧 Linux (Ubuntu, Debian) | `sudo apt update && sudo apt install python3 python3-venv python3-pip git` | `python3 --version` et `git --version` |
+| 🪟 Windows | Installeurs de [python.org](https://www.python.org/downloads/) (**cochez « Add python.exe to PATH »**) et [git-scm.com](https://git-scm.com) | `python --version` et `git --version` |
 
 **Fichiers partagés sur Discord**
 - [ ] `games_export.csv.gz` : la base de jeux (environ 280 Mo, lien Google Drive).
 - [ ] L'export du workflow n8n (fichier `.json`).
 
-> 🪟 **Windows** : dans ce guide, remplacez `python3` par `python`, et
-> `source .venv/bin/activate` par `.venv\Scripts\Activate.ps1`.
+> 🪟 **Windows, une seule fois** : pour autoriser l'activation des environnements virtuels, lancez dans PowerShell
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` puis répondez `O` (ou `Y`).
 
 ---
 
@@ -70,7 +77,9 @@ Cette étape crée les tables et les fonctions (`schema.sql`), puis copie les 31
 depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
 
 1. Placez `games_export.csv.gz` dans le dossier `game-night/rag/`.
-2. Dans le terminal :
+2. Dans le terminal, depuis le dossier `game-night` :
+
+   **🍎🐧 Mac / Linux**
    ```bash
    cd rag
    python3 -m venv .venv
@@ -78,9 +87,21 @@ depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
    pip install -r requirements.txt
    export DATABASE_URL="collez ici votre adresse de connexion"
    python import_games.py
+   deactivate
    cd ..
    ```
-   🪟 Windows : à la place de `export ...`, tapez `$env:DATABASE_URL="collez ici votre adresse de connexion"`.
+   **🪟 Windows (PowerShell)**
+   ```powershell
+   cd rag
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   $env:DATABASE_URL="collez ici votre adresse de connexion"
+   python import_games.py
+   deactivate
+   cd ..
+   ```
+   (`deactivate` referme l'environnement virtuel de `rag/` : le site a le sien.)
 3. Comptez quelques minutes. Le script termine par : `Import terminé : 31918 jeux dont 31918 avec embedding.`
 4. Vérification dans Supabase, menu **SQL Editor** :
    ```sql
@@ -109,21 +130,30 @@ On lui crée donc un compte qui ne peut rien faire d'autre.
 ## Étape 5 : lancer le site
 
 1. Dans le terminal, depuis le dossier `game-night` :
+
+   **🍎🐧 Mac / Linux**
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    cp .env.example .env
    ```
-   🪟 Windows : `copy .env.example .env`
-2. Ouvrez le fichier `.env` avec un éditeur de texte et modifiez ces lignes :
+   **🪟 Windows (PowerShell)**
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   copy .env.example .env
+   ```
+2. Ouvrez le fichier `.env` avec un éditeur de texte (Mac : TextEdit ; Linux : `nano .env` ou l'éditeur de texte ;
+   Windows : `notepad .env`) et modifiez ces lignes :
    ```
    N8N_WEBHOOK_URL=mock
    SUPABASE_DB_URL=l'adresse site_reader de l'étape 4
    ```
    Laissez `DATABASE_URL` vide : en local, le site range son archive dans un simple fichier (`db.sqlite3`).
    `mock` veut dire « réponse d'exemple » : on branchera n8n à l'étape 7.
-3. Créez les tables du site et votre compte :
+3. Créez les tables du site et votre compte (mêmes commandes sur les trois systèmes) :
    ```bash
    python manage.py migrate
    python manage.py createsuperuser
@@ -135,8 +165,12 @@ On lui crée donc un compte qui ne peut rien faire d'autre.
 Si « Pandemic » apparaît, le site lit bien **votre** base.
 (Si seuls une vingtaine de jeux sont proposés, le site n'arrive pas à joindre la base : revoir `SUPABASE_DB_URL`.)
 
-Pour arrêter le site : `Ctrl + C` dans le terminal. Pour le relancer plus tard :
-`cd game-night`, `source .venv/bin/activate`, `python manage.py runserver`.
+Pour arrêter le site : `Ctrl + C` dans le terminal. Pour le relancer plus tard, depuis le dossier `game-night` :
+
+| 🍎🐧 Mac / Linux | 🪟 Windows (PowerShell) |
+|---|---|
+| `source .venv/bin/activate` | `.venv\Scripts\Activate.ps1` |
+| `python manage.py runserver` | `python manage.py runserver` |
 
 ---
 
@@ -178,8 +212,11 @@ et chaque nœud doit afficher un résultat vert.
 
 | Ce que vous voyez | Ce qu'il faut faire |
 |---|---|
-| `command not found: python3` | Windows : utilisez `python`. Sinon, installez Python. |
-| `ModuleNotFoundError` | L'environnement virtuel n'est pas activé : `source .venv/bin/activate` (dans le bon dossier). |
+| `command not found: python3` (Mac / Linux) | Python n'est pas installé : voir l'étape 0. |
+| `python` n'est pas reconnu (Windows) | Réinstallez Python en cochant « Add python.exe to PATH », puis rouvrez PowerShell. |
+| `Activate.ps1 cannot be loaded… running scripts is disabled` (Windows) | Lancez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (étape 0). |
+| `ensurepip is not available` / `No module named venv` (Linux) | `sudo apt install python3-venv`. |
+| `ModuleNotFoundError` | L'environnement virtuel n'est pas activé : voir les commandes d'activation (dans le bon dossier). |
 | `password authentication failed` | Mauvais mot de passe dans l'adresse, ou caractère spécial non remplacé (voir étape 2). |
 | `La table games n'est pas vide` | La base est déjà remplie. Pour tout recharger : `python import_games.py --replace`. |
 | Le site ne propose qu'une vingtaine de jeux | `SUPABASE_DB_URL` est vide ou faux (étape 4). |
