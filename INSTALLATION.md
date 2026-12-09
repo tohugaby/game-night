@@ -73,8 +73,12 @@ Vous avez maintenant un dossier `game-night` avec tout le code. Les commandes su
 
 ## Étape 3 : remonter la base de jeux
 
-Cette étape crée les tables et les fonctions (`schema.sql`), puis copie les 31 918 jeux et leurs embeddings
-depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
+Un seul script fait tout, dans cet ordre :
+1. il **exécute `rag/schema.sql`** sur votre base : création de la table `games`, de la table `vocabulary`
+   (avec ses valeurs), des fonctions `search_games` et `find_games_by_name`, des index et de la sécurité (RLS) ;
+2. il **copie les 31 918 jeux** et leurs embeddings depuis `games_export.csv.gz`.
+
+Vous n'avez donc **pas** à lancer `schema.sql` vous-même dans Supabase. Aucune clé OpenAI n'est nécessaire.
 
 1. Placez `games_export.csv.gz` dans le dossier `game-night/rag/`.
 2. Dans le terminal, depuis le dossier `game-night` :
@@ -87,6 +91,7 @@ depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
    pip install -r requirements.txt
    export DATABASE_URL="collez ici votre adresse de connexion"
    python import_games.py
+   unset DATABASE_URL
    deactivate
    cd ..
    ```
@@ -98,10 +103,14 @@ depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
    pip install -r requirements.txt
    $env:DATABASE_URL="collez ici votre adresse de connexion"
    python import_games.py
+   Remove-Item Env:DATABASE_URL
    deactivate
    cd ..
    ```
-   (`deactivate` referme l'environnement virtuel de `rag/` : le site a le sien.)
+   - `unset` / `Remove-Item` **efface `DATABASE_URL` du terminal**. C'est important : cette adresse utilise le compte
+     `postgres` (tous les droits). Si elle restait, le site la prendrait à la place de son `.env`, et rangerait
+     ses propres tables dans votre base de jeux. Dans le doute, fermez le terminal et ouvrez-en un nouveau.
+   - `deactivate` referme l'environnement virtuel de `rag/` : le site a le sien.
 3. Comptez quelques minutes. Le script termine par : `Import terminé : 31918 jeux dont 31918 avec embedding.`
 4. Vérification dans Supabase, menu **SQL Editor** :
    ```sql
@@ -114,6 +123,13 @@ depuis `games_export.csv.gz`. Aucune clé OpenAI n'est nécessaire.
 
 Le site n'a besoin que de lire deux choses : la liste des valeurs (`vocabulary`) et la recherche de noms de jeux.
 On lui crée donc un compte qui ne peut rien faire d'autre.
+Ce script doit passer **après** l'étape 3 : il donne des droits sur `vocabulary` et `find_games_by_name`,
+qui doivent déjà exister.
+
+> 📋 **Récapitulatif des scripts SQL, dans l'ordre**
+> 1. `rag/schema.sql` : lancé automatiquement par `import_games.py` (étape 3).
+> 2. `rag/create_site_reader.sql` : à lancer à la main dans le SQL Editor (cette étape).
+> 3. `db/create_site_schema.sql` : seulement pour la version hébergée du site, pas en local.
 
 1. Supabase → **SQL Editor** → **New query**.
 2. Ouvrez `rag/create_site_reader.sql`, copiez son contenu, et remplacez `MOT_DE_PASSE`
@@ -152,6 +168,9 @@ On lui crée donc un compte qui ne peut rien faire d'autre.
    SUPABASE_DB_URL=l'adresse site_reader de l'étape 4
    ```
    Laissez `DATABASE_URL` vide : en local, le site range son archive dans un simple fichier (`db.sqlite3`).
+   C'est pour ça qu'il n'y a **pas** de script SQL à lancer pour le site : `db/create_site_schema.sql` ne sert
+   qu'à la version hébergée, quand les tables du site vont dans Supabase (voir le README, partie
+   « Tables du site dans Supabase »).
    `mock` veut dire « réponse d'exemple » : on branchera n8n à l'étape 7.
 3. Créez les tables du site et votre compte (mêmes commandes sur les trois systèmes) :
    ```bash
