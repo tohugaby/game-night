@@ -199,20 +199,40 @@
   }
   addBtn.addEventListener("click", () => { const p = playerPanel(); selectTab(p); p.querySelector(".nickname").focus(); });
 
+  // Remplit tout le formulaire à partir d'une demande (archive « Relancer » ou scénario de démo).
+  function fillForm(data) {
+    panelsEl.querySelectorAll(".player").forEach((p) => { p.tab.remove(); p.remove(); });
+    data.players.forEach((p) => playerPanel(p));
+    const party = data.party || {};
+    if (party.date) document.getElementById("party-date").value = party.date;
+    document.getElementById("party-start").value = party.start_time || "20:00";
+    document.getElementById("party-end").value = party.end_time || "23:30";
+    document.getElementById("organizer-note").value = party.organizer_note || "";
+    selectTab(panelsEl.querySelector(".player"));
+  }
+
   // Préremplissage depuis une demande archivée, sinon 2 joueurs vides.
   const prefillEl = document.getElementById("prefill-data");
   const prefill = prefillEl ? JSON.parse(prefillEl.textContent) : null;
   if (prefill && Array.isArray(prefill.players) && prefill.players.length) {
-    prefill.players.forEach((p) => playerPanel(p));
-    const party = prefill.party || {};
-    if (party.date) document.getElementById("party-date").value = party.date;
-    if (party.start_time) document.getElementById("party-start").value = party.start_time;
-    if (party.end_time) document.getElementById("party-end").value = party.end_time;
-    if (party.organizer_note) document.getElementById("organizer-note").value = party.organizer_note;
+    fillForm(prefill);
   } else {
     playerPanel(); playerPanel();
+    selectTab(panelsEl.querySelector(".player"));
   }
-  selectTab(panelsEl.querySelector(".player"));
+
+  // Scénarios de démo (réglage DEMO_SCENARIOS_ENABLED) : remplacent toute la saisie sauf la date.
+  const scenariosEl = document.getElementById("demo-scenarios-data");
+  if (scenariosEl) {
+    const scenarios = JSON.parse(scenariosEl.textContent);
+    document.getElementById("demo-fill").addEventListener("click", () => {
+      const scenario = scenarios[Number(document.getElementById("demo-scenario").value)];
+      if (!scenario) return;
+      fillForm(scenario);
+      showFormErrors([]);
+      document.getElementById("result").replaceChildren();
+    });
+  }
 
   // ---------- Construction et validation de la requête (contrat V1) ----------
   // Le serveur Django refait toute la validation et ajoute party_id avant d'appeler n8n.
