@@ -6,6 +6,8 @@ Chaque demande et sa réponse sont archivées (SQLite en local, Supabase en vers
 permet de chercher par pseudo, jeu proposé ou mot d'un texte, de filtrer par date et statut,
 de revoir le résultat et de relancer une demande.
 
+> 🧭 **Première installation (base + site + n8n), pas à pas : voir [INSTALLATION.md](INSTALLATION.md).**
+
 ## Lancer en local
 ```bash
 python -m venv .venv && source .venv/bin/activate
