@@ -1,0 +1,40 @@
+[
+  {
+    "headers": { "content-type": "application/json" },
+    "params": {},
+    "query": {},
+    "body": {
+      "party": {
+        "party_id": "soiree-2026-12-09-5738a9",
+        "date": "2026-12-09",
+        "start_time": "20:00",
+        "end_time": "23:30",
+        "organizer_note": "grande table, 2 autres joueurs sont incertains"
+      },
+      "players": [
+        {
+          "nickname": "Tom",
+          "text": "J'adore les jeux coop !",
+          "player_info_source": "formulaire",
+          "player_info": {
+            "age": 44, "experience": null, "preferred_mode": null, "preferred_types": null,
+            "preferred_themes": null, "complexity": null, "luck": null, "max_game_duration_min": null,
+            "owned_games": [], "games_to_replay": [], "games_to_try": [], "games_to_avoid": []
+          }
+        },
+        {
+          "nickname": "Nuno",
+          "text": "J'aime les jeux dans lesquels il faut compter ou gagner de l'argent. Les règles doivent être simples et la mise en place rapide.",
+          "player_info_source": "formulaire",
+          "player_info": {
+            "age": 13, "experience": null, "preferred_mode": null, "preferred_types": null,
+            "preferred_themes": null, "complexity": null, "luck": null, "max_game_duration_min": null,
+            "owned_games": [], "games_to_replay": [], "games_to_try": [], "games_to_avoid": []
+          }
+        }
+      ]
+    },
+    "webhookUrl": "https://n8n.jedha.co/webhook-test/game-night",
+    "executionMode": "test"
+  }
+]

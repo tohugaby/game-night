@@ -58,6 +58,34 @@ create index if not exists games_filters_idx  on games (complexity, mode);
 create index if not exists games_themes_idx   on games using gin (themes);
 create index if not exists games_name_trgm    on games using gin (name gin_trgm_ops);
 
+-- Vocabulaire partagé (valeurs en anglais, libellés français) : source unique pour le formulaire,
+-- les profils joueurs et les fiches de jeux. Le site et n8n lisent cette table.
+create table if not exists vocabulary (  -- champs = clés des colonnes games / JSON
+  field       text not null,          -- complexity | luck | mode | types | themes | experience (profil joueur)
+  value       text not null,          -- valeur stockée / échangée (anglais)
+  label_fr    text not null,          -- libellé affiché
+  sort_order  smallint not null default 0,
+  primary key (field, value)
+);
+alter table vocabulary enable row level security;
+drop policy if exists "vocabulary lisible par tous" on vocabulary;
+create policy "vocabulary lisible par tous" on vocabulary for select using (true);  -- lecture seule via l'API
+
+delete from vocabulary where field in ('type', 'theme');  -- 1re version au singulier, remplacée par types / themes
+insert into vocabulary (field, value, label_fr, sort_order) values
+  ('complexity', 'easy', 'Facile', 1), ('complexity', 'medium', 'Moyen', 2), ('complexity', 'hard', 'Difficile', 3),
+  ('luck', 'low', 'Peu de hasard', 1), ('luck', 'medium', 'Hasard modéré', 2), ('luck', 'high', 'Beaucoup de hasard', 3),
+  ('mode', 'competitive', 'Compétitif', 1), ('mode', 'cooperative', 'Coopératif', 2), ('mode', 'mixed', 'Mixte (équipes, traître)', 3),
+  ('types', 'strategy', 'Stratégie', 1), ('types', 'thematic', 'Thématique', 2), ('types', 'family', 'Familial', 3),
+  ('types', 'party', 'Ambiance', 4), ('types', 'abstract', 'Abstrait', 5), ('types', 'wargame', 'Wargame', 6),
+  ('types', 'children', 'Enfants', 7), ('types', 'customizable_card_game', 'Jeu de cartes à collectionner', 8),
+  ('experience', 'beginner', 'Débutant', 1), ('experience', 'casual', 'Occasionnel', 2), ('experience', 'expert', 'Confirmé', 3),
+  ('themes', 'fantasy', 'Fantasy', 1), ('themes', 'adventure', 'Aventure', 2), ('themes', 'science_fiction', 'Science-fiction', 3),
+  ('themes', 'horror', 'Horreur', 4), ('themes', 'economy', 'Économie', 5), ('themes', 'war', 'Guerre', 6),
+  ('themes', 'historical', 'Historique', 7), ('themes', 'civilization', 'Civilisation', 8), ('themes', 'nature', 'Nature et animaux', 9),
+  ('themes', 'mystery', 'Enquête', 10), ('themes', 'humor', 'Humour', 11), ('themes', 'party', 'Ambiance', 12)
+on conflict (field, value) do update set label_fr = excluded.label_fr, sort_order = excluded.sort_order;
+
 -- Recherche mixte appelée depuis n8n (nœud Postgres, ou RPC Supabase /rest/v1/rpc/search_games).
 -- Tous les filtres sont optionnels : null = pas de filtre.
 drop function if exists search_games;  -- évite les doublons si la signature change
@@ -95,8 +123,10 @@ language sql stable as $$
       and (p_max_duration is null or g.max_duration_min <= p_max_duration)
       and (p_complexities is null or g.complexity = any(p_complexities))
       and (p_modes is null or g.mode = any(p_modes))
-      and (p_max_luck is null or array_position(array['low','medium','high'], g.luck)
-                                 <= array_position(array['low','medium','high'], p_max_luck))
+      -- ordre des niveaux lu dans vocabulary.sort_order (source unique, décision Tom 9 déc.)
+      and (p_max_luck is null
+           or (select v.sort_order from vocabulary v where v.field = 'luck' and v.value = g.luck)
+              <= (select v.sort_order from vocabulary v where v.field = 'luck' and v.value = p_max_luck))
       and (p_min_age is null or g.min_age <= p_min_age)   -- strict : âge inconnu = exclu
       and (p_max_language is null or g.language_dependence is null or g.language_dependence <= p_max_language)
       and not (g.bgg_id = any(p_exclude_ids))
@@ -130,33 +160,6 @@ revoke execute on function find_games_by_name(text, int) from public, anon, auth
 -- À ajouter seulement si une recherche sans filtre devient lente :
 -- create index on games using hnsw (embedding vector_cosine_ops);
 
--- Vocabulaire partagé (valeurs en anglais, libellés français) : source unique pour le formulaire,
--- les profils joueurs et les fiches de jeux. Le site et n8n lisent cette table.
-create table if not exists vocabulary (  -- champs = clés des colonnes games / JSON
-  field       text not null,          -- complexity | luck | mode | types | themes | experience (profil joueur)
-  value       text not null,          -- valeur stockée / échangée (anglais)
-  label_fr    text not null,          -- libellé affiché
-  sort_order  smallint not null default 0,
-  primary key (field, value)
-);
-alter table vocabulary enable row level security;
-drop policy if exists "vocabulary lisible par tous" on vocabulary;
-create policy "vocabulary lisible par tous" on vocabulary for select using (true);  -- lecture seule via l'API
-
-delete from vocabulary where field in ('type', 'theme');  -- 1re version au singulier, remplacée par types / themes
-insert into vocabulary (field, value, label_fr, sort_order) values
-  ('complexity', 'easy', 'Facile', 1), ('complexity', 'medium', 'Moyen', 2), ('complexity', 'hard', 'Difficile', 3),
-  ('luck', 'low', 'Peu de hasard', 1), ('luck', 'medium', 'Hasard modéré', 2), ('luck', 'high', 'Beaucoup de hasard', 3),
-  ('mode', 'competitive', 'Compétitif', 1), ('mode', 'cooperative', 'Coopératif', 2), ('mode', 'mixed', 'Mixte (équipes, traître)', 3),
-  ('types', 'strategy', 'Stratégie', 1), ('types', 'thematic', 'Thématique', 2), ('types', 'family', 'Familial', 3),
-  ('types', 'party', 'Ambiance', 4), ('types', 'abstract', 'Abstrait', 5), ('types', 'wargame', 'Wargame', 6),
-  ('types', 'children', 'Enfants', 7), ('types', 'customizable_card_game', 'Jeu de cartes à collectionner', 8),
-  ('experience', 'beginner', 'Débutant', 1), ('experience', 'casual', 'Occasionnel', 2), ('experience', 'expert', 'Confirmé', 3),
-  ('themes', 'fantasy', 'Fantasy', 1), ('themes', 'adventure', 'Aventure', 2), ('themes', 'science_fiction', 'Science-fiction', 3),
-  ('themes', 'horror', 'Horreur', 4), ('themes', 'economy', 'Économie', 5), ('themes', 'war', 'Guerre', 6),
-  ('themes', 'historical', 'Historique', 7), ('themes', 'civilization', 'Civilisation', 8), ('themes', 'nature', 'Nature et animaux', 9),
-  ('themes', 'mystery', 'Enquête', 10), ('themes', 'humor', 'Humour', 11), ('themes', 'party', 'Ambiance', 12)
-on conflict (field, value) do update set label_fr = excluded.label_fr, sort_order = excluded.sort_order;
 
 -- Contrôle : valeurs présentes dans games mais absentes du vocabulaire (doit renvoyer 0 ligne).
 create or replace view vocabulary_check with (security_invoker = true) as
