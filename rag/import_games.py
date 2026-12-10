@@ -21,18 +21,22 @@ ap.add_argument("--replace", action="store_true", help="vide la table games avan
 args = ap.parse_args()
 
 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-    conn.execute("set statement_timeout = 0")
+    conn.execute("set statement_timeout = 0")  # SQL : pas de durée max pour les requêtes de cette connexion (0 = illimité)
     conn.execute(Path(args.schema).read_text(encoding="utf-8"))  # table, index, fonctions, RLS
     if args.replace:
-        conn.execute("truncate games")
+        conn.execute("truncate games")  # SQL : vide la table d'un coup (plus rapide qu'un delete sans where)
+    # SQL : exists (...) vaut true si la sous-requête trouve au moins une ligne (« select 1 » : la valeur importe peu).
     elif conn.execute("select exists (select 1 from games)").fetchone()[0]:
         sys.exit("La table games n'est pas vide : relance avec --replace pour la recharger.")
 
     with gzip.open(args.file, "rb") as f:
         header = f.readline().decode().strip()  # colonnes dans l'ordre du fichier
+        # SQL : « copy games (colonnes) from stdin » charge en flux les lignes CSV envoyées par le client,
+        # dans l'ordre des colonnes de l'en-tête (bien plus rapide que des insert un par un).
         with conn.cursor().copy(f"copy games ({header}) from stdin (format csv)") as copy:
             while data := f.read(1 << 20):
                 copy.write(data)
     conn.commit()
+    # SQL : count(*) compte toutes les lignes, count(embedding) seulement celles où embedding n'est pas null.
     n = conn.execute("select count(*), count(embedding) from games").fetchone()
     print(f"Import terminé : {n[0]} jeux dont {n[1]} avec embedding.")

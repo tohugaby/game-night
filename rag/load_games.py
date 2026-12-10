@@ -28,17 +28,27 @@ COLUMNS = [
     "luck", "ai_review_fields", "themes", "bgg_rating", "bgg_bayes_rating", "bgg_rank",
     "users_rated", "categories", "mechanics", "description", "thumbnail", "fetched_at",
 ]
+# Insère un jeu, ou le met à jour s'il existe déjà (« upsert », comme update_or_create en Django).
+# Les commentaires SQL (--) ci-dessous partent avec la requête ; ils ne contiennent ni pourcent ni accolades
+# (psycopg et la f-string les interpréteraient).
 UPSERT = f"""
+-- Colonnes remplies : celles de COLUMNS, puis le vecteur, le nom du modèle et la date de mise à jour.
 insert into games ({", ".join(COLUMNS)}, embedding, embedding_model, updated_at)
+-- Un marqueur par valeur, rempli par psycopg ; ::vector convertit le texte JSON "[0.1, ...]" en vecteur pgvector.
 values ({", ".join("%s" for _ in COLUMNS)}, %s::vector, %s, now())
+-- Si ce bgg_id existe déjà : on remplace chaque colonne par la nouvelle valeur
+-- (« excluded » = la ligne qu'on essayait d'insérer).
 on conflict (bgg_id) do update set
   {", ".join(f"{c} = excluded.{c}" for c in COLUMNS if c != "bgg_id")},
   embedding = excluded.embedding, embedding_model = excluded.embedding_model, updated_at = now()
 """
 
 
+# Met à jour les colonnes descriptives d'un jeu sans toucher à son vecteur (option --metadata-only).
 UPDATE_META = f"""
+-- « colonne = marqueur » pour chaque colonne sauf bgg_id, puis la date de mise à jour.
 update games set {", ".join(f"{c} = %s" for c in COLUMNS if c != "bgg_id")}, updated_at = now()
+-- Seulement la ligne de ce jeu (sans where, toutes les lignes seraient modifiées).
 where bgg_id = %s
 """
 
@@ -79,6 +89,7 @@ def main(embed=None):
             print(f"{len(games)} fiches mises à jour (sans embedding)")
             return
         embed = embed or openai_embedder()
+        # SQL : identifiants des jeux qui ont déjà un vecteur (is not null = « n'est pas None »).
         done = set() if args.force else {
             r[0] for r in conn.execute("select bgg_id from games where embedding is not null")}
         todo = [g for g in games if g["bgg_id"] not in done][: args.limit]

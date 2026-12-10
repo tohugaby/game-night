@@ -81,17 +81,21 @@ def utcnow() -> str:
 # État (SQLite)
 # --------------------------------------------------------------------------
 
+# Base SQLite locale (fichier state.db) : file d'attente des jeux à télécharger.
 SCHEMA = """
+-- File d'attente : une ligne par jeu du CSV BGG. IF NOT EXISTS : ne fait rien si la table existe déjà.
 CREATE TABLE IF NOT EXISTS games (
-    id          INTEGER PRIMARY KEY,
-    name        TEXT,
-    priority    INTEGER NOT NULL,
+    id          INTEGER PRIMARY KEY,                -- identifiant BGG (unique)
+    name        TEXT,                               -- nom, pour les messages
+    priority    INTEGER NOT NULL,                   -- ordre de téléchargement (0 = premier)
     status      TEXT NOT NULL DEFAULT 'pending',  -- pending | done | missing
-    batch_file  TEXT,
-    fetched_at  TEXT,
-    attempts    INTEGER NOT NULL DEFAULT 0
+    batch_file  TEXT,                               -- fichier de lot qui contient la fiche
+    fetched_at  TEXT,                               -- date du téléchargement (SQLite n'a pas de type date)
+    attempts    INTEGER NOT NULL DEFAULT 0          -- nombre d'essais
 );
+-- Index sur (status, priority) : trouve vite « les prochains jeux en attente, par priorité ».
 CREATE INDEX IF NOT EXISTS idx_games_queue ON games(status, priority);
+-- Petite table clé / valeur (comme un dict) pour l'état général, ex. numéro du prochain lot.
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 """
 
@@ -125,9 +129,11 @@ class State:
         # Classés d'abord (rang croissant), puis non classés (votes décroissants)
         rows.sort(key=lambda x: (0, x[2], 0) if x[2] > 0 else (1, -x[3], x[0]))
 
-        before = self.db.execute("SELECT COUNT(*) FROM games").fetchone()[0]
+        before = self.db.execute("SELECT COUNT(*) FROM games").fetchone()[0]  # SQL : nombre de lignes de la table
         with self.db:
             self.db.executemany(
+                # SQL : insère le jeu ; s'il existe déjà (même id), met seulement à jour son nom et sa priorité
+                # (excluded = la ligne qu'on essayait d'insérer) sans toucher à son statut. Les ? sont remplis par sqlite3.
                 """INSERT INTO games (id, name, priority) VALUES (?, ?, ?)
                    ON CONFLICT(id) DO UPDATE SET name=excluded.name,
                                                  priority=excluded.priority""",
@@ -138,6 +144,7 @@ class State:
 
     # --- file d'attente ---------------------------------------------------
     def next_ids(self, n: int) -> list[int]:
+        # SQL : les n prochains jeux en attente, par priorité croissante (LIMIT = garder les n premiers).
         cur = self.db.execute(
             "SELECT id FROM games WHERE status='pending' ORDER BY priority LIMIT ?", (n,)
         )
@@ -145,6 +152,7 @@ class State:
 
     def requeue_missing(self) -> int:
         with self.db:
+            # SQL : remet en attente les jeux introuvables ; rowcount = nombre de lignes modifiées.
             return self.db.execute(
                 "UPDATE games SET status='pending' WHERE status='missing'"
             ).rowcount
@@ -152,6 +160,7 @@ class State:
     def requeue_older_than(self, days: int) -> int:
         limit = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
         with self.db:
+            # SQL : remet en attente les jeux téléchargés avant la date limite (dates ISO : comparables comme du texte).
             return self.db.execute(
                 "UPDATE games SET status='pending' WHERE status='done' AND fetched_at < ?",
                 (limit,),
@@ -159,12 +168,14 @@ class State:
 
     def counts(self) -> dict[str, int]:
         out = {"pending": 0, "done": 0, "missing": 0}
+        # SQL : GROUP BY status regroupe les lignes par statut ; COUNT(*) compte chaque groupe (comme Counter).
         for status, n in self.db.execute("SELECT status, COUNT(*) FROM games GROUP BY status"):
             out[status] = n
         return out
 
     # --- numérotation des lots -------------------------------------------
     def next_batch_seq(self) -> int:
+        # SQL : lit la valeur de la clé next_batch (None si elle n'existe pas encore).
         row = self.db.execute("SELECT value FROM meta WHERE key='next_batch'").fetchone()
         return int(row[0]) if row else 1
 
@@ -172,15 +183,18 @@ class State:
         now = utcnow()
         with self.db:  # transaction unique
             self.db.executemany(
+                # SQL : jeu trouvé → statut done, fichier de lot et date notés, un essai de plus.
                 """UPDATE games SET status='done', batch_file=?, fetched_at=?,
                                     attempts=attempts+1 WHERE id=?""",
                 [(batch_file, now, gid) for gid in found],
             )
             self.db.executemany(
+                # SQL : jeu absent de la réponse BGG → statut missing, un essai de plus.
                 "UPDATE games SET status='missing', attempts=attempts+1 WHERE id=?",
                 [(gid,) for gid in missing],
             )
             self.db.execute(
+                # SQL : enregistre le numéro du prochain lot, ou le remplace s'il existe déjà (upsert).
                 "INSERT INTO meta(key, value) VALUES('next_batch', ?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                 (str(seq + 1),),
@@ -190,6 +204,7 @@ class State:
         return dict(self.db.execute(
             # batch_file reste renseigné pendant un rafraîchissement : l'ancienne
             # version est conservée tant que la nouvelle n'est pas arrivée.
+            # SQL : couples (id, fichier de lot) des jeux déjà téléchargés ; dict() en fait {id: fichier}.
             "SELECT id, batch_file FROM games WHERE batch_file IS NOT NULL"
         ))
 
