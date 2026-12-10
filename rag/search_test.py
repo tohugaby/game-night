@@ -22,8 +22,14 @@ vec = OpenAI().embeddings.create(model="text-embedding-3-small", input=args.quer
 
 with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
     rows = conn.execute(
-        """select name, min_players, max_players, max_duration_min, complexity, mode,
+        # Pas de pourcent dans les commentaires SQL ci-dessous : psycopg les prendrait pour des marqueurs.
+        """-- Colonnes à afficher parmi celles que renvoie search_games.
+           -- similarity::numeric convertit le float en nombre décimal, round(..., 3) garde 3 décimales.
+           select name, min_players, max_players, max_duration_min, complexity, mode,
                   themes, round(similarity::numeric, 3), theme_matches
+           -- On lit la fonction comme une table. « nom => valeur » passe un paramètre par son nom (kwargs) ;
+           -- chaque marqueur est rempli par psycopg avec la liste de valeurs donnée après la requête.
+           -- ::vector convertit le texte JSON du vecteur au type pgvector.
            from search_games(query_embedding => %s::vector, p_players => %s, p_max_duration => %s,
                              p_complexities => %s, p_themes => %s, p_limit => %s)""",
         [json.dumps(vec), args.players, args.max_duration,

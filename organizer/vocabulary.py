@@ -65,6 +65,8 @@ def get_vocabulary() -> dict[str, list[tuple[str, str]]]:
     if settings.SUPABASE_DB_URL:
         try:
             with _connect() as conn:
+                # SQL : toutes les valeurs du vocabulaire, triées par champ, puis par ordre prévu
+                # (sort_order), puis par valeur en cas d'égalité.
                 rows = conn.execute(
                     "select field, value, label_fr from vocabulary order by field, sort_order, value"
                 ).fetchall()
@@ -98,6 +100,8 @@ def search_games(query: str, limit: int = 8) -> list[dict]:
         hits.sort(key=lambda g: (not g[1].casefold().startswith(q), g[1]))
         return [{"bgg_id": i, "name": n, "year": y} for i, n, y in hits[:limit]]
     with _connect() as conn:
+        # SQL : on lit la fonction find_games_by_name (schema.sql) comme une table ;
+        # les deux marqueurs sont remplis par psycopg avec (texte tapé, nombre max de résultats).
         rows = conn.execute(
             "select bgg_id, name, year_published from find_games_by_name(%s, %s)", (query, limit)
         ).fetchall()

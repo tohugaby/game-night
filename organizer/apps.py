@@ -23,4 +23,6 @@ def set_search_path(sender, connection, **kwargs):
     if connection.vendor != "postgresql" or not schema:
         return
     with connection.cursor() as cursor:
+        # SQL : set_config(réglage, valeur, false) change search_path (où Postgres cherche les tables,
+        # comme sys.path) pour toute la session ; false = pas seulement pour la transaction en cours.
         cursor.execute("select set_config('search_path', %s, false)", [schema])
