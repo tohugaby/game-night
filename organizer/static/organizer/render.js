@@ -25,6 +25,8 @@ window.SoireeRender = (function () {
     links.forEach((l, i) => { if (i) linkSpan.append(" · "); linkSpan.append(l); });
     return el("div", { class: "game" },
       el("strong", null, g.name || "(jeu sans nom)"),
+      // Phrase de présentation écrite par l'IA (nœud 6e-2) à partir de la description du jeu.
+      g.pitch ? el("p", { class: "pitch" }, g.pitch) : null,
       meta.length ? el("div", { class: "meta" }, meta.join(" · ")) : null,
       links.length ? linkSpan : null);
   }

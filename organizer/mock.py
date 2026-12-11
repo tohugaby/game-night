@@ -19,6 +19,7 @@ def mock_response(request: dict) -> dict:
                     {
                         "bgg_id": "18",
                         "name": "RoboRally",
+                        "pitch": "Programmez vos robots en secret, puis regardez-les foncer (ou se percuter) sur l'usine.",
                         "duration_min": 90,
                         "rules_explanation_min": 15,
                         "players_satisfied": names[:2],
@@ -28,6 +29,7 @@ def mock_response(request: dict) -> dict:
                     {
                         "bgg_id": "30549",
                         "name": "Pandemic",
+                        "pitch": "Tous ensemble contre quatre épidémies : on gagne ou on perd en équipe.",
                         "duration_min": 45,
                         "rules_explanation_min": 10,
                         "players_satisfied": names,
