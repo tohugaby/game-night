@@ -5,6 +5,7 @@ HYPOTHÈSE : le format de la réponse (bloc 5) reste à trancher en équipe.
 """
 import logging
 import secrets
+import time
 from dataclasses import dataclass, field
 from datetime import date, time as dtime
 
@@ -206,6 +207,8 @@ def call_workflow(payload: dict) -> dict:
     """Envoie la requête au webhook n8n et renvoie sa réponse (bloc 5)."""
     url = settings.N8N_WEBHOOK_URL
     if not url or url == "mock":
+        if settings.MOCK_DELAY_SECONDS > 0:
+            time.sleep(settings.MOCK_DELAY_SECONDS)  # simule la durée du vrai workflow
         return mock_response(payload)
 
     headers = {"Content-Type": "application/json"}
