@@ -331,16 +331,18 @@
     box.replaceChildren(el("div", { class: "status error", role: "alert" }, errs.join(" ")));
     if (data && data.request) box.append(el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(data.request, null, 2))));
   }
-  function showFinal(data) {
+  function showFinal(data, quiet) {
     submitBtn.disabled = false;
-    Pending.clear(data.archive_id);
     if (data.status === "success") renderResult(data.response, data.request);
     else if (data.status === "error") showError(data);
     else box.replaceChildren();  // demande introuvable (session expirée) : rien à afficher
+    if (quiet) { Pending.clear(data.archive_id); Pending.indicator(null); }
+    else Pending.done(data);  // alerte « soirée prête » + nettoyage de l'en-tête
   }
   function follow(id) {
     showLoading();
-    Pending.watch(id, showFinal);
+    Pending.indicator("loading", id);
+    Pending.watch(id, (data) => showFinal(data));
   }
 
   form.addEventListener("submit", async (ev) => {
@@ -358,7 +360,7 @@
         Pending.set(data.archive_id);
         follow(data.archive_id);
       } else {
-        showFinal(data);  // WORKFLOW_ASYNC=0 : la réponse est déjà là
+        showFinal(data, true);  // WORKFLOW_ASYNC=0 : la réponse est déjà là
       }
     } catch (e) {
       submitBtn.disabled = false;
@@ -373,7 +375,8 @@
     showLoading();
     Pending.fetchStatus(resumeId).then((data) => {
       if (data.request && Array.isArray(data.request.players) && data.request.players.length) fillForm(data.request);
-      if (data.status === "pending") follow(resumeId); else showFinal(data);
+      // Résultat déjà arrivé (lien « Voir le résultat ») : on l'affiche sans nouvelle alerte.
+      if (data.status === "pending") follow(resumeId); else showFinal(data, true);
     }).catch(() => follow(resumeId));
   }
 })();

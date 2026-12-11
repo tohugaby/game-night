@@ -357,6 +357,13 @@ class AsyncWorkflowTests(TestCase):
         resp = self.client.get(reverse("organizer:index"))
         self.assertContains(resp, "organizer/pending.js")
         self.assertContains(resp, 'data-status-url="/api/plan/"')
+        self.assertContains(resp, 'id="notif"')  # pastille de l'en-tête
+
+    @override_settings(STATIC_VERSION="12345")
+    def test_static_files_versioned_against_stale_cache(self, connection):
+        resp = self.client.get(reverse("organizer:index"))
+        for name in ("app.js", "render.js", "pending.js", "style.css"):
+            self.assertContains(resp, f"organizer/{name}?v=12345")
 
 
 class SearchPathTests(TestCase):
