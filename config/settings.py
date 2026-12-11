@@ -31,6 +31,11 @@ N8N_WEBHOOK_AUTH_HEADER = os.environ.get("N8N_WEBHOOK_AUTH_HEADER", "")  # ex. "
 N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")
 # Les appels LLM sont lents : délai max d'attente de la réponse du workflow.
 N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
+# Appel au workflow en arrière-plan (1, par défaut) : la page répond tout de suite et le navigateur
+# demande le résultat toutes les 3 s. 0 = ancien fonctionnement, la page attend la réponse de n8n.
+WORKFLOW_ASYNC = os.environ.get("WORKFLOW_ASYNC", "1") == "1"
+# Une demande encore « en cours » après ce délai est passée en erreur (ex. serveur redémarré pendant l'appel).
+WORKFLOW_STALE_SECONDS = N8N_TIMEOUT_SECONDS + 60
 
 # Thème visuel : "jdr" (parchemin et taverne) ou "ludique" (coloré).
 SITE_THEME = os.environ.get("SITE_THEME", "jdr")

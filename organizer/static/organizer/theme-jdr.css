@@ -167,3 +167,7 @@
 .theme-jdr .chip-remove { border-radius: 3px; color: #f6e7c1; }
 .theme-jdr .suggestions { background: #fffaf0; border: 1px solid var(--gold); border-radius: 4px; }
 .theme-jdr .suggestion:hover, .theme-jdr .suggestion.active { background: #f3e2b5; }
+
+.theme-jdr .pending-banner { background: #f3e6c6; color: var(--leather); border-color: var(--border); font-family: inherit; }
+.theme-jdr .pending-banner.ready { background: #e4ecd2; }
+.theme-jdr .pending-banner.error { background: #f6dcd2; }

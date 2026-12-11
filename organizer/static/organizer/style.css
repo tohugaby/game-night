@@ -282,3 +282,11 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .demo-scenarios { border-style: dashed; }
 .demo-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .demo-row select { flex: 1 1 260px; width: auto; }
+
+/* Bandeau « soirée en préparation / prête » affiché sur les autres pages pendant l'appel au workflow. */
+.pending-banner { display: flex; align-items: center; gap: 10px; padding: 10px 16px; margin-bottom: 16px;
+  border-radius: 14px; font-weight: 600; background: #f2edff; color: var(--accent-dark); border: 1px solid var(--border); }
+.pending-banner.ready { background: #e3f8ef; color: #12795a; }
+.pending-banner.error { background: #ffe9ec; color: var(--err); }
+.pending-banner a { font-weight: 700; }
+.pending-banner .link { margin-left: auto; font-size: 1.2rem; line-height: 1; }
