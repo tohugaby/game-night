@@ -11,7 +11,7 @@
     {% endif %}
   </section>
 
-  <form id="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-games-url="{% url 'organizer:games_search' %}" data-max-text="{{ max_text_length }}">
+  <form id="party-form" class="party-form" novalidate data-api-url="{% url 'organizer:plan' %}" data-games-url="{% url 'organizer:games_search' %}" data-max-text="{{ max_text_length }}">
     {% csrf_token %}
     {% if demo_scenarios %}
     <section class="card demo-scenarios">
@@ -25,7 +25,7 @@
       <p class="hint">Remplace tout ce qui est saisi (sauf la date). Réservé à la démo : DEMO_SCENARIOS_ENABLED=0 pour le masquer.</p>
     </section>
     {% endif %}
-    <section class="card">
+    <section class="card party-card">
       <h2>{% if theme == "jdr" %}📜 La veillée{% else %}La soirée{% endif %}</h2>
       <div class="row">
         <div>
@@ -46,7 +46,7 @@
       <textarea id="organizer-note" placeholder="Ex. : on joue chez Régis, la table est petite ; pas trop long pour tout le monde."></textarea>
     </section>
 
-    <section class="card">
+    <section class="card players-card">
       <h2>{% if theme == "jdr" %}🛡 La compagnie{% else %}Les joueurs{% endif %}</h2>
       <div class="tabs" role="tablist" aria-label="Joueurs" id="player-tabs">
         <button type="button" id="add-player" class="tab-add" title="Ajouter un joueur">{% if theme == "jdr" %}+ Recruter un aventurier{% else %}+ Ajouter un joueur{% endif %}</button>
