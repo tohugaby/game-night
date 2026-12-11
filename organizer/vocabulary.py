@@ -45,6 +45,23 @@ DEMO_GAMES = [
     (2651, "Power Grid", 2004), (31260, "Agricola", 2007), (167791, "Terraforming Mars", 2016),
     (39856, "Dixit", 2008), (54043, "Jaipur", 2009), (230802, "Azul", 2017), (148228, "Splendor", 2014),
     (63888, "Innovation", 2010),
+    # Ajoutés le 11 déc. 2026 pour les scénarios de démo (organizer/demo_scenarios.py).
+    (172931, "Outfoxed!", 2016), (91514, "Rhino Hero", 2011), (17329, "Animal Upon Animal", 2005),
+    (63268, "Spot it!", 2009), (8203, "Hey, That's My Fish!", 2003), (204583, "Kingdomino", 2016),
+    (133473, "Sushi Go!", 2013), (70919, "Takenoko", 2011), (291457, "Gloomhaven: Jaws of the Lion", 2020),
+    (104162, "Descent: Journeys in the Dark (Second Edition)", 2012), (124708, "Mice and Mystics", 2012),
+    (201808, "Clank!: A Deck-Building Adventure", 2016), (129622, "Love Letter", 2012), (92415, "Skull", 2011),
+    (432, "6 nimmt!", 1994), (98778, "Hanabi", 2010), (131357, "Coup", 2012),
+    (128882, "The Resistance: Avalon", 2012), (25821, "The Werewolves of Miller's Hollow", 2001),
+    (147949, "One Night Ultimate Werewolf", 2014), (463, "Magic: The Gathering", 1993),
+    (2511, "Sherlock Holmes Consulting Detective", 1981), (239188, "Chronicles of Crime", 2018),
+    (203420, "Exit: The Game – The Abandoned Cabin", 2016), (181304, "Mysterium", 2015),
+    (12333, "Twilight Struggle", 2005), (10630, "Memoir '44", 2004), (237182, "Root", 2018),
+    (170216, "Blood Rage", 2015), (233078, "Twilight Imperium: Fourth Edition", 2017),
+    (224517, "Brass: Birmingham", 2018), (342942, "Ark Nova", 2021), (162886, "Spirit Island", 2017),
+    (254640, "Just One", 2018), (46213, "Telestrations", 2009), (295947, "Cascadia", 2021),
+    (70323, "King of Tokyo", 2011), (173346, "7 Wonders Duel", 2015), (163412, "Patchwork", 2014),
+    (150376, "Dead of Winter: A Crossroads Game", 2014),
 ]
 
 CACHE_KEY = "organizer:vocabulary"
