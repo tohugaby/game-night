@@ -1,13 +1,15 @@
 import json
 import logging
+import threading
 import time
 from datetime import date, time as dtime
 
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import connection, transaction
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_GET, require_POST
 
@@ -72,9 +74,67 @@ def _archive(payload):
     )
 
 
+# Demandes lancées depuis ce navigateur : seules celles-ci sont lisibles sans être connecté.
+SESSION_KEY = "party_requests"
+SESSION_MAX = 20
+
+
+def _remember(request, record):
+    ids = [i for i in request.session.get(SESSION_KEY, []) if i != record.pk]
+    request.session[SESSION_KEY] = (ids + [record.pk])[-SESSION_MAX:]
+
+
+def _status_payload(record):
+    """État d'une demande, au format lu par le JavaScript (formulaire et bandeau)."""
+    data = {"archive_id": record.pk, "status": record.status, "request": record.request_payload}
+    if record.status == PartyRequest.Status.SUCCESS:
+        data["response"] = record.response_payload
+    elif record.status == PartyRequest.Status.ERROR:
+        data["errors"] = [record.error_message or "Erreur inattendue."]
+    return data
+
+
+def run_workflow(record_id):
+    """Appelle n8n pour une demande archivée et enregistre la réponse (ou l'erreur).
+
+    Tourne dans un thread en arrière-plan quand WORKFLOW_ASYNC est actif.
+    """
+    started = time.monotonic()
+    try:
+        record = PartyRequest.objects.get(pk=record_id)
+        try:
+            response = call_workflow(record.request_payload)
+        except WorkflowError as exc:
+            record.status = PartyRequest.Status.ERROR
+            record.error_message = str(exc)
+        else:
+            record.status = PartyRequest.Status.SUCCESS
+            record.response_payload = response
+            record.game_names = PartyRequest.extract_game_names(response)
+        record.duration_ms = int((time.monotonic() - started) * 1000)
+        record.save(update_fields=["status", "error_message", "response_payload", "game_names", "duration_ms"])
+    except Exception:
+        logger.exception("Échec du traitement de la demande %s", record_id)
+        PartyRequest.objects.filter(pk=record_id, status=PartyRequest.Status.PENDING).update(
+            status=PartyRequest.Status.ERROR, error_message="Erreur inattendue pendant l'appel au workflow.")
+
+
+def _run_in_background(record_id):
+    def target():
+        try:
+            run_workflow(record_id)
+        finally:
+            connection.close()  # connexion base propre au thread : on la rend
+    threading.Thread(target=target, name=f"workflow-{record_id}", daemon=True).start()
+
+
 @require_POST
 def plan(request):
-    """Reçoit la saisie, la valide, l'archive, appelle n8n et archive la réponse."""
+    """Reçoit la saisie, la valide, l'archive et lance l'appel à n8n.
+
+    En mode asynchrone (par défaut), répond tout de suite avec le statut « pending » ;
+    le navigateur interroge ensuite plan_status jusqu'à la réponse.
+    """
     try:
         data = json.loads(request.body or b"{}")
     except json.JSONDecodeError:
@@ -85,28 +145,33 @@ def plan(request):
         return JsonResponse({"errors": result.errors}, status=400)
 
     record = _archive(result.payload)
-    started = time.monotonic()
-    try:
-        response = call_workflow(result.payload)
-    except WorkflowError as exc:
-        record.status = PartyRequest.Status.ERROR
-        record.error_message = str(exc)
-        record.duration_ms = int((time.monotonic() - started) * 1000)
-        record.save(update_fields=["status", "error_message", "duration_ms"])
-        return JsonResponse({"errors": [str(exc)], "request": result.payload}, status=502)
+    _remember(request, record)
+    if settings.WORKFLOW_ASYNC:
+        # Le thread démarre une fois la demande bien enregistrée en base.
+        transaction.on_commit(lambda: _run_in_background(record.pk))
+        return JsonResponse(_status_payload(record), status=202)
 
-    record.status = PartyRequest.Status.SUCCESS
-    record.response_payload = response
-    record.game_names = PartyRequest.extract_game_names(response)
-    record.duration_ms = int((time.monotonic() - started) * 1000)
-    record.save(update_fields=["status", "response_payload", "game_names", "duration_ms"])
-    return JsonResponse({"request": result.payload, "response": response, "archive_id": record.pk})
+    run_workflow(record.pk)
+    record.refresh_from_db()
+    status = 502 if record.status == PartyRequest.Status.ERROR else 200
+    return JsonResponse(_status_payload(record), status=status)
+
+
+@require_GET
+def plan_status(request, pk):
+    """État d'une demande (interrogé toutes les 3 s par le navigateur)."""
+    if not request.user.is_authenticated and pk not in request.session.get(SESSION_KEY, []):
+        raise Http404
+    PartyRequest.expire_stale()
+    record = get_object_or_404(PartyRequest, pk=pk)
+    return JsonResponse(_status_payload(record))
 
 
 @login_required
 @require_GET
 def archive(request):
     """Liste des demandes archivées, avec recherche et filtres."""
+    PartyRequest.expire_stale()
     qs = PartyRequest.objects.all()
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", "")
@@ -141,6 +206,7 @@ def archive(request):
 @login_required
 @require_GET
 def archive_detail(request, pk):
+    PartyRequest.expire_stale()
     record = get_object_or_404(PartyRequest, pk=pk)
     vocab = get_vocabulary()
     labels = {field: dict(items) for field, items in vocab.items()}

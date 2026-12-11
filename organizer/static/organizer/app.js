@@ -314,25 +314,66 @@
   }
   // Les erreurs affichées disparaissent dès que l'utilisateur corrige le formulaire.
   form.addEventListener("input", () => { if (!errBox.classList.contains("hidden")) showFormErrors(validate(buildRequest())); });
+  // ---------- Attente et affichage du résultat ----------
+  // n8n peut mettre plus d'une minute : le serveur répond tout de suite (statut « pending ») et on
+  // interroge l'état de la demande toutes les 3 s. On peut quitter la page : un bandeau prévient
+  // quand la soirée est prête, et le résultat s'affiche en revenant ici.
+  const box = document.getElementById("result");
+  const Pending = window.SoireePending;
+  function showLoading() {
+    box.replaceChildren(
+      el("div", { class: "status loading" }, jdr ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"),
+      el("p", { class: "hint" }, "Vous pouvez continuer à naviguer sur le site : le résultat vous attendra ici."));
+    submitBtn.disabled = true;
+  }
+  function showError(data) {
+    const errs = (data && data.errors) || ["Erreur inattendue."];
+    box.replaceChildren(el("div", { class: "status error", role: "alert" }, errs.join(" ")));
+    if (data && data.request) box.append(el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(data.request, null, 2))));
+  }
+  function showFinal(data) {
+    submitBtn.disabled = false;
+    Pending.clear(data.archive_id);
+    if (data.status === "success") renderResult(data.response, data.request);
+    else if (data.status === "error") showError(data);
+    else box.replaceChildren();  // demande introuvable (session expirée) : rien à afficher
+  }
+  function follow(id) {
+    showLoading();
+    Pending.watch(id, showFinal);
+  }
+
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    if (submitBtn.disabled) return;
     const req = buildRequest();
     const errors = validate(req);
     showFormErrors(errors);
     if (errors.length) { focusFirstInvalid(req); return; }
 
-    const box = document.getElementById("result");
-    box.replaceChildren(el("div", { class: "status loading" }, jdr ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"));
-    submitBtn.disabled = true;
+    showLoading();
     try {
       const data = await callApi(req);
-      renderResult(data.response, data.request);
+      if (data.status === "pending") {
+        Pending.set(data.archive_id);
+        follow(data.archive_id);
+      } else {
+        showFinal(data);  // WORKFLOW_ASYNC=0 : la réponse est déjà là
+      }
     } catch (e) {
-      const errs = (e && e.errors) || ["Erreur inattendue."];
-      box.replaceChildren(el("div", { class: "status error", role: "alert" }, errs.join(" ")));
-      if (e && e.request) box.append(el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(e.request, null, 2))));
-    } finally {
       submitBtn.disabled = false;
+      showError(e);
     }
   });
+
+  // Retour sur la page : lien « Voir le résultat » du bandeau (?result=<id>) ou demande encore en cours.
+  const resultParam = new URLSearchParams(window.location.search).get("result");
+  const resumeId = /^\d+$/.test(resultParam || "") ? Number(resultParam) : (Pending.get() || {}).id;
+  if (resumeId) {
+    showLoading();
+    Pending.fetchStatus(resumeId).then((data) => {
+      if (data.request && Array.isArray(data.request.players) && data.request.players.length) fillForm(data.request);
+      if (data.status === "pending") follow(resumeId); else showFinal(data);
+    }).catch(() => follow(resumeId));
+  }
 })();

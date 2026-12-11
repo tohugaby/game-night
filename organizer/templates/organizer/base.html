@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}">
   {% endif %}
 </head>
-<body class="theme-{{ theme }}">
+<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-index-url="{% url 'organizer:index' %}">
 <header class="topbar">
   <a class="brand" href="{% url 'organizer:index' %}">
     <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -32,6 +32,7 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="footer">{% if theme == "jdr" %}⚔ {% endif %}Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
+<script src="{% static 'organizer/pending.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

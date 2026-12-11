@@ -1,4 +1,10 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.db import models
+from django.utils import timezone
+
+STALE_MESSAGE = "La demande n'a pas abouti (serveur redémarré pendant l'appel ?). Relancez-la."
 
 
 class PartyRequest(models.Model):
@@ -38,6 +44,13 @@ class PartyRequest(models.Model):
     @property
     def players(self):
         return self.request_payload.get("players", [])
+
+    @classmethod
+    def expire_stale(cls):
+        """Passe en erreur les demandes restées « en cours » trop longtemps (appel perdu)."""
+        limit = timezone.now() - timedelta(seconds=settings.WORKFLOW_STALE_SECONDS)
+        return cls.objects.filter(status=cls.Status.PENDING, created_at__lt=limit).update(
+            status=cls.Status.ERROR, error_message=STALE_MESSAGE)
 
     @staticmethod
     def extract_game_names(response):

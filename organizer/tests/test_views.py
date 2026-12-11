@@ -1,5 +1,6 @@
 import copy
 import json
+from datetime import timedelta
 from unittest import mock
 
 import requests
@@ -7,6 +8,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from organizer.models import PartyRequest
 from organizer.vocabulary import DEFAULT_VOCABULARY, get_vocabulary
@@ -51,7 +53,7 @@ class PageTests(TestCase):
         self.assertContains(resp, "\"value\": \"casual\"")  # valeurs anglaises, libellés français
 
 
-@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
+@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class PlanApiTests(TestCase):
     def post(self, data):
         return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
@@ -181,7 +183,7 @@ class VocabularyTests(TestCase):
 
 
 @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree", N8N_WEBHOOK_AUTH_HEADER="X-Api-Key",
-                   N8N_WEBHOOK_AUTH_VALUE="secret", SUPABASE_DB_URL="")
+                   N8N_WEBHOOK_AUTH_VALUE="secret", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class N8nCallTests(TestCase):
     def post(self):
         return self.client.post(reverse("organizer:plan"), json.dumps(VALID), content_type="application/json")
@@ -207,7 +209,7 @@ class N8nCallTests(TestCase):
         self.assertEqual(self.post().status_code, 502)
 
 
-@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
+@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class ArchiveTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("equipe", password="motdepasse-test")
@@ -285,6 +287,78 @@ class ArchiveTests(TestCase):
         self.assertRedirects(resp, reverse("organizer:archive"))
 
 
+class SyncThread:
+    """Remplace threading.Thread dans les tests : exécute la cible tout de suite, sans vrai thread."""
+
+    def __init__(self, target, **kwargs):
+        self.target = target
+
+    def start(self):
+        self.target()
+
+
+@override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=True)
+@mock.patch("organizer.views.connection")  # le thread ferme sa connexion : à ne pas faire sur celle du test
+@mock.patch("organizer.views.threading.Thread", SyncThread)
+class AsyncWorkflowTests(TestCase):
+    def post(self, client=None):
+        client = client or self.client
+        return client.post(reverse("organizer:plan"), json.dumps(VALID), content_type="application/json")
+
+    def status(self, record_id, client=None):
+        return (client or self.client).get(reverse("organizer:plan_status", args=[record_id]))
+
+    def test_answers_at_once_then_result_by_polling(self, connection):
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            resp = self.post()
+        self.assertEqual(resp.status_code, 202)
+        data = resp.json()
+        self.assertEqual(data["status"], "pending")
+        self.assertNotIn("response", data)
+        self.assertEqual(self.status(data["archive_id"]).json()["status"], "pending")
+        for callback in callbacks:  # le thread ne part qu'après l'enregistrement en base
+            callback()
+        data = self.status(data["archive_id"]).json()
+        self.assertEqual(data["status"], "success")
+        self.assertTrue(data["response"]["proposals"])
+        self.assertEqual(data["request"]["players"][0]["nickname"], "Giao")
+        connection.close.assert_called_once()
+
+    @override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree")
+    @mock.patch("organizer.services.requests.post", side_effect=requests.Timeout)
+    def test_workflow_error_reported_by_status(self, post, connection):
+        with self.captureOnCommitCallbacks(execute=True):
+            record_id = self.post().json()["archive_id"]
+        data = self.status(record_id).json()
+        self.assertEqual(data["status"], "error")
+        self.assertIn("n'a pas répondu", data["errors"][0])
+
+    @mock.patch("organizer.views.call_workflow", side_effect=RuntimeError("bug"))
+    def test_unexpected_crash_marks_error(self, call, connection):
+        with self.captureOnCommitCallbacks(execute=True):
+            record_id = self.post().json()["archive_id"]
+        self.assertEqual(PartyRequest.objects.get(pk=record_id).status, PartyRequest.Status.ERROR)
+
+    def test_status_only_for_same_browser_or_team(self, connection):
+        record_id = self.post().json()["archive_id"]
+        other = self.client_class()
+        self.assertEqual(self.status(record_id, other).status_code, 404)
+        other.force_login(User.objects.create_user("equipe", password="motdepasse-test"))
+        self.assertEqual(self.status(record_id, other).status_code, 200)
+
+    def test_stale_pending_request_expires(self, connection):
+        record_id = self.post().json()["archive_id"]
+        PartyRequest.objects.filter(pk=record_id).update(created_at=timezone.now() - timedelta(hours=1))
+        data = self.status(record_id).json()
+        self.assertEqual(data["status"], "error")
+        self.assertIn("n'a pas abouti", data["errors"][0])
+
+    def test_pages_load_tracking_script(self, connection):
+        resp = self.client.get(reverse("organizer:index"))
+        self.assertContains(resp, "organizer/pending.js")
+        self.assertContains(resp, 'data-status-url="/api/plan/"')
+
+
 class SearchPathTests(TestCase):
     """Sur Postgres (Supabase), les tables Django vont dans le schéma dédié."""
 
@@ -321,7 +395,7 @@ class DemoScenarioTests(TestCase):
         self.assertNotContains(resp, 'id="demo-fill"')
         self.assertNotContains(resp, 'id="demo-scenarios-data"')
 
-    @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="")
+    @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
     def test_every_scenario_is_a_valid_request(self):
         """Chaque scénario passe la validation du serveur, sans perdre aucune valeur ni aucun jeu."""
         from organizer.demo_scenarios import SCENARIOS
