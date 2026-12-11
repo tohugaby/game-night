@@ -329,7 +329,7 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 
 /* ---------- Dés 3D pendant la préparation (dice.bundle.js) ---------- */
 /* Le plateau s'affiche tout de suite (tapis vide) ; il est retiré si le navigateur ne sait pas afficher la 3D. */
-.dice-tray { display: block; position: relative; height: clamp(220px, 34vw, 340px); margin-bottom: 14px; border-radius: 18px; overflow: hidden;
+.dice-tray { display: block; position: relative; height: clamp(240px, 36vw, 400px); margin-bottom: 14px; border-radius: 18px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 35%, #f6f1ff, #e4dafc 70%, #d6c9f7); box-shadow: inset 0 2px 14px rgba(60, 30, 140, .18); }
 .dice-tray canvas { animation: tray-in .4s ease-out; }
 .dice-tray canvas { display: block; width: 100%; height: 100%; }
@@ -337,5 +337,5 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 @keyframes tray-in { from { opacity: 0; } }
 .notif-dice { display: inline-block; width: 22px; height: 22px; vertical-align: -6px; line-height: 22px; text-align: center; }
 .notif-dice canvas { display: block; width: 22px; height: 22px; }
-@media (max-width: 600px) { .dice-tray { height: 230px; } }
+@media (max-width: 600px) { .dice-tray { height: 260px; } }
 #result { scroll-margin-top: 90px; }  /* le plateau de dés ne passe pas sous l'en-tête fixe */

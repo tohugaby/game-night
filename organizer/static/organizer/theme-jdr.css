@@ -174,7 +174,7 @@
 .theme-jdr .toast { background: #f6efd9; color: #3f5a1e; border: 1px solid #c9a96b; font-family: inherit; }
 .theme-jdr .toast.error { color: #8b2a1a; }
 
-/* Dés 3D : tapis de feutre vert dans un cadre de bois de taverne. */
+/* Dés 3D : cadre de bois de taverne (le plateau de donjon et les figurines sont en 3D, scenery.js). */
 .theme-jdr .dice-tray {
   border-radius: 10px; border: 10px solid #6b4423;
   border-image: linear-gradient(160deg, #8a5a2e, #4e2f17 45%, #7a4d26) 1;

@@ -15,6 +15,7 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import * as CANNON from "cannon-es";
+import { addScenery } from "./scenery.js";
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -300,14 +301,17 @@ function mountTray(container) {
   sun.shadow.radius = 4;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
-  // Sol invisible qui ne garde que les ombres : le tapis de jeu est dessiné en CSS (couleurs du thème).
-  const floor = new Mesh(new PlaneGeometry(80, 80), new ShadowMaterial({ opacity: theme === "jdr" ? 0.45 : 0.25 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  // Thème ludique : sol invisible qui ne garde que les ombres (le tapis est dessiné en CSS).
+  // Thème jdr : plateau de donjon et figurines (scenery.js), ajoutés après la création du monde physique.
+  if (theme !== "jdr") {
+    const floor = new Mesh(new PlaneGeometry(80, 80), new ShadowMaterial({ opacity: 0.25 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+  }
 
   const camera = new PerspectiveCamera(32, width() / height(), 0.5, 200);
-  const viewDir = new Vector3(0, 1, 0.42).normalize();  // caméra au-dessus du plateau, légèrement inclinée
+  const viewDir = new Vector3(0, 1, 0.75).normalize();  // caméra au-dessus du plateau, légèrement inclinée
 
   // Monde physique : gravité forte pour un roulé nerveux, rebonds sur le tapis et les bords.
   const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -45, 0), allowSleep: true });
@@ -332,6 +336,8 @@ function mountTray(container) {
     front: plane(wallMat, [0, 0, 0], [0, 1, 0], Math.PI),
     top: plane(wallMat, [0, 6.5, 0], [1, 0, 0], Math.PI / 2),
   };
+
+  const scenery = theme === "jdr" ? addScenery(scene, world, wallMat) : null;
 
   // Cadrage : on recule la caméra pour voir au moins 13 × 11 unités de tapis, puis on place les bords
   // exactement sur les limites de l'image (les dés rebondissent sur le cadre visible).
@@ -358,6 +364,7 @@ function mountTray(container) {
     walls.right.position.set(bounds.x, 0, 0);
     walls.back.position.set(0, 0, bounds.zBack);
     walls.front.position.set(0, 0, bounds.zFront);
+    if (scenery) scenery.place(bounds);
   }
   frame();
 
@@ -379,8 +386,8 @@ function mountTray(container) {
     const row = Math.min(2.8, zSpan / 3);
     order.forEach((d, i) => {
       const b = d.body;
-      // Grille de 2 × 3 au départ (assez espacée pour que les dés ne se chevauchent pas), hauteurs variées.
-      b.position.set((fromLeft ? -1 : 1) * (bounds.x - 1.4 - (i % 2) * 2.9), 2.2 + (i % 2) * 1.1 + Math.random() * 0.6,
+      // Départ sur une colonne au bord du plateau, en 2 étages de 3 (pas de chevauchement), hauteurs variées.
+      b.position.set((fromLeft ? -1 : 1) * (bounds.x - 1.4), 2.4 + (i % 2) * 2.2 + Math.random() * 0.3,
         zMid + (Math.floor(i / 2) - 1) * row);
       b.quaternion.setFromEuler(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3);
       const speed = 14 + Math.random() * 10;
