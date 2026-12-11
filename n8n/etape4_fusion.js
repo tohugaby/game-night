@@ -69,7 +69,7 @@ return {
       luck: luck.source,
       max_game_duration_min: source(formDuration, textDuration),
     },
-    party: $('1. Webhook Entrée Site').first().json.body.party,
+    party: $('1. Réception Profils Joueurs').first().json.body.party,
     vocab: vocab,                                             // pour le nœud 5 (niveaux ordonnés)
     source_text: player.text || '',
     ai_parse_ok: aiOk,
