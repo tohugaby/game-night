@@ -209,6 +209,12 @@
     document.getElementById("party-end").value = party.end_time || "23:30";
     document.getElementById("organizer-note").value = party.organizer_note || "";
     selectTab(panelsEl.querySelector(".player"));
+    form.dispatchEvent(new Event("form:changed"));  // form-layout.js recalcule les hauteurs
+  }
+  // Formulaire vierge (après un envoi accepté) : 2 joueurs vides, fiches repliées, date du jour.
+  function resetForm() {
+    fillForm({ players: [{}, {}], party: { date: new Date().toISOString().slice(0, 10) } });
+    showFormErrors([]);
   }
 
   // Préremplissage depuis une demande archivée, sinon 2 joueurs vides.
@@ -307,7 +313,6 @@
 
   // ---------- Soumission ----------
   const errBox = document.getElementById("form-error");
-  const submitBtn = document.getElementById("submit-btn");
   function showFormErrors(errors) {
     errBox.classList.toggle("hidden", !errors.length);
     errBox.replaceChildren(...errors.map((e) => el("div", null, e)));
@@ -327,7 +332,6 @@
       tray,
       el("div", { class: "status loading" }, jdr ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"),
       el("p", { class: "hint" }, "Vous pouvez continuer à naviguer sur le site : le résultat vous attendra ici."));
-    submitBtn.disabled = true;
     Pending.dice(tray, "tray");
     // Nouvelle demande : on descend jusqu'au plateau pour voir les dés partir.
     if (scroll) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -338,30 +342,38 @@
     if (data && data.request) box.append(el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(data.request, null, 2))));
   }
   function showFinal(data, quiet) {
-    submitBtn.disabled = false;
     if (data.status === "success") renderResult(data.response, data.request);
     else if (data.status === "error") showError(data);
     else box.replaceChildren();  // demande introuvable (session expirée) : rien à afficher
     if (quiet) { Pending.clear(data.archive_id); Pending.indicator(null); }
     else Pending.done(data);  // alerte « soirée prête » + nettoyage de l'en-tête
   }
+  // Une seule demande suivie à la fois : un nouvel envoi remplace le suivi du précédent.
+  let stopWatch = null;
   function follow(id) {
+    if (stopWatch) stopWatch();
     showLoading();
     Pending.indicator("loading", id);
-    Pending.watch(id, (data) => showFinal(data));
+    stopWatch = Pending.watch(id, (data) => showFinal(data));
   }
 
+  // Le bouton reste actif : une fois la demande acceptée, le formulaire est remis à zéro, ce qui évite
+  // de relancer deux fois la même recherche. Seul l'envoi en cours (quelques dixièmes de seconde) est protégé.
+  let sending = false;
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    if (submitBtn.disabled) return;
+    if (sending) return;
     const req = buildRequest();
     const errors = validate(req);
     showFormErrors(errors);
     if (errors.length) { focusFirstInvalid(req); return; }
 
+    sending = true;
+    if (stopWatch) { stopWatch(); stopWatch = null; }
     showLoading(true);
     try {
       const data = await callApi(req);
+      resetForm();  // demande acceptée par le serveur : on repart d'un formulaire vierge
       if (data.status === "pending") {
         Pending.set(data.archive_id);
         follow(data.archive_id);
@@ -369,8 +381,9 @@
         showFinal(data, true);  // WORKFLOW_ASYNC=0 : la réponse est déjà là
       }
     } catch (e) {
-      submitBtn.disabled = false;
-      showError(e);
+      showError(e);  // saisie conservée pour pouvoir la corriger
+    } finally {
+      sending = false;
     }
   });
 
@@ -380,7 +393,8 @@
   if (resumeId) {
     showLoading();
     Pending.fetchStatus(resumeId).then((data) => {
-      if (data.request && Array.isArray(data.request.players) && data.request.players.length) fillForm(data.request);
+      // Résultat affiché : on remet la saisie correspondante ; demande en cours : le formulaire reste vierge.
+      if (data.status !== "pending" && data.request && Array.isArray(data.request.players) && data.request.players.length) fillForm(data.request);
       // Résultat déjà arrivé (lien « Voir le résultat ») : on l'affiche sans nouvelle alerte.
       if (data.status === "pending") follow(resumeId); else showFinal(data, true);
     }).catch(() => follow(resumeId));
