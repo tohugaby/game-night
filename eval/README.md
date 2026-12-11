@@ -1,0 +1,40 @@
+# Évaluation de l'IA
+
+Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It looks good is not evaluation »).
+
+## E1 : extraction des profils (nœud 3 « Texte -> Profil IA »)
+
+**Ce qu'on mesure** : à partir du texte libre d'un joueur, l'IA remplit-elle les bons champs, sans rien deviner ?
+
+- Jeu de test : les 66 textes libres des 15 scénarios de démo (`organizer/demo_scenarios.py`), dont 13 vides.
+- Vérité terrain : `extraction/attendus.json`, un profil attendu par joueur, écrit à la main à partir du **texte seul** (le formulaire est fusionné ensuite par du code, il n'est pas évalué ici).
+- Le script envoie à gpt-4o-mini exactement le prompt du nœud 3, lu dans `n8n/workflow_game_night.json`. Si le prompt change dans n8n, réexporter le workflow suffit.
+
+**À faire avant la première mesure** : relire `attendus.json`. Il a été pré-rempli par Claude ; les 24 joueurs dont `to_check` n'est pas `null` sont des cas discutables à trancher en équipe (ex. « J'ai adoré Terraforming Mars » = à rejouer ?). Corriger la valeur dans `expected`, puis remettre `to_check` à `null`.
+
+**Lancer** (depuis la racine du dépôt, avec `LITELLM_API_KEY` dans `.env`) :
+
+```bash
+python eval/extraction/evaluer_extraction.py --self-test         # vérifie le calcul, sans appel IA
+python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 3
+python eval/extraction/evaluer_extraction.py --temperature 0     # avant/après
+python eval/extraction/evaluer_extraction.py --schema            # Structured Outputs (json_schema strict)
+python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 passages (stabilité)
+```
+
+Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux.
+
+**Métriques**
+
+| Métrique | Champs | Sens |
+|---|---|---|
+| Exactitude (accuracy) | preferred_mode, complexity, luck, max_game_duration_min | part des joueurs où la valeur est exacte (un `null` attendu et renvoyé compte comme juste) |
+| Devinés | mêmes champs | l'IA remplit un champ alors que le texte ne dit rien : la règle « ne jamais deviner » est violée |
+| Oubliés | mêmes champs | le texte dit quelque chose, l'IA renvoie `null` |
+| Précision, rappel, F1 | preferred_types, preferred_themes, jeux cités | précision = ce que l'IA renvoie est juste ; rappel = ce qui est attendu est trouvé |
+| Profils entièrement justes | tous | part des joueurs sans aucune erreur |
+| JSON invalides | - | réponses impossibles à lire |
+
+Les noms de jeux sont comparés sans accents, majuscules ni ponctuation (« Télestrations » = « telestrations »), et un nom contenu dans l'autre compte comme juste (« Descent » ~ « Descent 2e édition »). `personal_note` et `wishes_en` (texte libre) ne sont pas notés ici.
+
+**Pour la présentation** : une phrase du type « sur 66 textes, l'IA trouve la bonne durée dans X % des cas et ne devine aucune valeur ; en passant la température à 0, la part de profils entièrement justes passe de X à Y % ».
