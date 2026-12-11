@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}?v={{ static_version }}">
   {% endif %}
 </head>
-<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
+<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-result-url="{% url 'organizer:result' 0 %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
 <header class="topbar">
   <a class="brand" href="{% url 'organizer:index' %}">
     <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>

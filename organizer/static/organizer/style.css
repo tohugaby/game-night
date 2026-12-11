@@ -349,6 +349,12 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .notif-dice canvas { display: block; width: 22px; height: 22px; }
 @media (max-width: 600px) { .dice-tray { height: 260px; } }
 #result { scroll-margin-top: 90px; }  /* le plateau de dés ne passe pas sous l'en-tête fixe */
+
+/* Page d'une soirée lancée (/soiree/<id>/). */
+.result-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
+.result-hero h1 { margin-bottom: 4px; }
+.status.leave-hint { background: #eef6ff; color: #2c5a85; font-weight: 600; }
+#submit-btn.sending { opacity: .7; cursor: progress; }
 /* Logo : dé en 3D (dice.bundle.js) à la place du dé dessiné en CSS, dès qu'il est prêt. */
 .brand-dice.dice-ready, .brand:hover .brand-dice.dice-ready { width: 40px; height: 40px; background: none; box-shadow: none; clip-path: none; border-radius: 0; transform: none; }
 .brand-dice.dice-ready::after { display: none; }

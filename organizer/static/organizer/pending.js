@@ -12,7 +12,7 @@ window.SoireePending = (function () {
   const body = document.body;
   const statusBase = body.dataset.statusUrl;  // ex. /api/plan/ ; l'état est lu sur /api/plan/<id>/
   const indexUrl = body.dataset.indexUrl;
-  const onIndex = body.dataset.page === "index";
+  const resultBase = body.dataset.resultUrl;  // ex. /soiree/0/ ; la page d'une soirée est /soiree/<id>/
   const baseTitle = document.title;
 
   // ---------- Mémoire du navigateur ----------
@@ -95,7 +95,12 @@ window.SoireePending = (function () {
     if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
   }
 
-  function resultUrl(id) { return indexUrl + "?result=" + id; }
+  function resultUrl(id) { return resultBase ? resultBase.replace(/0\/$/, id + "/") : indexUrl; }
+  // Vrai sur la page de cette soirée (/soiree/<id>/) : le résultat s'y affiche sur place (result.js).
+  function shownHere(id) {
+    const box = body.dataset.page === "result" && document.getElementById("result");
+    return !!box && Number(box.dataset.archiveId) === Number(id);
+  }
 
   // ---------- Pastille dans l'en-tête ----------
   const notif = document.getElementById("notif");
@@ -120,8 +125,8 @@ window.SoireePending = (function () {
     } else {
       notif.textContent = labels[state];
     }
-    // Sur la page « Organiser », le résultat s'affiche sous le formulaire ; ailleurs, on y emmène.
-    notif.href = onIndex ? "#result" : resultUrl(id);
+    // Sur la page de la soirée, le résultat s'affiche sur place ; ailleurs, on y emmène.
+    notif.href = shownHere(id) ? "#result" : resultUrl(id);
     notif.title = state === "loading" ? "Le workflow travaille, vous pouvez continuer à naviguer" : "Voir le résultat";
   }
   if (notif) notif.addEventListener("click", () => { if (!notif.classList.contains("loading")) clear(); });
@@ -167,10 +172,10 @@ window.SoireePending = (function () {
     }
   }
 
-  // Appelé quand la demande est terminée (ou annulée). Sur « Organiser », le résultat vient d'être affiché sur place.
+  // Appelé quand la demande est terminée (ou annulée). Sur la page de la soirée, le résultat vient d'être affiché.
   function done(data) {
     if (data.status !== "success" && data.status !== "error") { clear(data.archive_id); indicator(null); return; }
-    if (onIndex) {
+    if (shownHere(data.archive_id)) {
       clear(data.archive_id);
       indicator(null);
       toast(data, "#result");
@@ -180,12 +185,12 @@ window.SoireePending = (function () {
     }
   }
 
-  // Autres pages : on reprend le suivi de la demande en cours (la page « Organiser » le fait elle-même).
+  // Autres pages : on reprend le suivi de la demande en cours (sa propre page le fait elle-même).
   const pending = get();
-  if (pending && pending.id && !onIndex) {
+  if (pending && pending.id && !shownHere(pending.id)) {
     indicator("loading", pending.id);
     watch(pending.id, done);
   }
 
-  return { dice: dice, get: get, set: set, clear: clear, watch: watch, cancel: cancel, fetchStatus: fetchStatus, indicator: indicator, done: done };
+  return { resultUrl: resultUrl, dice: dice, get: get, set: set, clear: clear, watch: watch, cancel: cancel, fetchStatus: fetchStatus, indicator: indicator, done: done };
 })();

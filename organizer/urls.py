@@ -6,6 +6,7 @@ app_name = "organizer"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("soiree/<int:pk>/", views.party_result, name="result"),
     path("api/plan/", views.plan, name="plan"),
     path("api/plan/<int:pk>/", views.plan_status, name="plan_status"),
     path("api/plan/<int:pk>/cancel/", views.plan_cancel, name="plan_cancel"),

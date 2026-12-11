@@ -1,0 +1,30 @@
+{% extends "organizer/base.html" %}
+{% load static %}
+{% block title %}Soirée du {{ record.party_date|date:"d/m/Y" }}{% endblock %}
+{% block content %}
+<section class="hero result-hero">
+  <div>
+    <h1>{% if theme == "jdr" %}La quête du {{ record.party_date|date:"j F" }}{% else %}Soirée du {{ record.party_date|date:"j F" }}{% endif %}</h1>
+    <p class="subtitle">
+      {% if record.start_time %}De {{ record.start_time|time:"H:i" }}{% if record.end_time %} à {{ record.end_time|time:"H:i" }}{% endif %} · {% endif %}{{ record.player_count }} joueurs : {{ record.nicknames }}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a class="primary" href="{% url 'organizer:index' %}">{% if theme == "jdr" %}Préparer une autre veillée{% else %}Préparer une autre soirée{% endif %}</a>
+    <button type="button" id="cancel-party" class="ghost hidden">Annuler la préparation</button>
+  </div>
+</section>
+
+<div id="leave-hint" class="status leave-hint hidden" role="note">
+  Vous pouvez tout à fait quitter cette page, aller ailleurs sur le site ou préparer une autre soirée :
+  la préparation continue, la pastille en haut de l'écran vous préviendra, et le résultat vous attendra ici{% if user.is_authenticated %} et dans l'archive{% endif %}.
+</div>
+
+<section id="result" aria-live="polite" data-archive-id="{{ record.pk }}"></section>
+
+{% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'organizer/render.js' %}?v={{ static_version }}"></script>
+<script src="{% static 'organizer/result.js' %}?v={{ static_version }}"></script>
+{% endblock %}
