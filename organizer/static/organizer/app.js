@@ -9,7 +9,6 @@
   const csrfToken = form.querySelector("input[name=csrfmiddlewaretoken]").value;
   const vocab = JSON.parse(document.getElementById("vocabulary-data").textContent);
   const el = window.SoireeRender.el;
-  const renderResult = window.SoireeRender.renderResult;
   const jdr = document.body.classList.contains("theme-jdr");
   document.getElementById("party-date").value = new Date().toISOString().slice(0, 10);
 
@@ -237,7 +236,6 @@
       if (!scenario) return;
       fillForm(scenario, true);
       showFormErrors([]);
-      document.getElementById("result").replaceChildren();
     });
   }
 
@@ -320,47 +318,12 @@
   }
   // Les erreurs affichées disparaissent dès que l'utilisateur corrige le formulaire.
   form.addEventListener("input", () => { if (!errBox.classList.contains("hidden")) showFormErrors(validate(buildRequest())); });
-  // ---------- Attente et affichage du résultat ----------
-  // n8n peut mettre plus d'une minute : le serveur répond tout de suite (statut « pending ») et on
-  // interroge l'état de la demande toutes les 3 s. On peut quitter la page : un bandeau prévient
-  // quand la soirée est prête, et le résultat s'affiche en revenant ici.
-  const box = document.getElementById("result");
+  // ---------- Envoi ----------
+  // n8n peut mettre plus d'une minute : le serveur enregistre la demande et répond tout de suite.
+  // On bascule alors sur la page de la soirée (/soiree/<id>/) qui affiche les dés puis le résultat.
+  // Le formulaire est remis à zéro avant de partir : un retour arrière ne relance pas la même recherche.
   const Pending = window.SoireePending;
-  function showLoading(scroll) {
-    // Plateau où roulent les dés 3D ; il reste masqué si l'animation ne peut pas s'afficher.
-    const tray = el("div", { class: "dice-tray", "aria-hidden": "true" });
-    box.replaceChildren(
-      tray,
-      el("div", { class: "status loading" }, jdr ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"),
-      el("p", { class: "hint" }, "Vous pouvez continuer à naviguer sur le site : le résultat vous attendra ici."));
-    Pending.dice(tray, "tray");
-    // Nouvelle demande : on descend jusqu'au plateau pour voir les dés partir.
-    if (scroll) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  }
-  function showError(data) {
-    const errs = (data && data.errors) || ["Erreur inattendue."];
-    box.replaceChildren(el("div", { class: "status error", role: "alert" }, errs.join(" ")));
-    if (data && data.request) box.append(el("details", null, el("summary", null, "Requête envoyée (JSON)"), el("pre", null, JSON.stringify(data.request, null, 2))));
-  }
-  function showFinal(data, quiet) {
-    if (data.status === "success") renderResult(data.response, data.request);
-    else if (data.status === "error") showError(data);
-    else if (data.status === "cancelled") box.replaceChildren(el("div", { class: "status cancelled", role: "status" }, data.message || "Préparation annulée."));
-    else box.replaceChildren();  // demande introuvable (session expirée) : rien à afficher
-    if (quiet) { Pending.clear(data.archive_id); Pending.indicator(null); }
-    else Pending.done(data);  // alerte « soirée prête » + nettoyage de l'en-tête
-  }
-  // Une seule demande suivie à la fois : un nouvel envoi remplace le suivi du précédent.
-  let stopWatch = null;
-  function follow(id) {
-    if (stopWatch) stopWatch();
-    showLoading();
-    Pending.indicator("loading", id);
-    stopWatch = Pending.watch(id, (data) => showFinal(data));
-  }
-
-  // Le bouton reste actif : une fois la demande acceptée, le formulaire est remis à zéro, ce qui évite
-  // de relancer deux fois la même recherche. Seul l'envoi en cours (quelques dixièmes de seconde) est protégé.
+  const submitBtn = document.getElementById("submit-btn");
   let sending = false;
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -371,33 +334,16 @@
     if (errors.length) { focusFirstInvalid(req); return; }
 
     sending = true;
-    if (stopWatch) { stopWatch(); stopWatch = null; }
-    showLoading(true);
+    submitBtn.classList.add("sending");
     try {
       const data = await callApi(req);
-      resetForm();  // demande acceptée par le serveur : on repart d'un formulaire vierge
-      if (data.status === "pending") {
-        Pending.set(data.archive_id);
-        follow(data.archive_id);
-      } else {
-        showFinal(data, true);  // WORKFLOW_ASYNC=0 : la réponse est déjà là
-      }
+      if (data.status === "pending") Pending.set(data.archive_id);  // la pastille suivra la préparation partout
+      resetForm();
+      window.location.assign(Pending.resultUrl(data.archive_id));
     } catch (e) {
-      showError(e);  // saisie conservée pour pouvoir la corriger
-    } finally {
+      showFormErrors((e && e.errors) || ["Erreur inattendue."]);  // saisie conservée pour pouvoir la corriger
+      submitBtn.classList.remove("sending");
       sending = false;
     }
   });
-
-  // Retour sur la page : lien « Voir le résultat » du bandeau (?result=<id>) ou demande encore en cours.
-  const resultParam = new URLSearchParams(window.location.search).get("result");
-  const resumeId = /^\d+$/.test(resultParam || "") ? Number(resultParam) : (Pending.get() || {}).id;
-  if (resumeId) {
-    showLoading();
-    Pending.fetchStatus(resumeId).then((data) => {
-      // Le formulaire reste vierge (remis à zéro après l'envoi) : la saisie se relit dans « Requête envoyée ».
-      // Résultat déjà arrivé (lien « Voir le résultat ») : on l'affiche sans nouvelle alerte.
-      if (data.status === "pending") follow(resumeId); else showFinal(data, true);
-    }).catch(() => follow(resumeId));
-  }
 })();

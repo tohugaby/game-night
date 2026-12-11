@@ -59,7 +59,6 @@
     <button type="submit" class="primary" id="submit-btn">{% if theme == "jdr" %}Lancer les dés du destin{% else %}Trouver nos jeux{% endif %}</button>
   </form>
 
-  <section id="result" aria-live="polite" style="margin-top:24px"></section>
 
   {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
   {% if is_demo_catalog %}<p class="config-bar">Catalogue de démo : l'autocomplétion ne propose qu'une vingtaine de jeux (définir SUPABASE_DB_URL pour chercher dans la base).</p>{% endif %}

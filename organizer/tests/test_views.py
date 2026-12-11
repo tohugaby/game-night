@@ -361,6 +361,31 @@ class AsyncWorkflowTests(TestCase):
         other.force_login(User.objects.create_user("equipe", password="motdepasse-test"))
         self.assertEqual(self.status(record_id, other).status_code, 200)
 
+    def test_result_page_for_same_browser_or_team(self, connection):
+        record_id = self.post().json()["archive_id"]
+        url = reverse("organizer:result", args=[record_id])
+        self.assertEqual(url, f"/soiree/{record_id}/")
+        resp = self.client.get(url)
+        self.assertContains(resp, f'data-archive-id="{record_id}"')
+        self.assertContains(resp, "organizer/result.js")
+        self.assertContains(resp, "Giao, Cédric")
+        self.assertContains(resp, 'href="/"')  # bouton « Préparer une autre soirée »
+        self.assertContains(resp, "quitter cette page")
+        other = self.client_class()
+        self.assertEqual(other.get(url).status_code, 404)
+        other.force_login(User.objects.create_user("equipe2", password="motdepasse-test"))
+        self.assertEqual(other.get(url).status_code, 200)
+
+    def test_old_result_link_redirects_to_result_page(self, connection):
+        record_id = self.post().json()["archive_id"]
+        resp = self.client.get(reverse("organizer:index"), {"result": record_id})
+        self.assertRedirects(resp, reverse("organizer:result", args=[record_id]))
+
+    def test_form_page_has_no_result_area(self, connection):
+        resp = self.client.get(reverse("organizer:index"))
+        self.assertNotContains(resp, 'id="result"')
+        self.assertContains(resp, 'data-result-url="/soiree/0/"')
+
     def test_stale_pending_request_expires(self, connection):
         record_id = self.post().json()["archive_id"]
         PartyRequest.objects.filter(pk=record_id).update(created_at=timezone.now() - timedelta(hours=1))
