@@ -518,7 +518,8 @@ class DemoScenarioTests(TestCase):
         from organizer.vocabulary import DEMO_GAMES
 
         known_games = {(i, n) for i, n, _ in DEMO_GAMES}
-        self.assertGreaterEqual(len(SCENARIOS), 4)
+        self.assertEqual(len(SCENARIOS), 15)
+        self.assertEqual(len({s["id"] for s in SCENARIOS}), len(SCENARIOS), "identifiants en double")
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario["id"]):
                 data = {"party": dict(scenario["party"], date="2026-12-12"), "players": scenario["players"]}
@@ -531,3 +532,32 @@ class DemoScenarioTests(TestCase):
                         if key in GAME_LISTS:
                             for g in value:
                                 self.assertIn((g["bgg_id"], g["name"]), known_games)
+
+    def test_scenarios_cover_every_kind_of_player_and_party(self):
+        """Les scénarios couvrent les cas utiles à la démo (profils, âges, horaires, tailles de groupe)."""
+        from organizer.demo_scenarios import SCENARIOS
+        from organizer.services import GAME_LISTS
+
+        players = [p for s in SCENARIOS for p in s["players"]]
+        prefs = lambda p: {k: v for k, v in p["player_info"].items() if k != "age"}  # noqa: E731
+        self.assertTrue(any(not p["text"] and not prefs(p) for p in players), "profil vide (âge seul)")
+        self.assertTrue(any(p["text"] and not prefs(p) for p in players), "texte libre seul")
+        self.assertTrue(any(not p["text"] and prefs(p) for p in players), "formulaire seul")
+        self.assertTrue(any(p["player_info"]["age"] <= 6 for p in players), "jeune enfant")
+        self.assertTrue(any(p["player_info"]["age"] >= 70 for p in players), "joueur âgé")
+        for key in GAME_LISTS:
+            self.assertTrue(any(p["player_info"].get(key) for p in players), key)
+        sizes = [len(s["players"]) for s in SCENARIOS]
+        self.assertIn(2, sizes)
+        self.assertGreaterEqual(max(sizes), 10)
+        self.assertTrue(any(s["party"]["end_time"] < s["party"]["start_time"] for s in SCENARIOS), "minuit")
+        self.assertTrue(any(s["party"]["start_time"] < "13:00" for s in SCENARIOS), "en journée")
+        values = {k: set() for k in ("experience", "preferred_mode", "complexity", "luck")}
+        for p in players:
+            for k in values:
+                if p["player_info"].get(k):
+                    values[k].add(p["player_info"][k])
+        self.assertEqual(values["experience"], {"beginner", "casual", "expert"})
+        self.assertEqual(values["preferred_mode"], {"competitive", "cooperative", "mixed"})
+        self.assertEqual(values["complexity"], {"easy", "medium", "hard"})
+        self.assertEqual(values["luck"], {"low", "medium", "high"})
