@@ -116,7 +116,7 @@
   }
 
   // ---------- Joueurs : un onglet + un panneau chacun ----------
-  function playerPanel(player) {
+  function playerPanel(player, openPrefs) {
     counter += 1;
     const pid = "player-" + counter;
     const info = (player && player.player_info) || {};
@@ -166,7 +166,8 @@
       (info[k] || []).forEach((g) => picker.addGame(g));
     });
     const hasPrefs = Object.keys(info).some((k) => k !== "age" && info[k] && (!Array.isArray(info[k]) || info[k].length));
-    if (hasPrefs) details.open = true;
+    // Fiche détaillée repliée par défaut ; dépliée seulement pour montrer un scénario de démo.
+    if (openPrefs && hasPrefs) details.open = true;
 
     const tab = el("button", { type: "button", class: "tab", role: "tab", "aria-controls": pid });
     const tabLabel = () => { tab.textContent = nick.value.trim() || "Joueur " + (indexOf(panel) + 1); };
@@ -200,9 +201,9 @@
   addBtn.addEventListener("click", () => { const p = playerPanel(); selectTab(p); p.querySelector(".nickname").focus(); });
 
   // Remplit tout le formulaire à partir d'une demande (archive « Relancer » ou scénario de démo).
-  function fillForm(data) {
+  function fillForm(data, openPrefs) {
     panelsEl.querySelectorAll(".player").forEach((p) => { p.tab.remove(); p.remove(); });
-    data.players.forEach((p) => playerPanel(p));
+    data.players.forEach((p) => playerPanel(p, openPrefs));
     const party = data.party || {};
     if (party.date) document.getElementById("party-date").value = party.date;
     document.getElementById("party-start").value = party.start_time || "20:00";
@@ -234,7 +235,7 @@
     document.getElementById("demo-fill").addEventListener("click", () => {
       const scenario = scenarios[Number(document.getElementById("demo-scenario").value)];
       if (!scenario) return;
-      fillForm(scenario);
+      fillForm(scenario, true);
       showFormErrors([]);
       document.getElementById("result").replaceChildren();
     });
@@ -393,8 +394,7 @@
   if (resumeId) {
     showLoading();
     Pending.fetchStatus(resumeId).then((data) => {
-      // Résultat affiché : on remet la saisie correspondante ; demande en cours : le formulaire reste vierge.
-      if (data.status !== "pending" && data.request && Array.isArray(data.request.players) && data.request.players.length) fillForm(data.request);
+      // Le formulaire reste vierge (remis à zéro après l'envoi) : la saisie se relit dans « Requête envoyée ».
       // Résultat déjà arrivé (lien « Voir le résultat ») : on l'affiche sans nouvelle alerte.
       if (data.status === "pending") follow(resumeId); else showFinal(data, true);
     }).catch(() => follow(resumeId));
