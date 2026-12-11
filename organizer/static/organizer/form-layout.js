@@ -21,6 +21,7 @@
   // « toggle » ne remonte pas dans la page : on l'écoute en phase de capture.
   form.addEventListener("toggle", sync, true);
   form.addEventListener("click", (e) => { if (e.target.closest(".tab, .tab-add, .remove-player, #demo-fill")) setTimeout(sync, 0); });
+  form.addEventListener("form:changed", () => setTimeout(sync, 0));  // formulaire rempli ou remis à zéro
   window.addEventListener("resize", sync);
   sync();
 })();
