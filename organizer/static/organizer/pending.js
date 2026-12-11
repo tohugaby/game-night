@@ -1,7 +1,8 @@
 // Suivi d'une demande envoyée au workflow n8n, chargé sur toutes les pages.
 // L'appel à n8n tourne en arrière-plan sur le serveur : on garde l'identifiant de la demande dans
 // le navigateur (localStorage) et on demande son état toutes les 3 s jusqu'à la réponse.
-// Hors de la page « Organiser », un bandeau indique que la soirée est en préparation, puis prête.
+// - En-tête : une pastille « Soirée en préparation » puis « Soirée prête ! », cliquable vers le résultat.
+// - À l'arrivée du résultat : une alerte (toast) en bas de l'écran et le titre de l'onglet qui change.
 window.SoireePending = (function () {
   "use strict";
   const KEY = "soiree-pending";
@@ -9,7 +10,10 @@ window.SoireePending = (function () {
   const body = document.body;
   const statusBase = body.dataset.statusUrl;  // ex. /api/plan/ ; l'état est lu sur /api/plan/<id>/
   const indexUrl = body.dataset.indexUrl;
+  const onIndex = body.dataset.page === "index";
+  const baseTitle = document.title;
 
+  // ---------- Mémoire du navigateur ----------
   function get() {
     try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; }
   }
@@ -20,8 +24,10 @@ window.SoireePending = (function () {
     const current = get();
     if (!id || (current && current.id === id)) { try { localStorage.removeItem(KEY); } catch (e) { /* rien */ } }
   }
+
+  // ---------- Interrogation du serveur ----------
   async function fetchStatus(id) {
-    const resp = await fetch(statusBase + id + "/", { headers: { Accept: "application/json" } });
+    const resp = await fetch(statusBase + id + "/", { headers: { Accept: "application/json" }, cache: "no-store" });
     if (resp.status === 404) return { status: "gone", archive_id: id };  // demande inconnue ou d'un autre navigateur
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     return resp.json();
@@ -41,41 +47,74 @@ window.SoireePending = (function () {
     return function stop() { stopped = true; };
   }
 
-  // ---------- Bandeau sur les autres pages ----------
-  function banner(kind, text, link) {
-    let box = document.getElementById("pending-banner");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "pending-banner";
-      box.setAttribute("role", "status");
-      document.querySelector("main").prepend(box);
-    }
-    box.className = "pending-banner " + kind;
-    box.replaceChildren(document.createTextNode(text));
-    if (link) {
-      const a = document.createElement("a");
-      a.href = link.href; a.textContent = link.text;
-      a.addEventListener("click", () => clear());
-      box.append(" ", a);
-    }
-    if (kind !== "loading") {
-      const close = document.createElement("button");
-      close.type = "button"; close.className = "link"; close.textContent = "×";
-      close.setAttribute("aria-label", "Fermer");
-      close.addEventListener("click", () => { clear(); box.remove(); });
-      box.append(close);
-    }
+  function resultUrl(id) { return indexUrl + "?result=" + id; }
+
+  // ---------- Pastille dans l'en-tête ----------
+  const notif = document.getElementById("notif");
+  function indicator(state, id) {
+    if (!notif) return;
+    const labels = {
+      loading: "⏳ Soirée en préparation…",
+      success: "🎲 Soirée prête !",
+      error: "⚠ Demande en échec",
+    };
+    if (!labels[state]) { notif.classList.add("hidden"); return; }
+    notif.textContent = labels[state];
+    notif.className = "notif " + state;
+    // Sur la page « Organiser », le résultat s'affiche sous le formulaire ; ailleurs, on y emmène.
+    notif.href = onIndex ? "#result" : resultUrl(id);
+    notif.title = state === "loading" ? "Le workflow travaille, vous pouvez continuer à naviguer" : "Voir le résultat";
   }
-  const pending = get();
-  if (pending && pending.id && body.dataset.page !== "index") {
-    banner("loading", "Votre soirée est en préparation…");
-    watch(pending.id, (data) => {
-      const link = { href: indexUrl + "?result=" + data.archive_id, text: "Voir le résultat" };
-      if (data.status === "success") banner("ready", "🎲 Votre soirée est prête !", link);
-      else if (data.status === "error") banner("error", "La préparation de la soirée a échoué.", link);
-      else { clear(); document.getElementById("pending-banner").remove(); }
-    });
+  if (notif) notif.addEventListener("click", () => { if (!notif.classList.contains("loading")) clear(); });
+
+  // ---------- Alerte (toast) à l'arrivée du résultat ----------
+  function toast(data, linkHref) {
+    const old = document.getElementById("toast");
+    if (old) old.remove();
+    const ok = data.status === "success";
+    const box = document.createElement("div");
+    box.id = "toast";
+    box.className = "toast " + (ok ? "success" : "error");
+    box.setAttribute("role", "alert");
+    const text = document.createElement("span");
+    text.textContent = ok ? "🎲 Votre soirée est prête !" : "⚠ La préparation de la soirée a échoué.";
+    const link = document.createElement("a");
+    link.href = linkHref; link.textContent = ok ? "Voir le résultat" : "Voir le détail";
+    link.addEventListener("click", () => { clear(); box.remove(); });
+    const close = document.createElement("button");
+    close.type = "button"; close.className = "toast-close"; close.textContent = "×";
+    close.setAttribute("aria-label", "Fermer");
+    close.addEventListener("click", () => box.remove());
+    box.append(text, link, close);
+    body.append(box);
+    // Onglet en arrière-plan : le titre signale l'arrivée du résultat jusqu'au retour sur l'onglet.
+    if (document.hidden) {
+      document.title = (ok ? "🎲 Soirée prête – " : "⚠ Échec – ") + baseTitle;
+      document.addEventListener("visibilitychange", function back() {
+        if (!document.hidden) { document.title = baseTitle; document.removeEventListener("visibilitychange", back); }
+      });
+    }
   }
 
-  return { get: get, set: set, clear: clear, watch: watch, fetchStatus: fetchStatus };
+  // Appelé quand la demande est terminée. Sur « Organiser », le résultat vient d'être affiché sur place.
+  function done(data) {
+    if (data.status !== "success" && data.status !== "error") { clear(data.archive_id); indicator(null); return; }
+    if (onIndex) {
+      clear(data.archive_id);
+      indicator(null);
+      toast(data, "#result");
+    } else {
+      indicator(data.status, data.archive_id);
+      toast(data, resultUrl(data.archive_id));
+    }
+  }
+
+  // Autres pages : on reprend le suivi de la demande en cours (la page « Organiser » le fait elle-même).
+  const pending = get();
+  if (pending && pending.id && !onIndex) {
+    indicator("loading", pending.id);
+    watch(pending.id, done);
+  }
+
+  return { get: get, set: set, clear: clear, watch: watch, fetchStatus: fetchStatus, indicator: indicator, done: done };
 })();

@@ -32,6 +32,6 @@
 {{ record.response_payload|json_script:"response-data" }}
 {% endblock %}
 {% block scripts %}
-<script src="{% static 'organizer/render.js' %}"></script>
-<script src="{% static 'organizer/archive_detail.js' %}"></script>
+<script src="{% static 'organizer/render.js' %}?v={{ static_version }}"></script>
+<script src="{% static 'organizer/archive_detail.js' %}?v={{ static_version }}"></script>
 {% endblock %}

@@ -68,6 +68,6 @@
 {% if prefill %}{{ prefill|json_script:"prefill-data" }}{% endif %}
 {% endblock %}
 {% block scripts %}
-<script src="{% static 'organizer/render.js' %}"></script>
-<script src="{% static 'organizer/app.js' %}"></script>
+<script src="{% static 'organizer/render.js' %}?v={{ static_version }}"></script>
+<script src="{% static 'organizer/app.js' %}?v={{ static_version }}"></script>
 {% endblock %}

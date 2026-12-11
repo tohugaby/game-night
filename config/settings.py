@@ -136,6 +136,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Version ajoutée aux liens des JS/CSS (?v=...) : date de la dernière modification d'un fichier statique.
+# Le navigateur recharge ainsi les fichiers après chaque mise à jour au lieu de garder l'ancienne version en cache.
+STATIC_VERSION = os.environ.get("STATIC_VERSION") or str(int(max(
+    (f.stat().st_mtime for f in (BASE_DIR / "organizer" / "static").rglob("*") if f.is_file()), default=0)))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGGING = {

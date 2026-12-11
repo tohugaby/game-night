@@ -168,6 +168,8 @@
 .theme-jdr .suggestions { background: #fffaf0; border: 1px solid var(--gold); border-radius: 4px; }
 .theme-jdr .suggestion:hover, .theme-jdr .suggestion.active { background: #f3e2b5; }
 
-.theme-jdr .pending-banner { background: #f3e6c6; color: var(--leather); border-color: var(--border); font-family: inherit; }
-.theme-jdr .pending-banner.ready { background: #e4ecd2; }
-.theme-jdr .pending-banner.error { background: #f6dcd2; }
+.theme-jdr .topbar nav a.notif { background: #f3e6c6; color: var(--leather); border-color: #c9a96b; }
+.theme-jdr .topbar nav a.notif.success { background: #e4ecd2; color: #3f5a1e; }
+.theme-jdr .topbar nav a.notif.error { background: #f6dcd2; color: #8b2a1a; }
+.theme-jdr .toast { background: #f6efd9; color: #3f5a1e; border: 1px solid #c9a96b; font-family: inherit; }
+.theme-jdr .toast.error { color: #8b2a1a; }

@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'organizer/style.css' %}">
+  <link rel="stylesheet" href="{% static 'organizer/style.css' %}?v={{ static_version }}">
   {% if theme == "jdr" %}
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}">
+  <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}?v={{ static_version }}">
   {% endif %}
 </head>
 <body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-index-url="{% url 'organizer:index' %}">
@@ -21,6 +21,7 @@
     <span>{% if theme == "jdr" %}La Taverne <strong>des Joueurs</strong>{% else %}Soirée<strong>Jeux</strong>{% endif %}</span>
   </a>
   <nav>
+    <a id="notif" class="notif hidden" href="{% url 'organizer:index' %}" aria-live="polite"></a>
     <a href="{% url 'organizer:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Organiser</a>
     <a href="{% url 'organizer:archive' %}" class="{% if 'archive' in request.resolver_match.url_name %}active{% endif %}">Archive</a>
     {% if user.is_authenticated %}
@@ -32,7 +33,7 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="footer">{% if theme == "jdr" %}⚔ {% endif %}Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
-<script src="{% static 'organizer/pending.js' %}"></script>
+<script src="{% static 'organizer/pending.js' %}?v={{ static_version }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
