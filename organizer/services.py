@@ -212,8 +212,8 @@ def call_workflow(payload: dict) -> dict:
         return mock_response(payload)
 
     headers = {"Content-Type": "application/json"}
-    if settings.N8N_WEBHOOK_AUTH_HEADER:
-        headers[settings.N8N_WEBHOOK_AUTH_HEADER] = settings.N8N_WEBHOOK_AUTH_VALUE
+    if settings.N8N_WEBHOOK_TOKEN:
+        headers[settings.N8N_WEBHOOK_TOKEN_HEADER] = settings.N8N_WEBHOOK_TOKEN
 
     try:
         resp = requests.post(url, json=payload, headers=headers, timeout=settings.N8N_TIMEOUT_SECONDS)
@@ -223,6 +223,15 @@ def call_workflow(payload: dict) -> dict:
         logger.exception("Appel au webhook impossible")
         raise WorkflowError("Impossible de joindre le workflow n8n (URL incorrecte ou workflow inactif).") from exc
 
+    if resp.status_code in (401, 403):
+        # On ne journalise que le code et la présence du jeton, jamais sa valeur.
+        logger.error("Webhook n8n refusé (HTTP %s), jeton configuré : %s",
+                     resp.status_code, bool(settings.N8N_WEBHOOK_TOKEN))
+        if settings.N8N_WEBHOOK_TOKEN:
+            raise WorkflowError("Le workflow a refusé l'accès : le jeton N8N_WEBHOOK_TOKEN ne correspond pas "
+                                "à celui de la credential Header Auth dans n8n.")
+        raise WorkflowError("Le workflow est protégé par un jeton : renseignez N8N_WEBHOOK_TOKEN dans le .env "
+                            "puis relancez le site.")
     if resp.status_code >= 400:
         logger.error("Webhook n8n en erreur %s : %s", resp.status_code, resp.text[:500])
         raise WorkflowError(f"Le workflow a répondu avec une erreur (HTTP {resp.status_code}).")

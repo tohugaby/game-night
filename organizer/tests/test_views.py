@@ -197,8 +197,8 @@ class VocabularyTests(TestCase):
         self.assertEqual(get_vocabulary()["types"], DEFAULT_VOCABULARY["types"])
 
 
-@override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree", N8N_WEBHOOK_AUTH_HEADER="X-Api-Key",
-                   N8N_WEBHOOK_AUTH_VALUE="secret", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
+@override_settings(N8N_WEBHOOK_URL="https://n8n.example/webhook/soiree", N8N_WEBHOOK_TOKEN="secret",
+                   SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class N8nCallTests(TestCase):
     def post(self):
         return self.client.post(reverse("organizer:plan"), json.dumps(VALID), content_type="application/json")
@@ -209,7 +209,7 @@ class N8nCallTests(TestCase):
         resp = self.post()
         self.assertEqual(resp.json()["response"], {"proposals": [{"rank": 1}]})
         _, kwargs = post.call_args
-        self.assertEqual(kwargs["headers"]["X-Api-Key"], "secret")
+        self.assertEqual(kwargs["headers"]["X-Webhook-Token"], "secret")
         self.assertEqual(kwargs["json"]["players"][0]["player_info"]["age"], 34)
 
     @mock.patch("organizer.services.requests.post", side_effect=requests.Timeout)
@@ -222,6 +222,31 @@ class N8nCallTests(TestCase):
     def test_http_error(self, post):
         post.return_value = mock.Mock(status_code=500, text="boom")
         self.assertEqual(self.post().status_code, 502)
+
+    @override_settings(N8N_WEBHOOK_TOKEN="")
+    @mock.patch("organizer.services.requests.post")
+    def test_no_token_no_header(self, post):
+        post.return_value = mock.Mock(status_code=200, json=lambda: {"proposals": []})
+        self.post()
+        _, kwargs = post.call_args
+        self.assertNotIn("X-Webhook-Token", kwargs["headers"])
+
+    @override_settings(N8N_WEBHOOK_TOKEN="")
+    @mock.patch("organizer.services.requests.post")
+    def test_403_without_token(self, post):
+        post.return_value = mock.Mock(status_code=403, text="Authorization data is wrong!")
+        resp = self.post()
+        self.assertEqual(resp.status_code, 502)
+        self.assertIn("renseignez N8N_WEBHOOK_TOKEN", resp.json()["errors"][0])
+
+    @mock.patch("organizer.services.requests.post")
+    def test_401_wrong_token_not_logged(self, post):
+        post.return_value = mock.Mock(status_code=401, text="Authorization is required!")
+        with self.assertLogs("organizer.services", level="ERROR") as logs:
+            resp = self.post()
+        self.assertIn("ne correspond pas", resp.json()["errors"][0])
+        self.assertNotIn("secret", "\n".join(logs.output))
+        self.assertNotIn("secret", json.dumps(resp.json()))
 
 
 @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)

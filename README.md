@@ -25,7 +25,12 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - Le nœud Webhook doit répondre avec le résultat final : option « Respond : Using 'Respond to Webhook' node »,
   et un nœud « Respond to Webhook » en fin de workflow qui renvoie le JSON du bloc 5.
 - Pas de CORS à régler : c'est le serveur Django qui appelle n8n, pas le navigateur.
-- Protection optionnelle : Header Auth sur le Webhook, avec `N8N_WEBHOOK_AUTH_HEADER` / `N8N_WEBHOOK_AUTH_VALUE`.
+- Protection par jeton (recommandée en production) :
+  1. Générer un jeton : `openssl rand -hex 32` (ou `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`).
+  2. n8n, nœud Webhook : *Authentication* = **Header Auth**, credential avec le nom `X-Webhook-Token` et le jeton en valeur.
+  3. Site : `N8N_WEBHOOK_TOKEN=<le jeton>` dans `.env`. Django envoie l'en-tête `X-Webhook-Token` à chaque appel (rien si vide).
+  4. Sans jeton ou avec un mauvais jeton, n8n répond 403 et la page affiche un message qui l'explique.
+  Le jeton reste dans `.env` (non committé) et n'est jamais écrit dans les journaux.
 - Appel en arrière-plan (`WORKFLOW_ASYNC=1`, par défaut) : Django enregistre la demande (`pending`), appelle n8n
   dans un thread et répond tout de suite. Le navigateur lit `/api/plan/<id>/` toutes les 3 s ; on peut changer de page,
   une pastille d'en-tête prévient quand la soirée est prête. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.

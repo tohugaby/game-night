@@ -28,9 +28,10 @@ ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,12
 N8N_WEBHOOK_URL = os.environ.get("N8N_WEBHOOK_URL", "mock").strip()
 # Mode "mock" : attente simulée avant la réponse d'exemple (secondes), pour voir l'attente et les dés.
 MOCK_DELAY_SECONDS = float(os.environ.get("MOCK_DELAY_SECONDS", "0") or 0)
-# En-tête d'authentification optionnel, si le nœud Webhook est protégé (Header Auth).
-N8N_WEBHOOK_AUTH_HEADER = os.environ.get("N8N_WEBHOOK_AUTH_HEADER", "")  # ex. "X-Api-Key"
-N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")
+# Jeton secret du webhook (n8n : Authentication = Header Auth, en-tête X-Webhook-Token).
+# Vide = aucun en-tête envoyé (webhook non protégé). Ne jamais le committer ni le journaliser.
+N8N_WEBHOOK_TOKEN = os.environ.get("N8N_WEBHOOK_TOKEN", "").strip()
+N8N_WEBHOOK_TOKEN_HEADER = "X-Webhook-Token"
 # Les appels LLM sont lents : délai max d'attente de la réponse du workflow.
 N8N_TIMEOUT_SECONDS = int(os.environ.get("N8N_TIMEOUT_SECONDS", "180"))
 # Appel au workflow en arrière-plan (1, par défaut) : la page répond tout de suite et le navigateur
