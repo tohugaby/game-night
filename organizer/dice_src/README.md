@@ -4,7 +4,10 @@ Six dés (d4, d6, d8, d10, d12, d20) lancés au hasard sur un plateau pendant qu
 et un petit d20 dans la pastille d'en-tête. Three.js pour l'image, cannon-es pour la physique.
 
 - `dice.js` : dés, physique et plateau (code commenté). `scenery.js` : décor heroic fantasy du thème jdr
-  (sol de donjon dallé, cercle de runes, figurines chevalier, mage et dragon, obstacles pour les dés).
+  (sol de donjon dallé, cercle de runes, figurines chevalier, mage et dragon, obstacles pour les dés ;
+  château, montagnes et arbres au fond). Mode sombre du système (`prefers-color-scheme: dark`) : version
+  dark fantasy (chevalier noir, nécromancien, dragon d'ébène, château maudit, volcans).
+- Logo : le dé à côté du titre passe en 3D (mode `logo`), monté par `pending.js` une fois la page chargée.
   Tout est dessiné par le code, sans image ni modèle externe.
 - Le site sert la version compilée `../static/organizer/dice.bundle.js`.
 - Reconstruire après une modification (Node 18+) :

@@ -189,3 +189,9 @@
 }
 
 .theme-jdr .status.leave-hint { background: #f3ead2; color: var(--leather); border: 1px dashed #c9a96b; font-style: italic; }
+.theme-jdr .brand-dice.dice-ready { background: none; clip-path: none; }
+.theme-jdr .brand-dice.dice-ready::after { display: none; }
+/* Mode sombre du système : cadre de fer noirci autour du plateau dark fantasy. */
+@media (prefers-color-scheme: dark) {
+  .theme-jdr .dice-tray { border-image: linear-gradient(160deg, #3a3438, #141114 45%, #2e282c) 1; }
+}

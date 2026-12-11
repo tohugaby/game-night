@@ -15,7 +15,7 @@ function rng(seed) {
 }
 
 // ---------- Sol : dalles de pierre d'un donjon (texture répétée, 4 × 4 dalles) ----------
-function flagstoneTexture() {
+function flagstoneTexture(dark) {
   const size = 1024, tiles = 4, cell = size / tiles, rand = rng(7);
   const c = document.createElement("canvas");
   c.width = c.height = size;
@@ -24,7 +24,7 @@ function flagstoneTexture() {
   ctx.fillRect(0, 0, size, size);
   for (let i = 0; i < tiles; i++) for (let j = 0; j < tiles; j++) {
     const x = i * cell, y = j * cell, gap = 7 + rand() * 4;
-    const tone = 48 + rand() * 30, warm = rand() * 10;
+    const tone = (dark ? 28 : 48) + rand() * (dark ? 18 : 30), warm = rand() * 10;
     // Dalle aux coins arrondis, teinte pierre légèrement variable.
     ctx.beginPath();
     ctx.roundRect(x + gap, y + gap, cell - 2 * gap, cell - 2 * gap, 14 + rand() * 10);
@@ -70,13 +70,14 @@ function flagstoneTexture() {
 }
 
 // Cercle de runes gravé au centre du plateau (décalcomanie transparente posée sur les dalles).
-function runeCircleTexture() {
+function runeCircleTexture(dark) {
   const size = 1024, c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d"), mid = size / 2, rand = rng(42);
   ctx.translate(mid, mid);
-  ctx.strokeStyle = "rgba(214,170,80,.55)"; ctx.fillStyle = "rgba(214,170,80,.6)";
-  ctx.shadowColor = "rgba(255,190,90,.5)"; ctx.shadowBlur = 12;
+  const ink = dark ? "220,50,30" : "214,170,80";
+  ctx.strokeStyle = `rgba(${ink},.6)`; ctx.fillStyle = `rgba(${ink},.65)`;
+  ctx.shadowColor = dark ? "rgba(255,40,20,.7)" : "rgba(255,190,90,.5)"; ctx.shadowBlur = 12;
   [0.92, 0.8, 0.5].forEach((r, i) => { ctx.lineWidth = i === 1 ? 4 : 7; ctx.beginPath(); ctx.arc(0, 0, mid * r, 0, Math.PI * 2); ctx.stroke(); });
   // Étoile à sept branches.
   ctx.lineWidth = 5; ctx.beginPath();
@@ -98,8 +99,27 @@ function runeCircleTexture() {
 
 // ---------- Figurines ----------
 const paint = (color, opts = {}) => new MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...opts });
-const METAL = () => paint("#b9bcc4", { metalness: 0.85, roughness: 0.32 });
-const GOLD = () => paint("#c9a14a", { metalness: 0.9, roughness: 0.3 });
+const METAL = () => paint(P.armor, { metalness: 0.85, roughness: P.dark ? 0.45 : 0.32 });
+const GOLD = () => paint(P.trim, { metalness: 0.9, roughness: 0.3 });
+const glowing = (color, glow, k = 2) => paint(color, { emissive: glow, emissiveIntensity: k, roughness: 0.2 });
+
+// Deux ambiances : clair (heroic fantasy colorée) et sombre (dark fantasy : chevalier noir,
+// nécromancien, dragon d'ébène, donjon éclairé de rouge). Choisie au montage selon le mode du système.
+const LIGHT = {
+  dark: false, armor: "#b9bcc4", trim: "#c9a14a", cloth: "#8c1c13", cape: "#2a2a44", shield: "#1f3f7a",
+  visor: () => paint("#111"), robe: "#3d2a6e", skin: "#e2b48c", beard: "#e9e6df", orb: "#7fe8ff", orbGlow: "#38c8ff",
+  scales: "#2c4d2a", belly: "#b8893f", membrane: "#5a1510", horn: "#e8dcc0", eye: "#ffcc33", eyeGlow: "#ff8a00",
+  baseTop: "#55603a", rune: "#ffb347", roof: "#2f4f8a", stone: "#9a9184", window: "#ffd36b", flag: "#8c1c13",
+  rock: "#7d746a", cap: "#f4f4f6", capGlow: null, leaves: "#2f5a2a", trunk: "#5a3a1e",
+};
+const DARK = {
+  dark: true, armor: "#2b2b31", trim: "#7a1010", cloth: "#4a0d0d", cape: "#120f14", shield: "#151217",
+  visor: () => glowing("#ff2a1a", "#ff1a00", 3), robe: "#1a1420", skin: "#d8d0bc", beard: "#1a1420", orb: "#7dff8a", orbGlow: "#2bff4f",
+  scales: "#18171c", belly: "#3d2a2a", membrane: "#2a0f2e", horn: "#cfc6b0", eye: "#7dff8a", eyeGlow: "#2bff4f",
+  baseTop: "#38332f", rune: "#ff3a1f", roof: "#1c1a22", stone: "#3b3740", window: "#ff3b1a", flag: "#3a0a0a",
+  rock: "#2a2628", cap: "#ff5a1a", capGlow: "#ff3300", leaves: null, trunk: "#2a2420",
+};
+let P = LIGHT;
 
 function part(geometry, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const m = new Mesh(geometry, material);
@@ -112,13 +132,13 @@ function part(geometry, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
 function base(radius) {
   const g = new Group();
   g.add(part(new CylinderGeometry(radius, radius * 1.05, 0.16, 32), paint("#151515", { roughness: 0.4 }), 0, 0.08, 0));
-  g.add(part(new CylinderGeometry(radius * 0.97, radius * 0.97, 0.02, 32), paint("#55603a", { roughness: 1 }), 0, 0.17, 0));
+  g.add(part(new CylinderGeometry(radius * 0.97, radius * 0.97, 0.02, 32), paint(P.baseTop, { roughness: 1 }), 0, 0.17, 0));
   return g;
 }
 
 function knight() {
   const g = base(0.55);
-  const armor = METAL(), cloth = paint("#8c1c13"), leather = paint("#4a2f1b");
+  const armor = METAL(), cloth = paint(P.cloth), leather = paint("#4a2f1b");
   g.add(part(new CylinderGeometry(0.09, 0.11, 0.75, 10), armor, -0.12, 0.55, 0));          // jambes
   g.add(part(new CylinderGeometry(0.09, 0.11, 0.75, 10), armor, 0.12, 0.55, 0));
   g.add(part(new BoxGeometry(0.12, 0.08, 0.2), armor, -0.12, 0.21, 0.04));                 // solerets
@@ -127,18 +147,18 @@ function knight() {
   g.add(part(new BoxGeometry(0.36, 0.95, 0.04), cloth, 0, 1.0, 0.21));                     // tabard rouge
   g.add(part(new BoxGeometry(0.1, 0.1, 0.02), GOLD(), 0, 1.25, 0.235, 0, 0, Math.PI / 4)); // emblème
   g.add(part(new BoxGeometry(0.4, 0.06, 0.06), GOLD(), 0, 0.92, 0.22));                    // ceinture
-  g.add(part(new CylinderGeometry(0.24, 0.4, 1.25, 14, 1, true, Math.PI / 2, Math.PI), paint("#2a2a44", { side: DoubleSide }), 0, 0.98, -0.02)); // cape dans le dos
+  g.add(part(new CylinderGeometry(0.24, 0.4, 1.25, 14, 1, true, Math.PI / 2, Math.PI), paint(P.cape, { side: DoubleSide }), 0, 0.98, -0.02)); // cape dans le dos
   [-1, 1].forEach((sx) => {
     g.add(part(new SphereGeometry(0.13, 12, 10), armor, sx * 0.32, 1.52, 0));               // épaulières
     g.add(part(new CylinderGeometry(0.06, 0.07, 0.5, 8), armor, sx * 0.36, 1.25, 0.05, 0, 0, sx * 0.15)); // bras
   });
   g.add(part(new CylinderGeometry(0.13, 0.14, 0.26, 14), armor, 0, 1.75, 0));              // heaume
   g.add(part(new SphereGeometry(0.13, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), armor, 0, 1.88, 0));
-  g.add(part(new BoxGeometry(0.22, 0.03, 0.04), paint("#111"), 0, 1.78, 0.13));            // fente du heaume
+  g.add(part(new BoxGeometry(0.22, 0.03, 0.04), P.visor(), 0, 1.78, 0.13));            // fente du heaume
   g.add(part(new BoxGeometry(0.04, 0.1, 0.3), cloth, 0, 2.02, -0.02));                     // crête du heaume
   // Bouclier bleu frappé d'un emblème doré, au bras gauche.
   const shield = new Group();
-  shield.add(part(new CylinderGeometry(0.3, 0.3, 0.05, 6), paint("#1f3f7a"), 0, 0, 0, Math.PI / 2, 0, 0));
+  shield.add(part(new CylinderGeometry(0.3, 0.3, 0.05, 6), paint(P.shield), 0, 0, 0, Math.PI / 2, 0, 0));
   shield.add(part(new TorusGeometry(0.27, 0.022, 6, 6), GOLD(), 0, 0, 0.03, 0, 0, Math.PI / 6));
   shield.add(part(new ConeGeometry(0.09, 0.2, 4), GOLD(), 0, 0, 0.045, Math.PI / 2, 0, 0));
   shield.position.set(-0.45, 1.15, 0.12); shield.rotation.set(0, -0.5, 0);
@@ -155,22 +175,22 @@ function knight() {
 
 function mage() {
   const g = base(0.5);
-  const robe = paint("#3d2a6e"), trim = GOLD(), skin = paint("#e2b48c");
+  const robe = paint(P.robe), trim = GOLD(), skin = paint(P.skin);
   g.add(part(new ConeGeometry(0.42, 1.35, 16, 1, true), robe, 0, 0.84, 0));                  // robe
   g.add(part(new CylinderGeometry(0.42, 0.44, 0.08, 16), trim, 0, 0.21, 0));                // bordure dorée
   g.add(part(new CylinderGeometry(0.17, 0.26, 0.45, 12), robe, 0, 1.28, 0));                // buste
   g.add(part(new SphereGeometry(0.15, 14, 12), skin, 0, 1.6, 0.02));                        // tête
-  g.add(part(new ConeGeometry(0.11, 0.42, 10), paint("#e9e6df"), 0, 1.38, 0.1, Math.PI, 0, 0)); // longue barbe
+  g.add(part(new ConeGeometry(0.11, 0.42, 10), paint(P.beard), 0, 1.38, 0.1, Math.PI, 0, 0)); // longue barbe
   g.add(part(new CylinderGeometry(0.36, 0.36, 0.03, 20), robe, 0, 1.71, 0));                // bord du chapeau
   g.add(part(new ConeGeometry(0.2, 0.72, 14), robe, 0, 2.06, -0.05, -0.18, 0, 0));          // chapeau pointu
   g.add(part(new TorusGeometry(0.19, 0.025, 6, 20), trim, 0, 1.75, 0, Math.PI / 2, 0, 0));
   // Bâton surmonté d'un cristal lumineux.
   const staff = new Group();
   staff.add(part(new CylinderGeometry(0.035, 0.045, 2.0, 8), paint("#5a3a1e"), 0, 1.0, 0));
-  const orb = part(new SphereGeometry(0.11, 16, 12), paint("#7fe8ff", { emissive: "#38c8ff", emissiveIntensity: 2.2, roughness: 0.1 }), 0, 2.1, 0);
+  const orb = part(new SphereGeometry(0.11, 16, 12), glowing(P.orb, P.orbGlow, 2.2), 0, 2.1, 0);
   orb.castShadow = false;
   staff.add(orb);
-  const glow = new PointLight("#5fd4ff", 6, 4, 2);
+  const glow = new PointLight(P.orbGlow, P.dark ? 9 : 6, P.dark ? 6 : 4, 2);
   glow.position.set(0, 2.1, 0);
   staff.add(glow);
   staff.position.set(0.36, 0.17, 0.1); staff.rotation.set(0, 0, -0.08);
@@ -212,8 +232,8 @@ function wing(membrane, bone) {
 
 function dragon() {
   const g = base(0.95);
-  const scales = paint("#2c4d2a", { roughness: 0.4, metalness: 0.15 }), belly = paint("#b8893f", { roughness: 0.5 });
-  const horn = paint("#e8dcc0", { roughness: 0.4 }), claw = paint("#1a1a1a");
+  const scales = paint(P.scales, { roughness: 0.4, metalness: P.dark ? 0.35 : 0.15 }), belly = paint(P.belly, { roughness: 0.5 });
+  const horn = paint(P.horn, { roughness: 0.4 }), claw = paint("#1a1a1a");
   // Corps allongé, poitrail bombé.
   const body = part(new SphereGeometry(0.5, 20, 16), scales, 0, 0.82, -0.05);
   body.scale.set(0.85, 0.75, 1.45);
@@ -247,7 +267,7 @@ function dragon() {
   [-0.03, 0.03].forEach((dx) => head.add(part(new ConeGeometry(0.012, 0.06, 4), horn, dx, -0.04, 0.42, Math.PI, 0, 0))); // crocs
   [-1, 1].forEach((sx) => {
     head.add(part(new ConeGeometry(0.035, 0.42, 6), horn, sx * 0.1, 0.12, -0.2, -2.3, 0, sx * -0.25));    // cornes en arrière
-    head.add(part(new SphereGeometry(0.03, 8, 6), paint("#ffcc33", { emissive: "#ff8a00", emissiveIntensity: 1.8 }), sx * 0.11, 0.05, 0.1));
+    head.add(part(new SphereGeometry(0.03, 8, 6), glowing(P.eye, P.eyeGlow, 1.8), sx * 0.11, 0.05, 0.1));
   });
   head.position.set(0, 2.02, 0.82); head.rotation.set(-0.15, 0, 0);
   g.add(head);
@@ -260,7 +280,7 @@ function dragon() {
   g.add(part(new TubeGeometry(tailCurve, 24, 0.1, 8, false), scales));
   g.add(part(new ConeGeometry(0.1, 0.3, 4), horn, 0.78, 0.25, 0.0, Math.PI / 2, 0, 0));
   // Grandes ailes déployées, relevées et rejetées vers l'arrière.
-  const membrane = paint("#5a1510", { side: DoubleSide, roughness: 0.75 });
+  const membrane = paint(P.membrane, { side: DoubleSide, roughness: 0.75 });
   const wingL = wing(membrane, scales);
   wingL.scale.setScalar(0.95);
   wingL.position.set(0.2, 1.15, 0.1); wingL.rotation.set(0.2, 0.45, 0.15);
@@ -271,19 +291,93 @@ function dragon() {
   return { group: g, radius: 0.95, height: 2.4 };
 }
 
+// ---------- Décors du fond : château, montagnes, arbres (comme des éléments de terrain de wargame) ----------
+const flat = (color, opts = {}) => paint(color, { flatShading: true, roughness: 0.9, ...opts });
+
+function castle() {
+  const g = new Group(), stone = flat(P.stone), dark = paint("#141114"), roof = flat(P.roof, { roughness: 0.6 });
+  const win = glowing(P.window, P.window, P.dark ? 2.5 : 1.2);
+  // Butte rocheuse sous le château.
+  const hill = part(new CylinderGeometry(1.9, 2.3, 0.45, 9), flat(P.rock), 0, 0.22, 0);
+  g.add(hill);
+  // Créneaux autour d'un sommet (cercle ou carré).
+  const merlons = (cx, cy, cz, r, n) => {
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      g.add(part(new BoxGeometry(0.13, 0.14, 0.13), stone, cx + Math.cos(a) * r, cy, cz + Math.sin(a) * r, 0, -a, 0));
+    }
+  };
+  // Courtine : quatre murs.
+  [[0, 0.8, 1.6, 0.25], [0, -0.8, 1.6, 0.25], [0.8, 0, 0.25, 1.6], [-0.8, 0, 0.25, 1.6]].forEach(([x, z, w, d]) =>
+    g.add(part(new BoxGeometry(w, 0.75, d), stone, x, 0.82, z)));
+  for (let k = -3; k <= 3; k++) g.add(part(new BoxGeometry(0.12, 0.14, 0.12), stone, k * 0.22, 1.26, 0.8));
+  g.add(part(new BoxGeometry(0.35, 0.45, 0.06), dark, 0, 0.67, 0.93));  // porte
+  // Tours d'angle à toit pointu.
+  [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]].forEach(([x, z]) => {
+    g.add(part(new CylinderGeometry(0.28, 0.32, 1.3, 10), stone, x, 1.1, z));
+    merlons(x, 1.82, z, 0.27, 8);
+    g.add(part(new ConeGeometry(0.34, 0.6, 10), roof, x, 2.15, z));
+    g.add(part(new BoxGeometry(0.07, 0.14, 0.02), win, x, 1.35, z + (z > 0 ? 0.3 : -0.3)));
+  });
+  // Donjon central et sa bannière.
+  g.add(part(new BoxGeometry(0.8, 1.9, 0.8), stone, 0, 1.4, -0.15));
+  [-0.2, 0.2].forEach((x) => g.add(part(new BoxGeometry(0.1, 0.18, 0.02), win, x, 1.75, 0.26)));
+  g.add(part(new ConeGeometry(0.62, 0.75, 4), roof, 0, 2.72, -0.15, 0, Math.PI / 4, 0));
+  g.add(part(new CylinderGeometry(0.02, 0.02, 0.7, 6), dark, 0, 3.35, -0.15));
+  const flag = part(new PlaneGeometry(0.42, 0.24), paint(P.flag, { side: DoubleSide }), 0.22, 3.55, -0.15);
+  g.add(flag);
+  if (P.dark) {  // lueur rouge aux fenêtres du château maudit
+    const l = new PointLight("#ff3b1a", 5, 4, 2);
+    l.position.set(0, 1.6, 0.6);
+    g.add(l);
+  }
+  return g;
+}
+
+function mountains() {
+  const g = new Group(), rock = flat(P.rock), cap = P.capGlow ? glowing(P.cap, P.capGlow, 1.6) : flat(P.cap);
+  // Trois pics rocheux ; neige au sommet (ou lave en dark fantasy).
+  [[0, 0, 1.4, 3.0], [-1.3, 0.35, 1.0, 2.1], [1.2, 0.25, 1.05, 2.4]].forEach(([x, z, r, h]) => {
+    g.add(part(new ConeGeometry(r, h, 7), rock, x, h / 2, z, 0, x, 0));
+    g.add(part(new ConeGeometry(r * 0.36, h * 0.36, 7), cap, x, h * 0.83, z, 0, x, 0));
+  });
+  if (P.dark) {
+    const l = new PointLight(P.capGlow, 6, 5, 2);
+    l.position.set(0, 3.2, 0.6);
+    g.add(l);
+  }
+  return g;
+}
+
+function tree() {
+  const g = new Group();
+  g.add(part(new CylinderGeometry(0.05, 0.08, 0.5, 6), paint(P.trunk), 0, 0.25, 0));
+  if (P.leaves) {  // sapin
+    const leaves = flat(P.leaves);
+    [[0.42, 0.6, 0.55], [0.34, 0.55, 0.85], [0.24, 0.45, 1.1]].forEach(([r, h, y]) => g.add(part(new ConeGeometry(r, h, 8), leaves, 0, y, 0)));
+  } else {  // arbre mort aux branches nues
+    const bark = paint(P.trunk);
+    g.add(part(new CylinderGeometry(0.03, 0.06, 0.8, 5), bark, 0, 0.8, 0));
+    [[0.25, 0.9, 0.7], [-0.2, 1.0, -0.8], [0.1, 1.15, 0.5]].forEach(([x, y, rz]) =>
+      g.add(part(new CylinderGeometry(0.015, 0.03, 0.45, 4), bark, x, y, 0, 0, 0, rz)));
+  }
+  return g;
+}
+
 // ---------- Mise en place ----------
 // Ajoute le sol, le cercle de runes et les figurines. Les figurines sont des obstacles fixes pour les dés.
 // place(bounds) repositionne les figurines quand la taille du plateau change.
-export function addScenery(scene, world, wallMaterial) {
-  const floorTex = flagstoneTexture();
+export function addScenery(scene, world, wallMaterial, options = {}) {
+  P = options.dark ? DARK : LIGHT;
+  const floorTex = flagstoneTexture(P.dark);
   floorTex.repeat.set(80 / 14, 80 / 14);  // une texture = 14 unités (4 dalles de 3,5)
   const floor = new Mesh(new PlaneGeometry(80, 80), new MeshStandardMaterial({ map: floorTex, roughness: 0.92, metalness: 0 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
   const runes = new Mesh(new PlaneGeometry(7, 7), new MeshStandardMaterial({
-    map: runeCircleTexture(), transparent: true, depthWrite: false, roughness: 0.6,
-    emissive: "#ffb347", emissiveIntensity: 0.35,
+    map: runeCircleTexture(P.dark), transparent: true, depthWrite: false, roughness: 0.6,
+    emissive: P.rune, emissiveIntensity: P.dark ? 0.6 : 0.35,
   }));
   runes.rotation.x = -Math.PI / 2;
   runes.position.y = 0.01;
@@ -302,6 +396,10 @@ export function addScenery(scene, world, wallMaterial) {
   });
   const [kn, mg, dr] = figures;
 
+  // Décors du fond, derrière la limite des dés.
+  const fort = castle(), peaks = mountains(), trees = [tree(), tree(), tree(), tree()];
+  scene.add(fort, peaks, ...trees);
+
   function place(bounds) {
     const zMid = (bounds.zBack + bounds.zFront) / 2, depth = bounds.zFront - bounds.zBack;
     // Le chevalier (devant) fait face au dragon ; le mage invoque au centre. Les bords gauche et droit
@@ -319,6 +417,14 @@ export function addScenery(scene, world, wallMaterial) {
       f.body.position.set(x, f.height / 2, z);
     });
     runes.position.set(0, 0.01, zMid);
+    // Château à gauche, montagnes à droite, quelques arbres entre les deux (plus petits sur écran étroit).
+    const z = bounds.sceneryZ, k = Math.min(1, Math.max(0.6, bounds.x / 10));
+    fort.scale.setScalar(k * 0.85); fort.position.set(-bounds.x * 0.62, 0, z); fort.rotation.y = 0.25;
+    peaks.scale.setScalar(k * 0.85); peaks.position.set(bounds.x * 0.66, 0, z - 0.5);
+    [-0.3, -0.15, 0.22, 0.38].forEach((fx, i) => {
+      trees[i].scale.setScalar(k * (0.95 + (i % 2) * 0.25));
+      trees[i].position.set(bounds.x * fx, 0, z + (i % 2 ? 0.4 : -0.2));
+    });
   }
   return { place };
 }

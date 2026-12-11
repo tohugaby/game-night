@@ -5,7 +5,8 @@
 // Deux usages, appelés par pending.js via window.SoireeDice.mount(élément, mode) :
 // - "tray" : un plateau de jeu où six dés (d4, d6, d8, d10, d12, d20) sont lancés au hasard, roulent,
 //   s'arrêtent, puis sont relancés, tant que la soirée est en préparation ;
-// - "mini" : un petit d20 qui tourne sur lui-même dans la pastille de l'en-tête.
+// - "mini" : un petit d20 qui tourne sur lui-même dans la pastille de l'en-tête ;
+// - "logo" : le dé du logo, à côté du titre, qui tourne lentement dans des directions changeantes.
 // L'animation s'arrête et libère la carte graphique dès que l'élément quitte la page (résultat arrivé).
 // Préférence système « réduire les animations » : dés posés, image fixe.
 import {
@@ -19,6 +20,8 @@ import { addScenery } from "./scenery.js";
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Mode sombre du système : décor et figurines « dark fantasy » (thème jdr).
+const DARK = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
 
 // ---------- Formes des dés ----------
 // Sommets bruts de chaque solide ; les faces sont retrouvées automatiquement (enveloppe convexe).
@@ -140,7 +143,7 @@ function buildDie(type, palette, scale) {
     const local = face.indices.map((idx) => { const w = new Vector3().subVectors(points[idx], face.center); return new Vector2(w.dot(u), w.dot(v)); });
     const r = Math.max(...local.map((p) => p.length()));
     // Rotation au hasard du numéro dans la face, comme sur un vrai dé.
-    const rot = type === "d4" || type === "d6" ? 0 : Math.random() * Math.PI * 2;
+    const rot = type === "d4" ? 0 : Math.random() * Math.PI * 2;
     const px = local.map((p) => {
       const x = p.x * Math.cos(rot) - p.y * Math.sin(rot), y = p.x * Math.sin(rot) + p.y * Math.cos(rot);
       return new Vector2(cx + CELL / 2 + (x / r) * CELL * 0.47, cy + CELL / 2 - (y / r) * CELL * 0.47);
@@ -178,7 +181,7 @@ function buildDie(type, palette, scale) {
   return { mesh, shape, faces, type };
 }
 
-// Dessine une face : biseau clair/foncé sur le bord, puis le numéro (ou les points pour le d6).
+// Dessine une face : biseau clair/foncé sur le bord, puis le numéro (trois chiffres aux coins pour le d4).
 function drawFace(ctx, type, px, cx, cy, body, ink, value, face, faces, values, points) {
   const outline = () => { ctx.beginPath(); px.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); };
   const mid = px.reduce((a, p) => a.add(p), new Vector2()).divideScalar(px.length);
@@ -194,16 +197,7 @@ function drawFace(ctx, type, px, cx, cy, body, ink, value, face, faces, values, 
 
   ctx.fillStyle = ink;
   ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
-  if (type === "d6") {
-    // Points (pips) disposés comme sur un vrai dé à six faces.
-    const grid = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-      5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[value];
-    grid.forEach(([gx, gy]) => {
-      ctx.beginPath();
-      ctx.arc(mid.x + gx * CELL * 0.2, mid.y + gy * CELL * 0.2, CELL * (value === 1 ? 0.1 : 0.075), 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (type === "d4") {
+  if (type === "d4") {
     // d4 : un chiffre près de chaque coin ; on lit celui du sommet qui pointe vers le haut.
     face.indices.forEach((idx, k) => {
       const vertexValue = (idx % 4) + 1;
@@ -220,7 +214,7 @@ function drawFace(ctx, type, px, cx, cy, body, ink, value, face, faces, values, 
     });
   } else {
     const label = type === "d10" ? String(value % 10) : String(value);
-    const size = { d8: 0.36, d10: 0.34, d12: 0.34, d20: 0.3 }[type] * CELL;
+    const size = { d6: 0.46, d8: 0.36, d10: 0.34, d12: 0.34, d20: 0.3 }[type] * CELL;
     // Le numéro est tourné vers un sommet de la face (sens de lecture variable, comme sur un vrai dé).
     const toCorner = new Vector2().subVectors(px[0], mid);
     ctx.save();
@@ -291,9 +285,10 @@ function mountTray(container) {
   container.append(renderer.domElement);
   const scene = new Scene();
   const env = environment(renderer, scene);
-  scene.add(new HemisphereLight(0xfff4e0, 0x3a2a1a, 0.5));
-  scene.add(new AmbientLight(0xffffff, 0.15));
-  const sun = new DirectionalLight(0xfff1d6, 2.2);
+  const night = DARK && theme === "jdr";  // dark fantasy : lumière de lune froide et pénombre
+  scene.add(new HemisphereLight(night ? 0x8899cc : 0xfff4e0, 0x1a1410, night ? 0.35 : 0.5));
+  scene.add(new AmbientLight(0xffffff, night ? 0.05 : 0.15));
+  const sun = new DirectionalLight(night ? 0xaabbff : 0xfff1d6, night ? 1.3 : 2.2);
   sun.position.set(-6, 16, 5);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -337,7 +332,7 @@ function mountTray(container) {
     top: plane(wallMat, [0, 6.5, 0], [1, 0, 0], Math.PI / 2),
   };
 
-  const scenery = theme === "jdr" ? addScenery(scene, world, wallMat) : null;
+  const scenery = theme === "jdr" ? addScenery(scene, world, wallMat, { dark: DARK }) : null;
 
   // Cadrage : on recule la caméra pour voir au moins 13 × 11 unités de tapis, puis on place les bords
   // exactement sur les limites de l'image (les dés rebondissent sur le cadre visible).
@@ -355,11 +350,13 @@ function mountTray(container) {
     };
     camera.position.copy(viewDir).multiplyScalar(10); camera.lookAt(0, 0, 0);
     const e = extent();
-    const need = Math.max(13 / (2 * e.x), 11 / (e.zFront - e.zBack));
+    const need = Math.max(13 / (2 * e.x), (scenery ? 15 : 11) / (e.zFront - e.zBack));
     camera.position.copy(viewDir).multiplyScalar(10 * need); camera.lookAt(0, 0, 0);
     const f = extent();
     const m = 1.1;  // marge : un dé ne doit pas déborder de l'image
-    bounds = { x: f.x - m, zBack: f.zBack + m * 2.4, zFront: f.zFront - m };
+    // Thème jdr : une bande au fond est réservée au décor (château, montagnes), les dés n'y vont pas.
+    bounds = { x: f.x - m, zBack: f.zBack + m * 2.4 + (scenery ? 3.6 : 0), zFront: f.zFront - m };
+    if (scenery) bounds.sceneryZ = f.zBack + 2.9;
     walls.left.position.set(-bounds.x, 0, 0);
     walls.right.position.set(bounds.x, 0, 0);
     walls.back.position.set(0, 0, bounds.zBack);
@@ -460,10 +457,14 @@ function mountTray(container) {
   return stop;
 }
 
-// ---------- Mini d20 de la pastille d'en-tête ----------
-function mountMini(container) {
+// ---------- Dé seul qui tourne : pastille d'en-tête (« mini ») et logo du site (« logo ») ----------
+const LOGO_PALETTES = { jdr: { d20: ["#c9a14a", "#2b1a0c"] }, ludique: { d6: ["#ff5d73", "#ffffff"] } };
+
+function mountSpinner(container, mode) {
   const theme = document.body.classList.contains("theme-ludique") ? "ludique" : "jdr";
-  const size = Math.max(container.clientWidth, 20);
+  const logo = mode === "logo";
+  const type = logo && theme === "ludique" ? "d6" : "d20";
+  const size = Math.max(container.clientWidth, container.clientHeight, 20);
   const renderer = makeRenderer(size, size, false);
   container.replaceChildren(renderer.domElement);
   const scene = new Scene();
@@ -471,10 +472,11 @@ function mountMini(container) {
   const light = new DirectionalLight(0xffffff, 2);
   light.position.set(2, 3, 4);
   scene.add(light, new AmbientLight(0xffffff, 0.4));
-  const die = buildDie("d20", PALETTES[theme], 1);
+  const die = buildDie(type, logo ? LOGO_PALETTES[theme] : PALETTES[theme], 1);
+  if (logo) die.mesh.material.metalness = 0.35;  // logo doré, un peu métallique
   scene.add(die.mesh);
   const camera = new PerspectiveCamera(30, 1, 0.1, 20);
-  camera.position.set(0, 0, 4.9);
+  camera.position.set(0, 0, type === "d6" ? 4.6 : 4.9);
   let stopped = false;
   function stop() { if (!stopped) { stopped = true; disposeAll(scene, renderer, [env]); } }
   if (REDUCED_MOTION) {
@@ -483,18 +485,30 @@ function mountMini(container) {
     const check = setInterval(() => { if (!container.isConnected) { clearInterval(check); stop(); } }, 1000);
     return stop;
   }
-  // Le d20 roule par à-coups : rotation rapide puis ralentissement, sur un axe qui change à chaque tour.
-  let axis = new Vector3(1, 0.4, 0.2).normalize(), phaseStart = performance.now();
   const spin = new Quaternion();
+  let axis = new Vector3(1, 0.4, 0.2).normalize(), phaseStart = performance.now(), last = performance.now();
+  // Logo : rotation continue et lente dont l'axe glisse doucement vers une nouvelle direction toutes les 3 s.
+  let target = axis.clone();
   function loop(now) {
     if (stopped) return;
     if (!container.isConnected) { stop(); return; }
     requestAnimationFrame(loop);
-    const t = (now - phaseStart) / 1100;
-    if (t >= 1) { phaseStart = now; axis = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(); }
-    const speed = Math.max(0, 1 - t) ** 2 * 0.22;  // élan qui retombe
-    die.mesh.quaternion.premultiply(spin.setFromAxisAngle(axis, speed));
-    die.mesh.position.y = Math.abs(Math.sin(Math.min(t, 1) * Math.PI)) * 0.15;  // petit rebond
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
+    last = now;
+    if (logo) {
+      if (now - phaseStart > 3000) {
+        phaseStart = now;
+        target = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      }
+      axis.lerp(target, Math.min(1, dt * 0.8)).normalize();
+      die.mesh.quaternion.premultiply(spin.setFromAxisAngle(axis, dt * 1.6));
+    } else {
+      // Pastille : le d20 roule par à-coups (élan qui retombe) sur un axe qui change à chaque tour.
+      const t = (now - phaseStart) / 1100;
+      if (t >= 1) { phaseStart = now; axis = new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(); }
+      die.mesh.quaternion.premultiply(spin.setFromAxisAngle(axis, Math.max(0, 1 - t) ** 2 * 0.22));
+      die.mesh.position.y = Math.abs(Math.sin(Math.min(t, 1) * Math.PI)) * 0.15;  // petit rebond
+    }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
@@ -507,7 +521,7 @@ function mount(el, mode) {
   if (el && el.dataset.diceMounted) return true;
   if (!ok || !el || !el.isConnected) return null;
   try {
-    const stop = mode === "mini" ? mountMini(el) : mountTray(el);
+    const stop = mode === "tray" ? mountTray(el) : mountSpinner(el, mode);
     el.dataset.diceMounted = "1";
     el.classList.add("dice-ready");
     return stop;
