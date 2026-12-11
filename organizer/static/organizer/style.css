@@ -166,6 +166,7 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .game { padding: 12px 0; border-top: 2px dashed var(--border); }
 .game:first-of-type { border-top: none; }
 .game strong { font-size: 1.05rem; }
+.game .pitch { margin: 4px 0 2px; font-style: italic; }
 .meta { color: var(--muted); font-size: .9rem; }
 .proposal h4 { margin: 16px 0 4px; }
 table.schedule { border-collapse: separate; border-spacing: 0 6px; width: 100%; }
