@@ -10,7 +10,7 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 - Vérité terrain : `extraction/attendus.json`, un profil attendu par joueur, écrit à la main à partir du **texte seul** (le formulaire est fusionné ensuite par du code, il n'est pas évalué ici).
 - Le script envoie à gpt-4o-mini exactement le prompt du nœud 3, lu dans `n8n/workflow_game_night.json`. Si le prompt change dans n8n, réexporter le workflow suffit.
 
-**À faire avant la première mesure** : relire `attendus.json`. Il a été pré-rempli par Claude ; les 24 joueurs dont `to_check` n'est pas `null` sont des cas discutables à trancher en équipe (ex. « J'ai adoré Terraforming Mars » = à rejouer ?). Corriger la valeur dans `expected`, puis remettre `to_check` à `null`.
+**Vérité terrain relue par l'équipe le 11 déc.** Un jeu noté à la fois dans `cited_games_to_replay` et `cited_games_to_try` (ex. « Avalon ! Avalon ! Avalon ! ») veut dire « l'une ou l'autre liste » : le script compte juste si l'IA le met dans l'une des deux.
 
 **Lancer** (depuis la racine du dépôt, avec `LITELLM_API_KEY` dans `.env`) :
 

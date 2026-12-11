@@ -39,7 +39,7 @@
     ],
     "cited_owned_games": []
    },
-   "to_check": "« partant pour un peu de stratégie » mais pas ce soir : strategy ou rien ?"
+   "to_check": null
   },
   {
    "scenario": "famille",
@@ -59,7 +59,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« Je veux gagner » : competitive ou null ?"
+   "to_check": null
   },
   {
    "scenario": "experts",
@@ -83,7 +83,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« jeu de gestion » : economy est-il attendu ?"
+   "to_check": null
   },
   {
    "scenario": "experts",
@@ -103,7 +103,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« J'ai adoré » = à rejouer ?"
+   "to_check": null
   },
   {
    "scenario": "experts",
@@ -124,7 +124,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« Je joue souvent à » : à rejouer, possédés, ou aucune liste ?"
+   "to_check": null
   },
   {
    "scenario": "ambiance",
@@ -144,7 +144,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« en équipes » = mixed ? type party attendu ?"
+   "to_check": null
   },
   {
    "scenario": "ambiance",
@@ -201,7 +201,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "Musique, dessins, pas de guerre : rien dans les champs fixes (note perso)."
+   "to_check": null
   },
   {
    "scenario": "ambiance",
@@ -277,7 +277,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« plateau pas linéaire avec une histoire » = thematic ?"
+   "to_check": null
   },
   {
    "scenario": "horreur",
@@ -339,7 +339,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« avec des dés » = luck high, ou null ?"
+   "to_check": null
   },
   {
    "scenario": "duo",
@@ -397,7 +397,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« le jeu du renard » n'est pas un nom de jeu écrit : aucune liste."
+   "to_check": null
   },
   {
    "scenario": "enfants",
@@ -422,7 +422,7 @@
    "nickname": "Malo",
    "text": "Il adore les animaux et il est très mauvais perdant.",
    "expected": {
-    "preferred_mode": null,
+    "preferred_mode": "cooperative",
     "preferred_types": [],
     "preferred_themes": [
      "nature"
@@ -435,7 +435,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« mauvais perdant » : cooperative déduit ou null ?"
+   "to_check": null
   },
   {
    "scenario": "enfants",
@@ -501,7 +501,7 @@
      "Descent"
     ]
    },
-   "to_check": "Thèmes déduits de D&D et dungeon crawler."
+   "to_check": null
   },
   {
    "scenario": "jdr",
@@ -521,7 +521,7 @@
     ],
     "cited_owned_games": []
    },
-   "to_check": "« Gloomhaven en entier, c'est trop long » = à éviter ?"
+   "to_check": null
   },
   {
    "scenario": "jdr",
@@ -550,7 +550,10 @@
    "expected": {
     "preferred_mode": null,
     "preferred_types": [],
-    "preferred_themes": [],
+    "preferred_themes": [
+     "nature",
+     "adventure"
+    ],
     "complexity": null,
     "luck": null,
     "max_game_duration_min": null,
@@ -559,7 +562,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« les souris et les histoires » : nature ou adventure attendu ?"
+   "to_check": null
   },
   {
    "scenario": "decouverte",
@@ -741,11 +744,13 @@
     "cited_games_to_replay": [
      "Avalon"
     ],
-    "cited_games_to_try": [],
+    "cited_games_to_try": [
+     "Avalon"
+    ],
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "À rejouer ou à essayer ?"
+   "to_check": null
   },
   {
    "scenario": "bluff",
@@ -785,7 +790,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« je joue surtout à Magic » = à rejouer ?"
+   "to_check": null
   },
   {
    "scenario": "bluff",
@@ -810,7 +815,7 @@
    "nickname": "Victor",
    "text": "Je mens très mal, je préfère les jeux d'équipe classiques.",
    "expected": {
-    "preferred_mode": "mixed",
+    "preferred_mode": "cooperative",
     "preferred_types": [],
     "preferred_themes": [],
     "complexity": null,
@@ -821,7 +826,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« jeux d'équipe classiques » = mixed ?"
+   "to_check": null
   },
   {
    "scenario": "bluff",
@@ -961,7 +966,7 @@
     ],
     "cited_owned_games": []
    },
-   "to_check": "Un Exit déjà fait = à éviter ?"
+   "to_check": null
   },
   {
    "scenario": "enquete",
@@ -1021,7 +1026,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« un peu de dés, au contraire » : medium ou high ?"
+   "to_check": null
   },
   {
    "scenario": "conflit",
@@ -1054,14 +1059,16 @@
     "complexity": null,
     "luck": null,
     "max_game_duration_min": null,
-    "cited_games_to_replay": [],
+    "cited_games_to_replay": [
+     "Twilight Imperium"
+    ],
     "cited_games_to_try": [
      "Twilight Imperium"
     ],
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "À rejouer ou à essayer ?"
+   "to_check": null
   },
   {
    "scenario": "marathon",
@@ -1089,7 +1096,7 @@
    "nickname": "Diego",
    "text": "Spirit Island en coop, ça repose entre deux jeux compétitifs.",
    "expected": {
-    "preferred_mode": "cooperative",
+    "preferred_mode": "mixed",
     "preferred_types": [],
     "preferred_themes": [],
     "complexity": null,
@@ -1102,7 +1109,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "Mode cooperative ou null (il aime aussi le compétitif) ?"
+   "to_check": null
   },
   {
    "scenario": "marathon",
@@ -1138,7 +1145,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "Grosses cartes, dessin : note perso seulement."
+   "to_check": null
   },
   {
    "scenario": "generations",
@@ -1200,7 +1207,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": "« genre King of Tokyo » = à rejouer ? monstres = horror (règle du prompt) ?"
+   "to_check": null
   },
   {
    "scenario": "generations",
@@ -1284,7 +1291,7 @@
      "Sushi Go!"
     ]
    },
-   "to_check": "« plutôt stratégie mais crevé » : strategy ? easy ?"
+   "to_check": null
   },
   {
    "scenario": "texte_seul",
