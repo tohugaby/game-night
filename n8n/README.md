@@ -1,6 +1,6 @@
 # Workflow n8n principal : code des nœuds
 
-Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres et OpenAI).
+Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres et OpenAI). L'export contient des notes (Sticky Notes) qui expliquent chaque étape ; leurs textes sont aussi dans `notes_workflow.md`.
 
 ## Chaîne des nœuds
 
