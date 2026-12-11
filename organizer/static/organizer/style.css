@@ -217,6 +217,15 @@ details.card > summary { font-family: var(--font-title); font-size: 1.1rem; }
 .badge.success { background: #dcf8ec; color: #0f8a5f; }
 .badge.error { background: #ffe9ec; color: var(--err); }
 .badge.pending { background: #fff3d1; color: #9a6a00; }
+.badge.cancelled { background: #ececf1; color: #5b5870; }
+.status.cancelled { background: #ececf1; color: #5b5870; }
+/* Archive : la carte entière mène au détail (lien étiré), le bouton « Annuler » reste cliquable au-dessus. */
+.archive-item { position: relative; }
+.archive-link { text-decoration: none; color: inherit; }
+.archive-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cancel-form { position: relative; z-index: 1; margin: 0; }
+button.small { padding: 4px 12px; font-size: .8rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .players-recap { list-style: none; padding: 0; margin: 0 0 10px; }
 .players-recap li { margin-bottom: 8px; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 10px; }
@@ -287,6 +296,7 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .topbar nav a.notif { font-size: .9rem; white-space: nowrap; border: 1px solid var(--border); background: #f2edff; color: var(--accent-dark); }
 .topbar nav a.notif.success { background: #e3f8ef; color: #12795a; border-color: #9fe0c4; animation: notif-pulse 1.6s ease-in-out 3; }
 .topbar nav a.notif.error { background: #ffe9ec; color: var(--err); border-color: #f3b3bd; }
+.topbar nav .notif-cancel { padding: 3px 10px; font-size: 1.15rem; line-height: 1; border-radius: 999px; margin-left: -4px; }
 @keyframes notif-pulse { 50% { transform: scale(1.08); } }
 .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; align-items: center; gap: 12px;
   max-width: calc(100vw - 40px); padding: 14px 18px; border-radius: 14px; font-weight: 700; box-shadow: var(--shadow);

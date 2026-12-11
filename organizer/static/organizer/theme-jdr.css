@@ -151,6 +151,7 @@
 .theme-jdr .badge.success { background: #dfe9cf; color: #3f6b35; }
 .theme-jdr .badge.error { background: #f6dcd2; color: var(--accent); }
 .theme-jdr .badge.pending { background: #f3e2b5; color: #7a5a14; }
+.theme-jdr .badge.cancelled, .theme-jdr .status.cancelled { background: #e6dfd0; color: #6b5d48; }
 .theme-jdr .footer { font-style: italic; }
 
 /* Formulaire V1 : onglets = marque-pages, préférences = fiche de personnage */
@@ -171,6 +172,8 @@
 .theme-jdr .topbar nav a.notif { background: #f3e6c6; color: var(--leather); border-color: #c9a96b; }
 .theme-jdr .topbar nav a.notif.success { background: #e4ecd2; color: #3f5a1e; }
 .theme-jdr .topbar nav a.notif.error { background: #f6dcd2; color: #8b2a1a; }
+.theme-jdr .topbar nav .notif-cancel { background: transparent; color: #f6e7c1; border: 1px solid #c9a96b; }
+.theme-jdr .topbar nav .notif-cancel:hover { background: rgba(255, 255, 255, .12); }
 .theme-jdr .toast { background: #f6efd9; color: #3f5a1e; border: 1px solid #c9a96b; font-family: inherit; }
 .theme-jdr .toast.error { color: #8b2a1a; }
 
