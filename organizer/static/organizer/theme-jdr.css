@@ -187,3 +187,5 @@
     radial-gradient(ellipse at 50% 50%, #2f5d3a, #1f4029 75%, #17301f);
   box-shadow: inset 0 0 26px rgba(0, 0, 0, .55), 0 10px 22px -12px rgba(58, 36, 20, .7);
 }
+
+.theme-jdr .status.leave-hint { background: #f3ead2; color: var(--leather); border: 1px dashed #c9a96b; font-style: italic; }

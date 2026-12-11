@@ -29,6 +29,10 @@ def _duration_label(minutes):
 
 @require_GET
 def index(request):
+    # Ancien lien « Voir le résultat » (?result=<id>) : le résultat a maintenant sa propre page.
+    result_id = request.GET.get("result", "")
+    if result_id.isdigit():
+        return redirect("organizer:result", pk=int(result_id))
     # « Relancer » une demande archivée : on préremplit le formulaire.
     prefill = None
     from_id = request.GET.get("from")
@@ -174,6 +178,24 @@ def plan_status(request, pk):
     PartyRequest.expire_stale()
     record = get_object_or_404(PartyRequest, pk=pk)
     return JsonResponse(_status_payload(record))
+
+
+def _can_follow(request, pk):
+    """Demande lancée depuis ce navigateur, ou membre de l'équipe connecté."""
+    return request.user.is_authenticated or pk in request.session.get(SESSION_KEY, [])
+
+
+@require_GET
+def party_result(request, pk):
+    """Page d'une soirée lancée : dés 3D pendant la préparation, puis propositions et JSON."""
+    if not _can_follow(request, pk):
+        raise Http404
+    PartyRequest.expire_stale()
+    record = get_object_or_404(PartyRequest, pk=pk)
+    return render(request, "organizer/result.html", {
+        "record": record,
+        "is_mock": not settings.N8N_WEBHOOK_URL or settings.N8N_WEBHOOK_URL == "mock",
+    })
 
 
 @require_POST

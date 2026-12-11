@@ -28,7 +28,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - Protection optionnelle : Header Auth sur le Webhook, avec `N8N_WEBHOOK_AUTH_HEADER` / `N8N_WEBHOOK_AUTH_VALUE`.
 - Appel en arrière-plan (`WORKFLOW_ASYNC=1`, par défaut) : Django enregistre la demande (`pending`), appelle n8n
   dans un thread et répond tout de suite. Le navigateur lit `/api/plan/<id>/` toutes les 3 s ; on peut changer de page,
-  un bandeau prévient quand la soirée est prête. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.
+  une pastille d'en-tête prévient quand la soirée est prête. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.
   Limite : si le serveur redémarre pendant l'appel, la demande passe en erreur après `N8N_TIMEOUT_SECONDS` + 60 s.
   `WORKFLOW_ASYNC=0` : la page attend la réponse de n8n, comme avant.
 
@@ -37,6 +37,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/models.py` : modèle `PartyRequest` (l'archive).
 - `organizer/templates/organizer/` : pages (accueil, archive, détail, connexion) ; `style.css` : thème.
 - `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
+- `organizer/templates/organizer/result.html` + `static/organizer/result.js` : page d'une soirée lancée (`/soiree/<id>/`) : dés, messages, résultat, JSON.
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive) ;
   `pending.js` : suivi de la demande en cours et bandeau « soirée prête » (toutes les pages).
 - Dés 3D pendant la préparation : source `organizer/dice_src/dice.js` (Three.js + cannon-es), servi compilé
