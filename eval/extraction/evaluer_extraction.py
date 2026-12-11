@@ -167,8 +167,26 @@ def compare_list(expected, predicted, games=False):
     return tp, len(predicted) - tp, len(remaining)
 
 
+def resolve_either(expected, predicted):
+    """Un jeu attendu à la fois dans « à rejouer » et « à essayer » veut dire « l'une OU l'autre liste »
+    (ex. « Avalon ! Avalon ! »). On le garde dans la liste que l'IA a choisie (les deux si elle a mis
+    les deux, « à rejouer » si elle n'a mis aucune des deux), pour ne pas compter d'erreur à tort."""
+    replay, tried = "cited_games_to_replay", "cited_games_to_try"
+    expected = dict(expected)
+    either = [g for g in expected[replay] if any(same_game(g, t) for t in expected[tried])]
+    for game in either:
+        in_replay = any(same_game(game, p) for p in predicted.get(replay) or [])
+        in_try = any(same_game(game, p) for p in predicted.get(tried) or [])
+        if in_try and not in_replay:
+            expected[replay] = [g for g in expected[replay] if not same_game(g, game)]
+        if in_replay and not in_try or not (in_replay or in_try):
+            expected[tried] = [g for g in expected[tried] if not same_game(g, game)]
+    return expected
+
+
 def score(rows):
     """rows = [{expected, predicted, json_ok}] -> dictionnaire de métriques."""
+    rows = [dict(r, expected=resolve_either(r["expected"], r["predicted"])) for r in rows]
     stats = {"players": len(rows), "json_invalid": sum(not r["json_ok"] for r in rows)}
     for field in SINGLE_FIELDS:
         correct = sum(r["expected"][field] == r["predicted"].get(field) for r in rows)
@@ -192,6 +210,7 @@ def score(rows):
 
 
 def fully_correct(expected, predicted):
+    expected = resolve_either(expected, predicted)
     for field in SINGLE_FIELDS:
         if expected[field] != predicted.get(field):
             return False
