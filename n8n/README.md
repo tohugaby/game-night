@@ -1,15 +1,43 @@
 # Workflow n8n principal : code des nœuds
 
-Copies de référence du code collé dans les nœuds du workflow (l'export JSON du workflow est partagé à part).
+Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres et OpenAI).
 
-| Fichier | Nœud | Rôle |
-|---|---|---|
-| `etape3_prompt_extraction.txt` | 3. Texte -> Profil IA (OpenAI, message System en mode Expression) | L'IA extrait seulement le texte libre, avec les valeurs autorisées lues dans `vocabulary` |
-| `etape4_fusion.js` | 4. Fusion Profil Joueur (Code JS, Run Once for Each Item) | Règles de fusion formulaire + texte validées sur Discord le 8 déc. |
-| `etape5_synthese.py` | 5. Synthèse Critères Soirée (Code Python natif, Run Once for All Items) | Filtres stricts pour `search_games`, préférences, `rag_query_en` |
-| `donnees_test_webhook.json` | 1. Webhook (données épinglées) | Vraie requête envoyée par le site |
+## Chaîne des nœuds
 
-Chaîne : Webhook (`game-night`) → Split Out + Vocabulaire (Postgres) → Merge → IA → Fusion → Synthèse → (à venir) embedding, `search_games`, score IA, planning Python, Respond to Webhook.
+| Nœud | Type | Fichier | Rôle |
+|---|---|---|---|
+| 1. Réception Profils Joueurs | Webhook POST `game-night`, Respond = *Using 'Respond to Webhook' Node* | – | Reçoit la requête du site |
+| Vocabulaire | Postgres (rôle `site_reader`) | – | Valeurs autorisées (table `vocabulary`) |
+| 2. Découpage par Joueur + Merge | Split Out + Merge (All Possible Combinations) | – | Un élément par joueur, avec le vocabulaire |
+| 3. Texte -> Profil IA | OpenAI, JSON Object | `etape3_prompt_extraction.txt` | L'IA extrait seulement le texte libre |
+| 4. Fusion Profil Joueur | Code JS, Each Item | `etape4_fusion.js` | Règles de fusion formulaire + texte (Discord, 8 déc.) |
+| 5. Synthèse Critères Soirée | Code Python natif, All Items | `etape5_synthese.py` | Filtres stricts, préférences, `rag_query_en` |
+| 6a. Embedding requête | HTTP POST `https://litellm.jedha.co/v1/embeddings` | – | Vecteur de `rag_query_en` (`openai/text-embedding-3-small`) |
+| 6b. Recherche jeux | Postgres | `etape6b_search_games.sql` | `search_games` : filtres stricts + similarité |
+| 6c-1. Regrouper candidats | Aggregate (champ `candidates`) | – | Un seul élément avec tous les candidats |
+| 6c-2. Détails des jeux | Postgres | `etape6c2_details_jeux.sql` | Catégories, mécaniques et `blocked_by` des candidats et des jeux cités |
+| 6c-3. Préparer dossier IA | Code JS, All Items | `etape6c3_dossier_ia.js` | Candidats + jeux cités jouables, refusés, inconnus ; `bgg_tags` |
+| 6c-4. IA notes en tags | OpenAI, JSON Object, On Error = Continue | `etape6c4_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
+| 6c-5. Contrôle anti-invention | Code JS, All Items | `etape6c5_controle.js` | Jette les tags et pseudos inventés, les compte |
+| 6c-6. Calcul des scores | Code Python natif, All Items | `etape6c6_scores.py` | Doublons d'édition, grille de notation, classement |
+| 6d. Planning soirée | Code Python natif, All Items | `etape6d_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` |
+| 6e-1. Descriptions des jeux retenus | Postgres | `etape6e1_descriptions.sql` | Descriptions BGG (documents du RAG) |
+| 6e-2. IA explications | OpenAI, JSON Object, On Error = Continue | `etape6e2_prompt_explications.txt` | Phrases en français à partir des descriptions |
+| 6e-3. Assembler la réponse | Code JS, All Items | `etape6e3_reponse.js` | Format du site + `metrics` |
+| 6e-4. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |
+| 6f. Enregistrer la soirée | Postgres, On Error = Continue | `etape6f_enregistrer_soiree.sql` | Une ligne par soirée dans `game_nights` |
 
-Règle : JavaScript pour la plomberie n8n (lire un autre nœud, apparier), Python pour la logique métier.
-Python de l'instance Jedha : natif, **aucun import autorisé** (même `datetime`, `collections`).
+Nœuds IA : Retry On Fail (3 essais, 2 s d'attente).
+
+## Base de données
+
+- `etape6f_table_game_nights.sql` : création de la table `game_nights`, à exécuter une fois dans Supabase.
+- `requetes_demo.sql` : requêtes commentées pour la démo (dernières soirées, inventions bloquées, jeux les plus proposés, demandes écartées, lien avec `site.organizer_partyrequest` par `party_id`).
+
+## Règles
+
+- JavaScript pour la plomberie n8n (lire un autre nœud, apparier), Python pour la logique métier (calculs, planning).
+- Python de l'instance Jedha : natif, **aucun import autorisé** (même `datetime`, `collections`) ; il ne lit pas les autres nœuds, donc les données utiles voyagent dans les éléments.
+- L'IA ne choisit ni ne note les jeux : elle extrait, traduit en tags et rédige. Chaque sortie de l'IA est contrôlée par du code (valeurs, tags et bgg_id connus seulement).
+- Toute requête SQL est commentée en français ligne par ligne.
+- Paramètres Postgres : un seul paramètre `$1`, un texte JSON (`{{ [ JSON.stringify({...}) ] }}`), car n8n coupe les paramètres aux virgules.
