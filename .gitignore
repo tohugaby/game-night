@@ -12,3 +12,4 @@ bgg_data/
 *.csv.gz
 *.env
 !.env.example
+node_modules/

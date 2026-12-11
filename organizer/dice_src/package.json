@@ -1,0 +1,13 @@
+{
+  "name": "soiree-dice",
+  "private": true,
+  "description": "Animation 3D des dés (source de organizer/static/organizer/dice.bundle.js)",
+  "scripts": {
+    "build": "esbuild dice.js --bundle --minify --format=iife --target=es2019 --legal-comments=eof --outfile=../static/organizer/dice.bundle.js"
+  },
+  "devDependencies": {
+    "cannon-es": "0.20.0",
+    "esbuild": "0.28.2",
+    "three": "0.187.0"
+  }
+}

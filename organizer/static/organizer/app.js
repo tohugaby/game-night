@@ -320,11 +320,17 @@
   // quand la soirée est prête, et le résultat s'affiche en revenant ici.
   const box = document.getElementById("result");
   const Pending = window.SoireePending;
-  function showLoading() {
+  function showLoading(scroll) {
+    // Plateau où roulent les dés 3D ; il reste masqué si l'animation ne peut pas s'afficher.
+    const tray = el("div", { class: "dice-tray", "aria-hidden": "true" });
     box.replaceChildren(
+      tray,
       el("div", { class: "status loading" }, jdr ? "Le maître du jeu consulte ses grimoires… (cela peut prendre une minute)" : "Analyse des envies et recherche des jeux… (cela peut prendre une minute)"),
       el("p", { class: "hint" }, "Vous pouvez continuer à naviguer sur le site : le résultat vous attendra ici."));
     submitBtn.disabled = true;
+    Pending.dice(tray, "tray");
+    // Nouvelle demande : on descend jusqu'au plateau pour voir les dés partir.
+    if (scroll) box.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   function showError(data) {
     const errs = (data && data.errors) || ["Erreur inattendue."];
@@ -353,7 +359,7 @@
     showFormErrors(errors);
     if (errors.length) { focusFirstInvalid(req); return; }
 
-    showLoading();
+    showLoading(true);
     try {
       const data = await callApi(req);
       if (data.status === "pending") {

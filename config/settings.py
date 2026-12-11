@@ -26,6 +26,8 @@ ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,12
 # HYPOTHÈSE : l'URL du webhook n'est pas encore connue.
 # Vide ou "mock" = réponse d'exemple intégrée (démo sans n8n).
 N8N_WEBHOOK_URL = os.environ.get("N8N_WEBHOOK_URL", "mock").strip()
+# Mode "mock" : attente simulée avant la réponse d'exemple (secondes), pour voir l'attente et les dés.
+MOCK_DELAY_SECONDS = float(os.environ.get("MOCK_DELAY_SECONDS", "0") or 0)
 # En-tête d'authentification optionnel, si le nœud Webhook est protégé (Header Auth).
 N8N_WEBHOOK_AUTH_HEADER = os.environ.get("N8N_WEBHOOK_AUTH_HEADER", "")  # ex. "X-Api-Key"
 N8N_WEBHOOK_AUTH_VALUE = os.environ.get("N8N_WEBHOOK_AUTH_VALUE", "")

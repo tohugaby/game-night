@@ -39,6 +39,9 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
 - `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive) ;
   `pending.js` : suivi de la demande en cours et bandeau « soirée prête » (toutes les pages).
+- Dés 3D pendant la préparation : source `organizer/dice_src/dice.js` (Three.js + cannon-es), servi compilé
+  (`organizer/static/organizer/dice.bundle.js`, chargé seulement quand une demande part). Après modification :
+  `cd organizer/dice_src && npm install && npm run build`. `MOCK_DELAY_SECONDS=20` (mode mock) pour les voir rouler.
 - `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
 - `organizer/demo_scenarios.py` : les 5 scénarios du bouton « Scénario de démo » (affiché si `DEMO_SCENARIOS_ENABLED=1`, valeur par défaut ; `0` pour le masquer).
 - `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.

@@ -52,11 +52,26 @@ class PageTests(TestCase):
         self.assertContains(resp, 'id="vocabulary-data"')
         self.assertContains(resp, "\"value\": \"casual\"")  # valeurs anglaises, libellés français
 
+    def test_dice_animation_is_available(self):
+        # L'adresse du fichier des dés 3D est donnée à toutes les pages ; le fichier compilé est bien servi.
+        from django.contrib.staticfiles import finders
+        resp = self.client.get(reverse("organizer:index"))
+        self.assertContains(resp, 'data-dice-url="/static/organizer/dice.bundle.js?v=')
+        self.assertIsNotNone(finders.find("organizer/dice.bundle.js"))
+
 
 @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class PlanApiTests(TestCase):
     def post(self, data):
         return self.client.post(reverse("organizer:plan"), json.dumps(data), content_type="application/json")
+
+    @override_settings(MOCK_DELAY_SECONDS=2.5)
+    def test_mock_delay(self):
+        # MOCK_DELAY_SECONDS simule la durée du vrai workflow (pour voir l'attente et les dés en démo).
+        with mock.patch("organizer.services.time.sleep") as sleep:
+            resp = self.post(VALID)
+        self.assertEqual(resp.status_code, 200, resp.content)
+        sleep.assert_called_once_with(2.5)
 
     def test_contract_v1_payload(self):
         resp = self.post(VALID)

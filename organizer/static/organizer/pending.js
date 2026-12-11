@@ -3,6 +3,7 @@
 // le navigateur (localStorage) et on demande son état toutes les 3 s jusqu'à la réponse.
 // - En-tête : une pastille « Soirée en préparation » puis « Soirée prête ! », cliquable vers le résultat.
 // - À l'arrivée du résultat : une alerte (toast) en bas de l'écran et le titre de l'onglet qui change.
+// - Pendant l'attente : des dés en 3D (dice.bundle.js, chargé seulement à ce moment-là).
 window.SoireePending = (function () {
   "use strict";
   const KEY = "soiree-pending";
@@ -47,6 +48,24 @@ window.SoireePending = (function () {
     return function stop() { stopped = true; };
   }
 
+  // ---------- Dés 3D ----------
+  // Le fichier des dés (~170 ko compressé) n'est téléchargé qu'au premier lancement d'une demande.
+  // S'il ne charge pas (pas de WebGL, réseau), on garde l'affichage simple : rien ne casse.
+  function dice(el, mode) {
+    // Plateau : retiré si la 3D est impossible ; pastille : on garde le sablier.
+    const fail = () => { if (mode === "tray") el.remove(); };
+    if (!el) return;
+    if (!body.dataset.diceUrl) { fail(); return; }
+    if (window.SoireeDice) { if (!window.SoireeDice.mount(el, mode)) fail(); return; }
+    (window.SoireeDiceQueue = window.SoireeDiceQueue || []).push([el, mode]);
+    if (!document.getElementById("dice-script")) {
+      const s = document.createElement("script");
+      s.id = "dice-script"; s.src = body.dataset.diceUrl; s.async = true;
+      s.onerror = () => (window.SoireeDiceQueue || []).splice(0).forEach(([e, m]) => { if (m === "tray") e.remove(); });
+      document.head.append(s);
+    }
+  }
+
   function resultUrl(id) { return indexUrl + "?result=" + id; }
 
   // ---------- Pastille dans l'en-tête ----------
@@ -58,9 +77,18 @@ window.SoireePending = (function () {
       success: "🎲 Soirée prête !",
       error: "⚠ Demande en échec",
     };
-    if (!labels[state]) { notif.classList.add("hidden"); return; }
-    notif.textContent = labels[state];
+    // replaceChildren : retire aussi le mini d20, ce qui arrête son animation.
+    if (!labels[state]) { notif.replaceChildren(); notif.classList.add("hidden"); return; }
     notif.className = "notif " + state;
+    if (state === "loading") {
+      // Un petit d20 en 3D remplace le sablier dès qu'il est prêt.
+      const icon = document.createElement("span");
+      icon.className = "notif-dice"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "⏳";
+      notif.replaceChildren(icon, document.createTextNode(" " + labels[state].slice(2)));
+      dice(icon, "mini");
+    } else {
+      notif.textContent = labels[state];
+    }
     // Sur la page « Organiser », le résultat s'affiche sous le formulaire ; ailleurs, on y emmène.
     notif.href = onIndex ? "#result" : resultUrl(id);
     notif.title = state === "loading" ? "Le workflow travaille, vous pouvez continuer à naviguer" : "Voir le résultat";
@@ -116,5 +144,5 @@ window.SoireePending = (function () {
     watch(pending.id, done);
   }
 
-  return { get: get, set: set, clear: clear, watch: watch, fetchStatus: fetchStatus, indicator: indicator, done: done };
+  return { dice: dice, get: get, set: set, clear: clear, watch: watch, fetchStatus: fetchStatus, indicator: indicator, done: done };
 })();
