@@ -310,7 +310,11 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
   .party-form > .party-card { grid-column: 1; grid-row: 4; }
   .party-form > .players-card { grid-column: 2; grid-row: 4; }
   /* Fiche détaillée ouverte : la veillée garde sa hauteur naturelle au lieu de s'étirer. */
-  .party-form:has(.player:not(.hidden) details.prefs[open]) > .party-card { align-self: start; }
+  /* Fiche détaillée ouverte : la veillée ne s'étire pas sur toute la hauteur de la compagnie ; form-layout.js
+     lui donne sa hauteur « fiche repliée » (min-height), pour qu'elle ne rétrécisse pas non plus. */
+  .party-form:has(.player:not(.hidden) details.prefs[open]):not(.measuring) > .party-card { align-self: start; }
+  .party-form.measuring .player:not(.hidden) details.prefs[open] { padding-bottom: 4px; }
+  .party-form.measuring .player:not(.hidden) details.prefs[open] > :not(summary) { display: none; }
   /* Fiche repliée : la note de l'organisateur occupe la hauteur restante de la veillée. */
   .party-form > .party-card { display: flex; flex-direction: column; margin-bottom: 18px; }
   .party-form > .players-card { margin-bottom: 18px; }
