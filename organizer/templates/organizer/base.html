@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'organizer/theme-jdr.css' %}?v={{ static_version }}">
   {% endif %}
 </head>
-<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-index-url="{% url 'organizer:index' %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
+<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
 <header class="topbar">
   <a class="brand" href="{% url 'organizer:index' %}">
     <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
@@ -22,6 +22,7 @@
   </a>
   <nav>
     <a id="notif" class="notif hidden" href="{% url 'organizer:index' %}" aria-live="polite"></a>
+    <button id="notif-cancel" type="button" class="notif-cancel hidden" title="Annuler la préparation de la soirée" aria-label="Annuler la préparation de la soirée">×</button>
     <a href="{% url 'organizer:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Organiser</a>
     <a href="{% url 'organizer:archive' %}" class="{% if 'archive' in request.resolver_match.url_name %}active{% endif %}">Archive</a>
     {% if user.is_authenticated %}

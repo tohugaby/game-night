@@ -344,6 +344,7 @@
   function showFinal(data, quiet) {
     if (data.status === "success") renderResult(data.response, data.request);
     else if (data.status === "error") showError(data);
+    else if (data.status === "cancelled") box.replaceChildren(el("div", { class: "status cancelled", role: "status" }, data.message || "Préparation annulée."));
     else box.replaceChildren();  // demande introuvable (session expirée) : rien à afficher
     if (quiet) { Pending.clear(data.archive_id); Pending.indicator(null); }
     else Pending.done(data);  // alerte « soirée prête » + nettoyage de l'en-tête

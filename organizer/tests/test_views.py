@@ -368,11 +368,79 @@ class AsyncWorkflowTests(TestCase):
         self.assertEqual(data["status"], "error")
         self.assertIn("n'a pas abouti", data["errors"][0])
 
+    def cancel(self, record_id, client=None):
+        return (client or self.client).post(reverse("organizer:plan_cancel", args=[record_id]))
+
+    def test_cancel_from_header_stops_polling(self, connection):
+        record_id = self.post().json()["archive_id"]
+        resp = self.cancel(record_id)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()["status"], "cancelled")
+        data = self.status(record_id).json()
+        self.assertEqual(data["status"], "cancelled")
+        self.assertIn("annulée", data["message"])
+        self.assertEqual(self.cancel(record_id).status_code, 409)  # déjà annulée
+
+    def test_cancel_only_for_same_browser_or_team(self, connection):
+        record_id = self.post().json()["archive_id"]
+        self.assertEqual(self.cancel(record_id, self.client_class()).status_code, 404)
+        self.assertEqual(PartyRequest.objects.get(pk=record_id).status, PartyRequest.Status.PENDING)
+
+    def test_finished_request_cannot_be_cancelled(self, connection):
+        with self.captureOnCommitCallbacks(execute=True):
+            record_id = self.post().json()["archive_id"]
+        resp = self.cancel(record_id)
+        self.assertEqual(resp.status_code, 409)
+        self.assertEqual(resp.json()["status"], "success")
+
+    def test_late_n8n_answer_keeps_cancelled_status(self, connection):
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            record_id = self.post().json()["archive_id"]
+        self.cancel(record_id)
+        for callback in callbacks:  # n8n répond après l'annulation
+            callback()
+        record = PartyRequest.objects.get(pk=record_id)
+        self.assertEqual(record.status, PartyRequest.Status.CANCELLED)
+        self.assertIn("annulée", record.error_message)
+        self.assertTrue(record.response_payload["proposals"])  # gardée pour information
+        self.assertIn("RoboRally", record.game_names)
+        self.assertNotIn("response", self.status(record_id).json())
+
+    def test_late_n8n_answer_repairs_expired_request(self, connection):
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            record_id = self.post().json()["archive_id"]
+        PartyRequest.objects.filter(pk=record_id).update(created_at=timezone.now() - timedelta(hours=1))
+        PartyRequest.expire_stale()
+        for callback in callbacks:
+            callback()
+        record = PartyRequest.objects.get(pk=record_id)
+        self.assertEqual(record.status, PartyRequest.Status.SUCCESS)
+        self.assertEqual(record.error_message, "")
+
+    def test_archive_cancel_button(self, connection):
+        record_id = self.post().json()["archive_id"]
+        team = self.client_class()
+        url = reverse("organizer:archive_cancel", args=[record_id])
+        self.assertEqual(team.post(url).status_code, 302)  # pas connecté : page de connexion
+        self.assertEqual(PartyRequest.objects.get(pk=record_id).status, PartyRequest.Status.PENDING)
+        team.force_login(User.objects.create_user("equipe", password="motdepasse-test"))
+        archive_url = reverse("organizer:archive")
+        self.assertContains(team.get(archive_url), url)  # bouton affiché pour une demande en cours
+        self.assertContains(team.get(reverse("organizer:archive_detail", args=[record_id])), url)
+        resp = team.post(url, {"next": archive_url + "?status=pending"})
+        self.assertRedirects(resp, archive_url + "?status=pending")
+        self.assertEqual(PartyRequest.objects.get(pk=record_id).status, PartyRequest.Status.CANCELLED)
+        self.assertNotContains(team.get(archive_url), url)  # plus de bouton une fois annulée
+        self.assertContains(team.get(archive_url + "?status=cancelled"), "Annulée")
+        resp = team.post(url, {"next": "https://ailleurs.example/"})  # pas de redirection externe
+        self.assertRedirects(resp, reverse("organizer:archive_detail", args=[record_id]))
+
     def test_pages_load_tracking_script(self, connection):
         resp = self.client.get(reverse("organizer:index"))
         self.assertContains(resp, "organizer/pending.js")
         self.assertContains(resp, 'data-status-url="/api/plan/"')
         self.assertContains(resp, 'id="notif"')  # pastille de l'en-tête
+        self.assertContains(resp, 'id="notif-cancel"')  # son bouton « Annuler »
 
     @override_settings(STATIC_VERSION="12345")
     def test_static_files_versioned_against_stale_cache(self, connection):

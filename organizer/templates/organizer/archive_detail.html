@@ -9,7 +9,14 @@
     {% if record.start_time %}De {{ record.start_time|time:"H:i" }}{% if record.end_time %} à {{ record.end_time|time:"H:i" }}{% endif %} · {% endif %}{% if duration_label %}{{ duration_label }} de jeu · {% endif %}{{ record.player_count }} joueurs
     · <span class="badge {{ record.status }}">{{ record.get_status_display }}</span>
   </p>
-  <a class="primary" href="{% url 'organizer:index' %}?from={{ record.pk }}">Relancer cette demande</a>
+  <div class="hero-actions">
+    <a class="primary" href="{% url 'organizer:index' %}?from={{ record.pk }}">Relancer cette demande</a>
+    {% if record.status == "pending" %}
+    <form method="post" action="{% url 'organizer:archive_cancel' record.pk %}" class="cancel-form" data-confirm="Annuler la préparation de cette soirée ?">
+      {% csrf_token %}<button type="submit" class="ghost">Annuler la préparation</button>
+    </form>
+    {% endif %}
+  </div>
 </section>
 
 <section class="card">
@@ -25,7 +32,8 @@
   <p class="meta">Demandé le {{ record.created_at|date:"d/m/Y à H:i" }}{% if record.duration_ms %} · réponse en {{ record.duration_ms }} ms{% endif %} · {{ record.party_id }}</p>
 </section>
 
-{% if record.error_message %}<div class="status error">{{ record.error_message }}</div>{% endif %}
+{% if record.status == "cancelled" %}<div class="status cancelled">{{ record.error_message }}{% if record.response_payload %} La réponse du workflow est arrivée après l'annulation : elle est affichée ci-dessous pour information.{% endif %}</div>
+{% elif record.error_message %}<div class="status error">{{ record.error_message }}</div>{% endif %}
 <section id="result"></section>
 
 {{ record.request_payload|json_script:"request-data" }}

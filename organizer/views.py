@@ -10,7 +10,9 @@ from django.core.paginator import Paginator
 from django.db import connection, transaction
 from django.db.models import Q
 from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from .demo_scenarios import scenarios_for_page
@@ -91,6 +93,8 @@ def _status_payload(record):
         data["response"] = record.response_payload
     elif record.status == PartyRequest.Status.ERROR:
         data["errors"] = [record.error_message or "Erreur inattendue."]
+    elif record.status == PartyRequest.Status.CANCELLED:
+        data["message"] = record.error_message
     return data
 
 
@@ -102,17 +106,22 @@ def run_workflow(record_id):
     started = time.monotonic()
     try:
         record = PartyRequest.objects.get(pk=record_id)
+        fields = {}
         try:
             response = call_workflow(record.request_payload)
         except WorkflowError as exc:
-            record.status = PartyRequest.Status.ERROR
-            record.error_message = str(exc)
+            fields.update(status=PartyRequest.Status.ERROR, error_message=str(exc))
         else:
-            record.status = PartyRequest.Status.SUCCESS
-            record.response_payload = response
-            record.game_names = PartyRequest.extract_game_names(response)
-        record.duration_ms = int((time.monotonic() - started) * 1000)
-        record.save(update_fields=["status", "error_message", "response_payload", "game_names", "duration_ms"])
+            fields.update(status=PartyRequest.Status.SUCCESS, error_message="", response_payload=response,
+                          game_names=PartyRequest.extract_game_names(response))
+        fields["duration_ms"] = int((time.monotonic() - started) * 1000)
+        # Mise à jour conditionnelle : une demande annulée pendant l'appel le reste.
+        rows = PartyRequest.objects.filter(pk=record_id).exclude(status=PartyRequest.Status.CANCELLED)
+        if not rows.update(**fields):
+            # Annulée entre-temps : on garde quand même la réponse n8n, pour information dans l'archive.
+            fields.pop("status")
+            fields.pop("error_message")
+            PartyRequest.objects.filter(pk=record_id).update(**fields)
     except Exception:
         logger.exception("Échec du traitement de la demande %s", record_id)
         PartyRequest.objects.filter(pk=record_id, status=PartyRequest.Status.PENDING).update(
@@ -165,6 +174,30 @@ def plan_status(request, pk):
     PartyRequest.expire_stale()
     record = get_object_or_404(PartyRequest, pk=pk)
     return JsonResponse(_status_payload(record))
+
+
+@require_POST
+def plan_cancel(request, pk):
+    """Annule une demande en cours depuis la pastille de l'en-tête (même navigateur ou équipe).
+
+    Le workflow n8n continue de tourner ; seule la demande passe au statut « annulée ».
+    """
+    if not request.user.is_authenticated and pk not in request.session.get(SESSION_KEY, []):
+        raise Http404
+    record = get_object_or_404(PartyRequest, pk=pk)
+    cancelled = record.cancel()
+    return JsonResponse(_status_payload(record), status=200 if cancelled else 409)
+
+
+@login_required
+@require_POST
+def archive_cancel(request, pk):
+    """Bouton « Annuler » de l'archive, réservé à l'équipe connectée."""
+    get_object_or_404(PartyRequest, pk=pk).cancel()
+    back = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        back = reverse("organizer:archive_detail", args=[pk])
+    return redirect(back)
 
 
 @login_required

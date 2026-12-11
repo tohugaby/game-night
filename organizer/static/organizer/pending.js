@@ -4,6 +4,7 @@
 // - En-tête : une pastille « Soirée en préparation » puis « Soirée prête ! », cliquable vers le résultat.
 // - À l'arrivée du résultat : une alerte (toast) en bas de l'écran et le titre de l'onglet qui change.
 // - Pendant l'attente : des dés en 3D (dice.bundle.js, chargé seulement à ce moment-là).
+// - Un bouton × à côté de la pastille annule la demande (l'archive a aussi son bouton « Annuler »).
 window.SoireePending = (function () {
   "use strict";
   const KEY = "soiree-pending";
@@ -34,18 +35,39 @@ window.SoireePending = (function () {
     return resp.json();
   }
   // Interroge le serveur jusqu'à un état final, puis appelle onDone(data). Les coupures réseau sont réessayées.
+  let watcher = null;  // suivi en cours : { id, finish(data) }, pour que l'annulation l'arrête tout de suite
   function watch(id, onDone) {
     let stopped = false;
+    const finish = (data) => { if (stopped) return; stopped = true; if (watcher && watcher.id === id) watcher = null; onDone(data); };
+    watcher = { id: id, finish: finish };
     async function tick() {
       if (stopped) return;
       try {
         const data = await fetchStatus(id);
-        if (data.status !== "pending") { onDone(data); return; }
+        if (data.status !== "pending") { finish(data); return; }
       } catch (e) { /* on réessaie au prochain tour */ }
       setTimeout(tick, INTERVAL_MS);
     }
     tick();
     return function stop() { stopped = true; };
+  }
+
+  // ---------- Annulation ----------
+  // Le serveur passe la demande en « annulée » ; n8n peut finir son travail, sa réponse ne la remplacera pas.
+  async function cancel(id) {
+    let data;
+    try {
+      const resp = await fetch(statusBase + id + "/cancel/", {
+        method: "POST", headers: { Accept: "application/json", "X-CSRFToken": body.dataset.csrf || "" },
+      });
+      if (resp.status === 404) data = { status: "gone", archive_id: id };
+      else data = await resp.json();  // 409 : déjà terminée, on reçoit son état final
+    } catch (e) {
+      return false;  // serveur injoignable : on laisse la pastille, l'utilisateur peut réessayer
+    }
+    if (watcher && watcher.id === id) watcher.finish(data);
+    else done(data);
+    return true;
   }
 
   // ---------- Dés 3D ----------
@@ -70,6 +92,7 @@ window.SoireePending = (function () {
 
   // ---------- Pastille dans l'en-tête ----------
   const notif = document.getElementById("notif");
+  const cancelBtn = document.getElementById("notif-cancel");
   function indicator(state, id) {
     if (!notif) return;
     const labels = {
@@ -77,6 +100,7 @@ window.SoireePending = (function () {
       success: "🎲 Soirée prête !",
       error: "⚠ Demande en échec",
     };
+    if (cancelBtn) { cancelBtn.classList.toggle("hidden", state !== "loading"); cancelBtn.dataset.id = id || ""; }
     // replaceChildren : retire aussi le mini d20, ce qui arrête son animation.
     if (!labels[state]) { notif.replaceChildren(); notif.classList.add("hidden"); return; }
     notif.className = "notif " + state;
@@ -94,6 +118,18 @@ window.SoireePending = (function () {
     notif.title = state === "loading" ? "Le workflow travaille, vous pouvez continuer à naviguer" : "Voir le résultat";
   }
   if (notif) notif.addEventListener("click", () => { if (!notif.classList.contains("loading")) clear(); });
+  if (cancelBtn) cancelBtn.addEventListener("click", async () => {
+    const id = Number(cancelBtn.dataset.id);
+    if (!id || !window.confirm("Annuler la préparation de cette soirée ?")) return;
+    cancelBtn.disabled = true;
+    await cancel(id);
+    cancelBtn.disabled = false;
+  });
+  // Boutons « Annuler » de l'archive (formulaires classiques) : confirmation avant l'envoi.
+  document.addEventListener("submit", (ev) => {
+    const msg = ev.target.dataset && ev.target.dataset.confirm;
+    if (msg && !window.confirm(msg)) ev.preventDefault();
+  });
 
   // ---------- Alerte (toast) à l'arrivée du résultat ----------
   function toast(data, linkHref) {
@@ -124,7 +160,7 @@ window.SoireePending = (function () {
     }
   }
 
-  // Appelé quand la demande est terminée. Sur « Organiser », le résultat vient d'être affiché sur place.
+  // Appelé quand la demande est terminée (ou annulée). Sur « Organiser », le résultat vient d'être affiché sur place.
   function done(data) {
     if (data.status !== "success" && data.status !== "error") { clear(data.archive_id); indicator(null); return; }
     if (onIndex) {
@@ -144,5 +180,5 @@ window.SoireePending = (function () {
     watch(pending.id, done);
   }
 
-  return { dice: dice, get: get, set: set, clear: clear, watch: watch, fetchStatus: fetchStatus, indicator: indicator, done: done };
+  return { dice: dice, get: get, set: set, clear: clear, watch: watch, cancel: cancel, fetchStatus: fetchStatus, indicator: indicator, done: done };
 })();

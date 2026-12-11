@@ -36,20 +36,27 @@
 <ul class="archive-list">
   {% for r in page.object_list %}
   <li>
-    <a class="archive-item card" href="{% url 'organizer:archive_detail' r.pk %}">
+    {# Toute la carte est cliquable (lien étiré en CSS), sauf le bouton « Annuler » posé par-dessus. #}
+    <div class="archive-item card">
       <div class="archive-date">
         <span class="day">{{ r.party_date|date:"d" }}</span>
         <span class="month">{{ r.party_date|date:"M Y" }}</span>
       </div>
-      <div class="archive-main">
+      <a class="archive-main archive-link" href="{% url 'organizer:archive_detail' r.pk %}">
         <div class="archive-players">{% for p in r.players %}<span class="chip c{{ forloop.counter0 }}">{{ p.nickname }}</span>{% endfor %}</div>
         <div class="meta">{% if r.game_names %}🎲 {{ r.game_names|truncatechars:120 }}{% elif r.error_message %}{{ r.error_message|truncatechars:120 }}{% else %}Pas de proposition{% endif %}</div>
-      </div>
+      </a>
       <div class="archive-side">
         <span class="badge {{ r.status }}">{{ r.get_status_display }}</span>
         <span class="meta">demandé le {{ r.created_at|date:"d/m/Y H:i" }}</span>
+        {% if r.status == "pending" %}
+        <form method="post" action="{% url 'organizer:archive_cancel' r.pk %}" class="cancel-form" data-confirm="Annuler la préparation de cette soirée ?">
+          {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="ghost small">Annuler</button>
+        </form>
+        {% endif %}
       </div>
-    </a>
+    </div>
   </li>
   {% endfor %}
 </ul>

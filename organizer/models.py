@@ -5,6 +5,7 @@ from django.db import models
 from django.utils import timezone
 
 STALE_MESSAGE = "La demande n'a pas abouti (serveur redémarré pendant l'appel ?). Relancez-la."
+CANCEL_MESSAGE = "Préparation annulée avant la réponse du workflow."
 
 
 class PartyRequest(models.Model):
@@ -14,6 +15,7 @@ class PartyRequest(models.Model):
         PENDING = "pending", "En cours"
         SUCCESS = "success", "Réussie"
         ERROR = "error", "En erreur"
+        CANCELLED = "cancelled", "Annulée"
 
     party_id = models.CharField("identifiant", max_length=64, unique=True)
     created_at = models.DateTimeField("créée le", auto_now_add=True, db_index=True)
@@ -51,6 +53,17 @@ class PartyRequest(models.Model):
         limit = timezone.now() - timedelta(seconds=settings.WORKFLOW_STALE_SECONDS)
         return cls.objects.filter(status=cls.Status.PENDING, created_at__lt=limit).update(
             status=cls.Status.ERROR, error_message=STALE_MESSAGE)
+
+    def cancel(self):
+        """Annule une demande encore « en cours ». Renvoie False si elle était déjà terminée.
+
+        L'exécution n8n n'est pas stoppée : si sa réponse arrive ensuite, elle est gardée
+        pour information mais la demande reste « annulée » (voir views.run_workflow).
+        """
+        updated = PartyRequest.objects.filter(pk=self.pk, status=self.Status.PENDING).update(
+            status=self.Status.CANCELLED, error_message=CANCEL_MESSAGE)
+        self.refresh_from_db()
+        return bool(updated)
 
     @staticmethod
     def extract_game_names(response):
