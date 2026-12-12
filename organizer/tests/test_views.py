@@ -543,7 +543,7 @@ class DemoScenarioTests(TestCase):
         from organizer.vocabulary import DEMO_GAMES
 
         known_games = {(i, n) for i, n, _ in DEMO_GAMES}
-        self.assertEqual(len(SCENARIOS), 15)
+        self.assertEqual(len(SCENARIOS), 16)
         self.assertEqual(len({s["id"] for s in SCENARIOS}), len(SCENARIOS), "identifiants en double")
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario["id"]):

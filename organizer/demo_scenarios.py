@@ -8,7 +8,8 @@ les jeux classés de la base. Un test vérifie ces deux points.
 Les textes libres contredisent parfois le formulaire ou restent vagues (« pas trop long ») :
 c'est voulu, pour montrer la fusion formulaire + texte faite par n8n.
 
-15 scénarios (11 déc. 2026) : famille, experts, ambiance, horreur, duo, enfants, aventure façon
+16 scénarios. « Notre soirée » (12 déc. 2026, en premier) reprend les vrais souhaits de l'équipe,
+écrits en texte libre seul, pour la démo et la saynète du pitch. Les 15 autres (11 déc. 2026) : famille, experts, ambiance, horreur, duo, enfants, aventure façon
 jeu de rôle, grands débutants (formulaire seul), pause déjeuner, grand groupe de bluff, enquête,
 wargame, marathon, réveillon sur trois générations, texte libre seul. On y trouve aussi des
 profils vides (âge seul), des soirées qui passent minuit et des contraintes de durée.
@@ -85,6 +86,33 @@ def _player(nickname, age, text, **prefs):
 
 
 SCENARIOS = [
+    {
+        "id": "equipe",
+        "label": "Notre soirée : l'équipe Game Night",
+        "party": {
+            "start_time": "20:30", "end_time": "00:00",
+            "organizer_note": "",
+        },
+        "players": [
+            _player("Tom", 44,
+                    "J'ai joué à Horreur à Arkham, j'adore Eternal Decks, et Arigato. J'adore les jeux de rôle, "
+                    "l'héroïc fantasy, la magie. J'aime également les univers cyberpunk."),
+            _player("Luc", 41,
+                    "J'ai très envie de jouer à Dune Imperium (avec l'extension Immortality), ou un jeu aussi "
+                    "complexe et équilibré où le hasard n'est pas trop présent. J'adore l'héroïc fantasy et la "
+                    "science-fiction."),
+            _player("Alexis", 33,
+                    "Je suis fatigué ce soir, j'aimerais éviter un jeu trop complexe avec stratégie et gestion "
+                    "de ressources. J'aimerais bien un jeu un peu dirigiste mais fun quand même. Idéalement "
+                    "heroic fantasy ou science-fiction. Max 2h svp."),
+            _player("Giao", 50,
+                    "J'adore les jeux à thématique historique où on s'amuse et apprend en même temps, où la "
+                    "mécanique de jeu nous donne un semblant de libre arbitre mais à la fin on reproduit "
+                    "l'histoire en s'amusant à incarner William le Conquérant, Napoléon. Sinon les jeux "
+                    "dans une ambiance angoissante, un univers dystopique ou un thème « fin du monde » sont "
+                    "sympas aussi, comme This War of Mine."),
+        ],
+    },
     {
         "id": "famille",
         "label": "Soirée en famille avec un enfant de 8 ans",
