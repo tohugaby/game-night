@@ -7,9 +7,9 @@
 // 1. Lire les nœuds précédents
 const planning = $('6d. Planning soirée').first().json;                     // propositions calculées en Python
 const synthese = $('5. Synthèse Critères Soirée').first().json;             // profils des joueurs
-const descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes)
-const traitsById = {};                                                      // bgg_id -> {mode, types, themes}
-for (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [] };
+const descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)
+const traitsById = {};                                                      // bgg_id -> {mode, types, themes, thumbnail}
+for (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [], thumbnail: row.thumbnail ?? null };
 let answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // réponse de l'IA (objet si JSON Object)
 if (typeof answer === 'string') {
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }
@@ -36,7 +36,7 @@ const proposals = planning.proposals.map(proposal => ({
   reason: reasons[proposal.rank] || proposal.title + '.',
   games: proposal.games.map(game => ({
     ...game,
-    ...(traitsById[game.bgg_id] || { mode: null, types: [], themes: [] }),  // caractéristiques (valeurs anglaises, libellés FR côté site)
+    ...(traitsById[game.bgg_id] || { mode: null, types: [], themes: [], thumbnail: null }),  // caractéristiques + vignette BGG
     pitch: pitches[game.bgg_id] || null,
   })),
 }));
