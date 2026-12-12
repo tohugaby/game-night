@@ -8,6 +8,16 @@ window.SoireeRender = (function () {
     children.flat().forEach((c) => { if (c !== null && c !== undefined && c !== "") node.append(c instanceof Node ? c : String(c)); });
     return node;
   }
+  // Vignette BGG (colonne games.thumbnail) : seulement une adresse https, sinon rien.
+  function safeImage(url, className) {
+    try {
+      const u = new URL(url);
+      if (u.protocol !== "https:") return null;
+      const img = el("img", { class: className, src: u.href, alt: "", loading: "lazy", referrerpolicy: "no-referrer", width: "80", height: "80" });
+      img.addEventListener("error", () => img.remove());  // image introuvable : la carte reste sans médaillon
+      return img;
+    } catch (e) { return null; }
+  }
   function safeLink(url, text) {
     try {
       const u = new URL(url);
@@ -53,7 +63,8 @@ window.SoireeRender = (function () {
     const emblems = themes.map((t) => el("span", { class: "emblem th-" + t, title: GAME_LABELS.themes[t], role: "img", "aria-label": GAME_LABELS.themes[t] }, icon("themes", t)));
     return el("div", { class: "game-card" + (mode ? " md-" + mode : ""), "data-mode": mode || null },
       mode ? el("div", { class: "ribbon" }, withIcon("mode", mode)) : null,
-      el("div", { class: "art " + (mainTheme ? "th-" + mainTheme : "th-none") },
+      el("div", { class: "art " + (mainTheme ? "th-" + mainTheme : "th-none") + (g.thumbnail ? " has-thumb" : "") },
+        g.thumbnail ? safeImage(g.thumbnail, "thumb") : null,
         mainTheme ? el("span", { class: "art-icon", "aria-hidden": "true" }, icon("themes", mainTheme)) : null,
         el("strong", { class: "game-title" }, g.name || "(jeu sans nom)")),
       emblems.length ? el("div", { class: "emblems" }, emblems) : null,

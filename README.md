@@ -116,7 +116,7 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 ## HYPOTHÈSES (à valider en équipe)
 - URL du webhook inconnue : configurable, "mock" par défaut.
 - Format attendu en retour (bloc 5, encore « à trancher ») :
-  `{"party_id", "proposals": [{"rank", "title", "reason", "games": [{"bgg_id", "name", "mode", "types", "themes", "duration_min", "rules_explanation_min", "players_satisfied", "bgg_url", "buy_url"}], "schedule": [{"start", "end", "label"}]}], "rejected_requests": [{"nickname", "message"}], "player_profiles": [profil du bloc 2]}`
+  `{"party_id", "proposals": [{"rank", "title", "reason", "games": [{"bgg_id", "name", "mode", "types", "themes", "thumbnail", "duration_min", "rules_explanation_min", "players_satisfied", "bgg_url", "buy_url"}], "schedule": [{"start", "end", "label"}]}], "rejected_requests": [{"nickname", "message"}], "player_profiles": [profil du bloc 2]}`
   Si le format diffère, la page affiche quand même la réponse brute.
 - Le planning (heures, durées) est calculé dans le workflow en Python ; la page ne fait qu'afficher.
 - La page n'affiche que les jeux renvoyés par le workflow (aucune invention côté site).

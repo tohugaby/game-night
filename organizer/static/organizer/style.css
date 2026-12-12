@@ -184,6 +184,10 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .game-card .ribbon { background: var(--md); color: #fff; font-family: var(--font-title); font-weight: 600; font-size: .8rem;
   letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 4px 8px; }
 .game-card .art { position: relative; min-height: 112px; display: flex; align-items: flex-end; padding: 10px 12px 26px; overflow: hidden; background: var(--th-bg); }
+/* Vignette BGG en médaillon, à gauche du titre (choix de Tom, 12 déc.). */
+.game-card .art.has-thumb { padding-left: 104px; min-height: 120px; }
+.game-card .thumb { position: absolute; left: 12px; top: 14px; width: 80px; height: 80px; object-fit: cover; border-radius: 6px;
+  border: 3px solid #fffaf0; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); transform: rotate(-3deg); z-index: 1; background: #fffaf0; }
 .game-card .art-icon { position: absolute; right: -6px; top: -8px; font-size: 5rem; opacity: .22; transform: rotate(-10deg); pointer-events: none; }
 .game-card .game-title { position: relative; font-family: var(--th-font); color: var(--th-ink); font-size: 1.4rem; font-weight: 700; line-height: 1.08;
   text-shadow: 0 2px 3px rgba(0, 0, 0, .4); overflow-wrap: anywhere; }
