@@ -2,7 +2,7 @@
 {% block title %}Archive{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>{% if theme == "jdr" %}Les chroniques de la taverne{% else %}Archive des soirées{% endif %}</h1>
+  <h1 class="page-title">{% include "organizer/_title_dice.html" %}{% if theme == "jdr" %}Les chroniques de Game Night{% else %}Archive des soirées{% endif %}</h1>
   <p class="subtitle">{{ total }} demande{{ total|pluralize }} trouvée{{ total|pluralize }}.</p>
 </section>
 

@@ -3,10 +3,10 @@
 {% block content %}
   <section class="hero">
     {% if theme == "jdr" %}
-    <h1>Qui rejoint la compagnie ce soir&nbsp;?</h1>
+    <h1 class="page-title">{% include "organizer/_title_dice.html" %}Qui rejoint la compagnie ce soir&nbsp;?</h1>
     <p class="subtitle">Présentez chaque aventurier et ses envies : le maître du jeu vous propose les quêtes de la soirée.</p>
     {% else %}
-    <h1>Qui joue ce soir&nbsp;?</h1>
+    <h1 class="page-title">{% include "organizer/_title_dice.html" %}Qui joue ce soir&nbsp;?</h1>
     <p class="subtitle">Dites-nous qui vient et ce dont chacun a envie : on vous propose des jeux et un planning.</p>
     {% endif %}
   </section>

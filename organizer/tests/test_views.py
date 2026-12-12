@@ -59,6 +59,36 @@ class PageTests(TestCase):
         self.assertContains(resp, 'data-dice-url="/static/organizer/dice.bundle.js?v=')
         self.assertIsNotNone(finders.find("organizer/dice.bundle.js"))
 
+    def test_site_name_and_logo(self):
+        # Le site s'appelle Game Night : logo dans l'en-tête, nom dans l'onglet, plus aucune trace de l'ancien nom.
+        from django.contrib.staticfiles import finders
+        for theme in ("jdr", "ludique"):
+            with self.subTest(theme=theme), self.settings(SITE_THEME=theme):
+                resp = self.client.get(reverse("organizer:index"))
+                self.assertContains(resp, "· Game Night</title>", html=False)
+                self.assertContains(resp, 'class="brand-logo" src="/static/organizer/img/logo-game-night.png')
+                self.assertNotContains(resp, "Taverne")
+                self.assertNotContains(resp, "brand-dice")
+        self.assertIsNotNone(finders.find("organizer/img/logo-game-night.png"))
+        self.assertIsNotNone(finders.find("organizer/img/favicon.png"))
+
+    def test_dice_in_front_of_each_page_title(self):
+        # Le dé (2D, puis 3D via pending.js) est devant le titre de chaque page, une seule fois.
+        user = User.objects.create_user("equipe", password="secret")
+        record = PartyRequest.objects.create(
+            party_id="titre-de", party_date=timezone.localdate(), player_count=1, nicknames="Giao",
+            request_payload={}, status=PartyRequest.Status.SUCCESS, response_payload={},
+        )
+        pages = [reverse("organizer:index"), reverse("login")]
+        self.client.force_login(user)
+        pages += [reverse("organizer:archive"), reverse("organizer:archive_detail", args=[record.pk]),
+                  reverse("organizer:result", args=[record.pk])]
+        for url in pages:
+            with self.subTest(url=url):
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200)
+                self.assertContains(resp, '<h1 class="page-title"><span class="title-dice"', count=1)
+
 
 @override_settings(N8N_WEBHOOK_URL="mock", SUPABASE_DB_URL="", WORKFLOW_ASYNC=False)
 class PlanApiTests(TestCase):

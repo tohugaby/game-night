@@ -4,7 +4,7 @@
 {% block content %}
 <section class="hero result-hero">
   <div>
-    <h1>{% if theme == "jdr" %}La quête du {{ record.party_date|date:"j F" }}{% else %}Soirée du {{ record.party_date|date:"j F" }}{% endif %}</h1>
+    <h1 class="page-title">{% include "organizer/_title_dice.html" %}{% if theme == "jdr" %}La quête du {{ record.party_date|date:"j F" }}{% else %}Soirée du {{ record.party_date|date:"j F" }}{% endif %}</h1>
     <p class="subtitle">
       {% if record.start_time %}De {{ record.start_time|time:"H:i" }}{% if record.end_time %} à {{ record.end_time|time:"H:i" }}{% endif %} · {% endif %}{{ record.player_count }} joueurs : {{ record.nicknames }}
     </p>
