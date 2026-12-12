@@ -21,41 +21,57 @@ window.SoireeRender = (function () {
     try { return node ? JSON.parse(node.textContent) || {} : {}; } catch (e) { return {}; }
   }
   const GAME_LABELS = readLabels();
-  // Une valeur inconnue de la table est affichée telle quelle, sans tiret bas (« science_fiction » → « science fiction »).
-  const labelOf = (field, value) => ((GAME_LABELS[field] || {})[value]) || String(value).replace(/_/g, " ");
-  // Pastilles sous le titre du jeu : mode (coopératif, compétitif, mixte), types, puis univers.
-  const TRAIT_FIELDS = [["mode", "Mode"], ["types", "Type"], ["themes", "Univers"]];
-  function renderTraits(g) {
-    const pills = [];
-    TRAIT_FIELDS.forEach(([field, title]) => {
-      const raw = g[field];
-      const values = Array.isArray(raw) ? raw : (raw ? [raw] : []);
-      values.filter((v) => v !== null && v !== undefined && v !== "").forEach((v) => pills.push(
-        el("li", { class: "trait trait-" + field, "data-value": v, title: title }, labelOf(field, v))));
-    });
-    return pills.length ? el("ul", { class: "traits", "aria-label": "Caractéristiques du jeu" }, pills) : null;
-  }
+  // Seules les valeurs présentes dans la table vocabulary sont affichées (demande de Tom, 12 déc.) :
+  // une valeur inconnue est ignorée.
+  const known = (field, value) => Object.prototype.hasOwnProperty.call(GAME_LABELS[field] || {}, value);
+  const knownValues = (field, raw) => (Array.isArray(raw) ? raw : (raw ? [raw] : [])).filter((v) => known(field, v));
+  // Icône de chaque valeur de vocabulary (une valeur sans icône s'affiche sans).
+  const ICONS = {
+    mode: { competitive: "⚔️", cooperative: "🤝", mixed: "🎭" },
+    types: { strategy: "♟️", thematic: "📜", family: "🏡", party: "🎉", abstract: "🔷", wargame: "🎖️", children: "🧸", customizable_card_game: "🃏" },
+    themes: { fantasy: "🐉", adventure: "🧭", science_fiction: "🚀", horror: "💀", economy: "💰", war: "🛡️", historical: "🏛️",
+              civilization: "🏺", nature: "🌿", mystery: "🔍", humor: "😂", party: "🥳" },
+  };
+  const icon = (field, value) => (ICONS[field] || {})[value] || "";
+  const withIcon = (field, value) => (icon(field, value) ? icon(field, value) + " " : "") + GAME_LABELS[field][value];
+
+  // Un jeu proposé = une carte à jouer :
+  //   ruban et cadre à la couleur du mode ; illustration et police du titre selon l'univers principal
+  //   (le 1er univers connu de la liste) ; emblèmes ronds pour les univers ; types en légende.
   function renderGame(g) {
+    const mode = knownValues("mode", g.mode)[0];
+    const themes = knownValues("themes", g.themes);
+    const types = knownValues("types", g.types);
+    const mainTheme = themes[0];
     const meta = [];
     if (g.duration_min) meta.push(g.duration_min + " min de jeu");
     if (g.rules_explanation_min) meta.push(g.rules_explanation_min + " min de règles");
     if (g.players_satisfied && g.players_satisfied.length) meta.push("contente : " + g.players_satisfied.join(", "));
     const links = [g.bgg_url && safeLink(g.bgg_url, "Fiche BGG"), g.buy_url && safeLink(g.buy_url, "Acheter")].filter(Boolean);
-    const linkSpan = el("span", { class: "meta" });
+    const linkSpan = el("span", { class: "meta links" });
     links.forEach((l, i) => { if (i) linkSpan.append(" · "); linkSpan.append(l); });
-    return el("div", { class: "game" },
-      el("strong", null, g.name || "(jeu sans nom)"),
-      renderTraits(g),
-      // Phrase de présentation écrite par l'IA (nœud 6e-2) à partir de la description du jeu.
-      g.pitch ? el("p", { class: "pitch" }, g.pitch) : null,
-      meta.length ? el("div", { class: "meta" }, meta.join(" · ")) : null,
-      links.length ? linkSpan : null);
+    const emblems = themes.map((t) => el("span", { class: "emblem th-" + t, title: GAME_LABELS.themes[t], role: "img", "aria-label": GAME_LABELS.themes[t] }, icon("themes", t)));
+    return el("div", { class: "game-card" + (mode ? " md-" + mode : ""), "data-mode": mode || null },
+      mode ? el("div", { class: "ribbon" }, withIcon("mode", mode)) : null,
+      el("div", { class: "art " + (mainTheme ? "th-" + mainTheme : "th-none") },
+        mainTheme ? el("span", { class: "art-icon", "aria-hidden": "true" }, icon("themes", mainTheme)) : null,
+        el("strong", { class: "game-title" }, g.name || "(jeu sans nom)")),
+      emblems.length ? el("div", { class: "emblems" }, emblems) : null,
+      el("div", { class: "card-body" },
+        themes.length ? el("div", { class: "theme-names" }, themes.map((t) => GAME_LABELS.themes[t]).join(" · ")) : null,
+        types.length ? el("div", { class: "type-names" }, types.map((t) => withIcon("types", t)).join("  ·  ")) : null,
+        // Phrase de présentation écrite par l'IA (nœud 6e-2) à partir de la description du jeu.
+        g.pitch ? el("p", { class: "pitch" }, g.pitch) : null,
+        meta.length ? el("div", { class: "meta" }, meta.join(" · ")) : null,
+        links.length ? linkSpan : null));
   }
   function renderProposal(p) {
     const card = el("article", { class: "card proposal", "data-rank": p.rank || "" },
       el("h3", null, p.title || "Proposition"),
       p.reason ? el("p", { class: "meta" }, p.reason) : null);
-    (p.games || []).forEach((g) => card.append(renderGame(g)));
+    const deck = el("div", { class: "deck" });
+    (p.games || []).forEach((g) => deck.append(renderGame(g)));
+    card.append(deck);
     if (p.schedule && p.schedule.length) {
       const table = el("table", { class: "schedule" });
       p.schedule.forEach((s) => table.append(el("tr", null,
@@ -109,5 +125,5 @@ window.SoireeRender = (function () {
       el("details", null, el("summary", null, "Réponse brute du workflow (JSON)"), el("pre", null, JSON.stringify(data, null, 2))));
   }
 
-  return { el: el, renderResult: renderResult, renderTraits: renderTraits };
+  return { el: el, renderResult: renderResult };
 })();

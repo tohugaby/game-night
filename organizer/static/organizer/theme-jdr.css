@@ -131,11 +131,10 @@
 }
 .theme-jdr .game { border-top: 1px solid var(--border); }
 .theme-jdr .game strong { font-family: var(--font-title); }
-/* Pastilles des caractéristiques : sceaux de cire pour le mode, étiquettes de parchemin pour types et univers. */
-.theme-jdr .trait { border-radius: 3px; font-family: var(--font-title); font-weight: 600; letter-spacing: .03em; font-size: .74rem; }
-.theme-jdr .trait-mode { color: #f6e7c1; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
-.theme-jdr .trait-types { border: 1px solid var(--leather); color: var(--leather); background: #fffaf0; }
-.theme-jdr .trait-themes { border: 1px dashed var(--gold); color: var(--leather); background: color-mix(in srgb, var(--gold) 14%, #fffaf0); }
+/* Cartes de jeu : coins moins arrondis, fond parchemin, ruban en lettres gravées. */
+.theme-jdr .game-card { border-radius: 10px; background: #fffaf0; }
+.theme-jdr .game-card .ribbon { color: #f6e7c1; }
+.theme-jdr .game-card .type-names { color: var(--leather); }
 .theme-jdr table.schedule td { background: rgba(184, 137, 45, .12); }
 .theme-jdr table.schedule td:first-child { color: var(--accent); font-family: var(--font-title); border-radius: 3px 0 0 3px; }
 .theme-jdr table.schedule td:last-child { border-radius: 0 3px 3px 0; }
