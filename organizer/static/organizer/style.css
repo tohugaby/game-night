@@ -368,10 +368,10 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
    (visible sans faire défiler), puis la veillée et la compagnie côte à côte, de même hauteur.
    Mobile et tablette inchangés (bouton en bas du formulaire). */
 @media (min-width: 1100px) {
-  /* L'archive prend la même largeur et le même titre que la page « Organiser ». */
-  body[data-page="index"] main, body[data-page="archive"] main { max-width: 1400px; padding-top: 14px; }
-  body[data-page="index"] .hero, body[data-page="archive"] .hero { margin: 0 0 12px; }
-  body[data-page="index"] .hero h1, body[data-page="archive"] .hero h1 { font-size: 1.9rem; }
+  /* Archive, détail d'archive et résultat d'une soirée : même largeur et même titre que la page « Organiser ». */
+  body:is([data-page="index"], [data-page="archive"], [data-page="archive_detail"], [data-page="result"]) main { max-width: 1400px; padding-top: 14px; }
+  body:is([data-page="index"], [data-page="archive"], [data-page="archive_detail"], [data-page="result"]) .hero { margin: 0 0 12px; }
+  body:is([data-page="index"], [data-page="archive"], [data-page="archive_detail"], [data-page="result"]) .hero h1 { font-size: 1.9rem; }
   .party-form { display: grid; grid-template-columns: minmax(360px, 5fr) 8fr; column-gap: 22px; align-items: stretch; }
   .party-form > .demo-scenarios { grid-column: 1 / -1; grid-row: 1; margin-bottom: 14px; }
   .party-form > #form-error { grid-column: 1 / -1; grid-row: 2; }
