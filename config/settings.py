@@ -130,7 +130,8 @@ else:
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "organizer:archive"
 LOGOUT_REDIRECT_URL = "organizer:index"
-ARCHIVE_PAGE_SIZE = 20
+# Nombre de soirées par page dans l'archive.
+ARCHIVE_PAGE_SIZE = int(os.environ.get("ARCHIVE_PAGE_SIZE", "10"))
 
 LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "Europe/Paris"
