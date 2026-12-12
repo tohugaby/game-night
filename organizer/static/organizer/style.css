@@ -51,7 +51,7 @@ a { color: var(--accent-dark); }
 .brand-logo { height: 50px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: transform .3s; }
 .brand:hover .brand-logo { transform: scale(1.06) rotate(-3deg); }
 /* Titre de page : le dé (qui tournait avant dans l'en-tête) se place devant le texte. */
-.page-title { display: flex; align-items: center; gap: 14px; }
+.page-title { display: flex; align-items: center; gap: 14px; min-height: 48px; }  /* hauteur du dé 3D : rien ne saute quand il apparaît */
 .title-dice { flex: none; }
 .title-dice {
   width: 34px; height: 34px; border-radius: 9px; background: var(--red); position: relative;
@@ -370,6 +370,9 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .status.leave-hint { background: #eef6ff; color: #2c5a85; font-weight: 600; }
 #submit-btn.sending { opacity: .7; cursor: progress; }
 /* Logo : dé en 3D (dice.bundle.js) à la place du dé dessiné en CSS, dès qu'il est prêt. */
-.title-dice.dice-ready, .page-title:hover .title-dice.dice-ready { width: 48px; height: 48px; background: none; box-shadow: none; clip-path: none; border-radius: 0; transform: none; }
+/* La boîte du dé garde toujours la même taille (48 px), au repos comme au survol : le titre ne bouge jamais.
+   Au survol, le dé grossit seulement à l'image (transform: scale), sans toucher à la mise en page. */
+.title-dice.dice-ready, .theme-jdr .title-dice.dice-ready { width: 48px; height: 48px; background: none; box-shadow: none; clip-path: none; border-radius: 0; transform: none; transition: transform .3s; }
+.page-title:hover .title-dice.dice-ready, .theme-jdr .page-title:hover .title-dice.dice-ready { transform: scale(1.18); }
 .title-dice.dice-ready::after { display: none; }
 .title-dice.dice-ready canvas { display: block; width: 100%; height: 100%; }
