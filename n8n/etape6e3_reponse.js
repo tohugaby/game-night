@@ -7,6 +7,9 @@
 // 1. Lire les nœuds précédents
 const planning = $('6d. Planning soirée').first().json;                     // propositions calculées en Python
 const synthese = $('5. Synthèse Critères Soirée').first().json;             // profils des joueurs
+const descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes)
+const traitsById = {};                                                      // bgg_id -> {mode, types, themes}
+for (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [] };
 let answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // réponse de l'IA (objet si JSON Object)
 if (typeof answer === 'string') {
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }
@@ -31,7 +34,11 @@ for (const entry of answer?.proposal_reasons || []) {
 const proposals = planning.proposals.map(proposal => ({
   ...proposal,
   reason: reasons[proposal.rank] || proposal.title + '.',
-  games: proposal.games.map(game => ({ ...game, pitch: pitches[game.bgg_id] || null })),
+  games: proposal.games.map(game => ({
+    ...game,
+    ...(traitsById[game.bgg_id] || { mode: null, types: [], themes: [] }),  // caractéristiques (valeurs anglaises, libellés FR côté site)
+    pitch: pitches[game.bgg_id] || null,
+  })),
 }));
 
 // 4. La réponse complète

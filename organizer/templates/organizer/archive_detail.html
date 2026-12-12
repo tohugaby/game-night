@@ -40,6 +40,7 @@
 {{ record.response_payload|json_script:"response-data" }}
 {% endblock %}
 {% block scripts %}
+{{ game_labels|json_script:"game-labels-data" }}
 <script src="{% static 'organizer/render.js' %}?v={{ static_version }}"></script>
 <script src="{% static 'organizer/archive_detail.js' %}?v={{ static_version }}"></script>
 {% endblock %}

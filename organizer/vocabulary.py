@@ -102,6 +102,20 @@ def get_vocabulary() -> dict[str, list[tuple[str, str]]]:
     return vocab
 
 
+def game_labels(vocab=None) -> dict[str, dict[str, str]]:
+    """Libellés français des caractéristiques d'un jeu proposé : {"mode"|"types"|"themes": {valeur: libellé}}.
+
+    Lus dans la même table `vocabulary` que le formulaire (copie de secours sinon).
+    Une valeur absente de la table sera affichée telle quelle par render.js.
+    """
+    vocab = vocab or get_vocabulary()
+    return {
+        "mode": dict(vocab.get("preferred_mode", [])),
+        "types": dict(vocab.get("types", [])),
+        "themes": dict(vocab.get("themes", [])),
+    }
+
+
 def allowed_values(vocab, form_field) -> set[str]:
     return {value for value, _ in vocab.get(form_field, [])}
 

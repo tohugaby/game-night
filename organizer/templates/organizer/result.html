@@ -25,6 +25,7 @@
 {% if is_mock %}<p class="config-bar">Mode démo : réponse d'exemple, aucun appel à n8n (définir N8N_WEBHOOK_URL pour brancher le workflow).</p>{% endif %}
 {% endblock %}
 {% block scripts %}
+{{ game_labels|json_script:"game-labels-data" }}
 <script src="{% static 'organizer/render.js' %}?v={{ static_version }}"></script>
 <script src="{% static 'organizer/result.js' %}?v={{ static_version }}"></script>
 {% endblock %}

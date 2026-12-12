@@ -18,7 +18,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .demo_scenarios import scenarios_for_page
 from .models import PartyRequest
 from .services import GAME_LISTS, WorkflowError, build_workflow_request, call_workflow
-from .vocabulary import get_vocabulary, search_games
+from .vocabulary import game_labels, get_vocabulary, search_games
 
 logger = logging.getLogger(__name__)
 
@@ -194,6 +194,7 @@ def party_result(request, pk):
     record = get_object_or_404(PartyRequest, pk=pk)
     return render(request, "organizer/result.html", {
         "record": record,
+        "game_labels": game_labels(),
         "is_mock": not settings.N8N_WEBHOOK_URL or settings.N8N_WEBHOOK_URL == "mock",
     })
 
@@ -269,6 +270,7 @@ def archive_detail(request, pk):
     labels["preferred_themes"] = labels.get("themes", {})
     return render(request, "organizer/archive_detail.html", {
         "record": record,
+        "game_labels": game_labels(vocab),
         "duration_label": _duration_label(record.total_duration_min) if record.total_duration_min else None,
         "players": [_player_summary(p, labels) for p in record.players],
     })

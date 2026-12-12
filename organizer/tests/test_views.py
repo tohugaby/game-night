@@ -298,6 +298,22 @@ class ArchiveTests(TestCase):
         self.assertContains(resp, "Expérience : Confirmé")
         self.assertContains(resp, "Possède : Catan")
         self.assertContains(resp, "De 20:00 à 01:00")
+        # Libellés FR des caractéristiques des jeux proposés, lus par render.js.
+        self.assertContains(resp, 'id="game-labels-data"')
+        self.assertContains(resp, '"cooperative": "Coop\\u00e9ratif"')
+
+    def test_mock_games_have_traits(self):
+        """Chaque jeu de la réponse d'exemple porte mode, types et univers (valeurs anglaises)."""
+        record = PartyRequest.objects.get(pk=self.post().json()["archive_id"])
+        games = [game for proposal in record.response_payload["proposals"] for game in proposal["games"]]
+        self.assertEqual([game["mode"] for game in games], ["competitive", "cooperative", "mixed"])
+        self.assertTrue(all(isinstance(game["types"], list) and isinstance(game["themes"], list) for game in games))
+
+    def test_result_page_sends_game_labels(self):
+        record_id = self.post().json()["archive_id"]
+        resp = self.client.get(reverse("organizer:result", args=[record_id]))
+        self.assertContains(resp, 'id="game-labels-data"')
+        self.assertContains(resp, '"science_fiction": "Science-fiction"')
 
     def test_archive_filters_by_date_and_status(self):
         self.post()
