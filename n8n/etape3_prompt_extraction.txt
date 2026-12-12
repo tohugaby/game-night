@@ -16,6 +16,8 @@ Duration (max_game_duration_min): an integer in minutes, or null.
 - Only when the words are about the length of a game. "mise en place rapide" / "quick setup" or "règles simples" are NOT durations -> null.
 
 Games: cited_games_to_replay / cited_games_to_try / cited_games_to_avoid / cited_owned_games = names of games EXPLICITLY written in the text, copied as written. Never add a game that is not written.
+- Keep only the game's title, without translating it and without the words around it (expansion, edition, "avec l'extension ..."). Example: "dune imperium (avec l'extension immortality)" -> "dune imperium".
+- cited_owned_games: only if the player explicitly says they OWN the game ("je possède", "je l'ai chez moi", "I own"). "J'ai joué à", "j'adore", "comme ..." are NOT ownership: put the game in cited_games_to_replay. "J'ai envie de jouer à" -> cited_games_to_try. Each game goes in ONE list only.
 
 Text fields:
 - personal_note: short summary in French of wishes that fit no field above (e.g. "aime compter et gagner de l'argent"), or null.

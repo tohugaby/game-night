@@ -16,6 +16,9 @@ for (const game of detailRows) detailsById[game.bgg_id] = game;
 const citedLists = ['owned_games', 'games_to_replay', 'games_to_try'];
 const idByName = {};                                                         // nom en minuscules -> bgg_id, pour les jeux reconnus
 for (const game of [...searchCandidates, ...detailRows]) idByName[game.name.toLowerCase()] = game.bgg_id;
+for (const game of detailRows) {                                             // noms écrits par les joueurs et retrouvés par ressemblance en 6c-2
+  for (const citedName of game.cited_names || []) idByName[citedName.toLowerCase()] = game.bgg_id;  // ex. « dune imperium » -> 316554
+}
 for (const list of citedLists) {
   for (const game of synthese[list] || []) if (game.bgg_id) idByName[game.name.toLowerCase()] = game.bgg_id;
 }
