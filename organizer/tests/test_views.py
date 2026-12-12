@@ -344,6 +344,7 @@ class ArchiveTests(TestCase):
         resp = self.client.get(reverse("organizer:result", args=[record_id]))
         self.assertContains(resp, 'id="game-labels-data"')
         self.assertContains(resp, '"science_fiction": "Science-fiction"')
+        self.assertContains(resp, "family=Creepster")  # polices des univers pour les cartes de jeu
 
     def test_archive_filters_by_date_and_status(self):
         self.post()

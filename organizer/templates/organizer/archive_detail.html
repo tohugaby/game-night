@@ -1,6 +1,10 @@
 {% extends "organizer/base.html" %}
 {% load static %}
 {% block title %}Soirée du {{ record.party_date|date:"d/m/Y" }}{% endblock %}
+{% block extra_head %}
+{# Polices des univers (titres des cartes de jeu), chargées seulement sur les pages de résultat. #}
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cinzel+Decorative:wght@700&family=Pirata+One&family=Orbitron:wght@700&family=Creepster&family=Playfair+Display:wght@700&family=Black+Ops+One&family=IM+Fell+English+SC&family=Amatic+SC:wght@700&family=Special+Elite&family=Bangers&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+{% endblock %}
 {% block content %}
 <p><a href="{% url 'organizer:archive' %}" class="back">← Retour à l'archive</a></p>
 <section class="hero">

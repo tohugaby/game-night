@@ -61,7 +61,7 @@ def mock_response(request: dict) -> dict:
                         "name": "Jeu d'exemple",
                         "mode": "mixed",
                         "types": ["party", "thematic"],
-                        "themes": ["fantasy", "dragons_inconnus"],  # valeur hors vocabulaire : affichée telle quelle
+                        "themes": ["fantasy", "dragons_inconnus"],  # valeur hors vocabulaire : ignorée à l'affichage
                         "duration_min": 150,
                         "rules_explanation_min": 20,
                         "players_satisfied": names[-1:],

@@ -172,15 +172,48 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .game:first-of-type { border-top: none; }
 .game strong { font-size: 1.05rem; }
 .game .pitch { margin: 4px 0 2px; font-style: italic; }
-/* Pastilles des caractéristiques d'un jeu proposé : mode (plein), types (contour), univers (fond doux). */
-.traits { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 2px; padding: 0; }
-.trait { font-size: .78rem; font-weight: 700; line-height: 1; padding: 4px 10px; border-radius: 999px; border: 2px solid transparent; }
-.trait-mode { background: var(--accent); color: #fff; }
-.trait-mode[data-value="cooperative"] { background: var(--green); }
-.trait-mode[data-value="competitive"] { background: var(--red); }
-.trait-mode[data-value="mixed"] { background: var(--orange); }
-.trait-types { border-color: var(--blue); color: var(--blue); background: transparent; }
-.trait-themes { background: color-mix(in srgb, var(--teal) 16%, #fff); color: color-mix(in srgb, var(--teal) 70%, #000); }
+/* ---------- Cartes de jeu (jeux proposés) ----------
+   Cadre et ruban : couleur du mode. Illustration et police du titre : univers principal (1er de la liste).
+   Les classes md-<mode> et th-<univers> reprennent les valeurs de la table vocabulary. */
+.deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 12px; }
+.game-card { --md: var(--muted); background: var(--card); border: 3px solid var(--md); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px color-mix(in srgb, var(--md) 35%, transparent), var(--shadow); }
+.md-competitive { --md: var(--red); }
+.md-cooperative { --md: var(--green); }
+.md-mixed { --md: var(--orange); }
+.game-card .ribbon { background: var(--md); color: #fff; font-family: var(--font-title); font-weight: 600; font-size: .8rem;
+  letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 4px 8px; }
+.game-card .art { position: relative; min-height: 112px; display: flex; align-items: flex-end; padding: 10px 12px 26px; overflow: hidden; background: var(--th-bg); }
+.game-card .art-icon { position: absolute; right: -6px; top: -8px; font-size: 5rem; opacity: .22; transform: rotate(-10deg); pointer-events: none; }
+.game-card .game-title { position: relative; font-family: var(--th-font); color: var(--th-ink); font-size: 1.4rem; font-weight: 700; line-height: 1.08;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, .4); overflow-wrap: anywhere; }
+.game-card .emblems { display: flex; gap: 6px; justify-content: center; margin-top: -18px; position: relative; z-index: 1; }
+.game-card .emblem { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem;
+  background: var(--th-soft); border: 2px solid var(--th-dark); box-shadow: 0 2px 3px rgba(0, 0, 0, .25); }
+.game-card .card-body { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.game-card .theme-names { text-align: center; font-size: .8rem; color: var(--muted); }
+.game-card .type-names { text-align: center; font-family: var(--font-title); font-size: .78rem; color: var(--ink); letter-spacing: .02em; }
+.game-card .pitch { margin: 0; font-style: italic; }
+.game-card .meta { font-size: .85rem; }
+.game-card .card-body > .meta:first-of-type { margin-top: auto; }
+/* Univers : fond de l'illustration, couleur et police du titre, couleurs de l'emblème. */
+.th-none            { --th-bg: linear-gradient(135deg, #5b3a21, #8a6440); --th-ink: #fbf0d6; --th-font: var(--font-title); --th-soft: #f3e6cc; --th-dark: #6b4c22; }
+.th-fantasy         { --th-bg: linear-gradient(135deg, #3b1f5e, #7a4a9e); --th-ink: #f3d98a; --th-font: "Cinzel Decorative", serif; --th-soft: #e9dcf5; --th-dark: #4b2a72; }
+.th-adventure       { --th-bg: linear-gradient(135deg, #6e3f14, #b5782f); --th-ink: #fbe9c6; --th-font: "Pirata One", serif; --th-soft: #f6e3c6; --th-dark: #7a4a1c; }
+.th-science_fiction { --th-bg: linear-gradient(135deg, #071a33, #16507e); --th-ink: #7fe6ff; --th-font: "Orbitron", sans-serif; --th-soft: #d8eefb; --th-dark: #124a73; }
+.th-horror          { --th-bg: radial-gradient(circle at 30% 20%, #5a1010, #140606 75%); --th-ink: #e9d2b8; --th-font: "Creepster", cursive; --th-soft: #f3d9d6; --th-dark: #6b1212; }
+.th-economy         { --th-bg: linear-gradient(135deg, #17402f, #2f7a55); --th-ink: #f2e3a0; --th-font: "Playfair Display", serif; --th-soft: #dbefe3; --th-dark: #1f5a40; }
+.th-war             { --th-bg: linear-gradient(135deg, #33381f, #5c6440); --th-ink: #e7e1c4; --th-font: "Black Ops One", sans-serif; --th-soft: #e6e8d6; --th-dark: #4a5030; }
+.th-historical      { --th-bg: linear-gradient(135deg, #7b5a2c, #b8945a); --th-ink: #fff4dc; --th-font: "IM Fell English SC", serif; --th-soft: #f3e6cc; --th-dark: #6b4c22; }
+.th-civilization    { --th-bg: linear-gradient(135deg, #7a5418, #c99a3c); --th-ink: #fff6dd; --th-font: "Cinzel", serif; --th-soft: #f5e7c4; --th-dark: #7a5418; }
+.th-nature          { --th-bg: linear-gradient(135deg, #24511f, #5d8f3a); --th-ink: #f4f9dc; --th-font: "Amatic SC", cursive; --th-soft: #dff0d2; --th-dark: #2f6a28; }
+.th-mystery         { --th-bg: linear-gradient(135deg, #25252d, #4c4c5e); --th-ink: #e9e3d2; --th-font: "Special Elite", monospace; --th-soft: #e4e2ea; --th-dark: #3a3a48; }
+.th-humor           { --th-bg: linear-gradient(135deg, #f0a92c, #ff7a3d); --th-ink: #2b1a0c; --th-font: "Bangers", cursive; --th-soft: #ffe9c2; --th-dark: #b35a12; }
+.th-party           { --th-bg: linear-gradient(135deg, #a22a62, #e0609c); --th-ink: #fff0f7; --th-font: "Fredoka", sans-serif; --th-soft: #fbdcea; --th-dark: #a22a62; }
+.art.th-science_fiction .game-title { font-size: 1.1rem; letter-spacing: .04em; }
+.art.th-nature .game-title { font-size: 1.9rem; }
+.art.th-humor .game-title { text-shadow: none; letter-spacing: .03em; }
+@media (max-width: 600px) { .deck { grid-template-columns: 1fr; } }
 .meta { color: var(--muted); font-size: .9rem; }
 .proposal h4 { margin: 16px 0 4px; }
 table.schedule { border-collapse: separate; border-spacing: 0 6px; width: 100%; }
