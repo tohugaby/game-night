@@ -21,7 +21,7 @@ Copies de référence du code collé dans les nœuds du workflow, et export comp
 | 6c-5. Contrôle anti-invention | Code JS, All Items | `etape6c5_controle.js` | Jette les tags et pseudos inventés, les compte |
 | 6c-6. Calcul des scores | Code Python natif, All Items | `etape6c6_scores.py` | Doublons d'édition, grille de notation, classement |
 | 6d. Planning soirée | Code Python natif, All Items | `etape6d_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` |
-| 6e-1. Descriptions des jeux retenus | Postgres | `etape6e1_descriptions.sql` | Descriptions BGG (documents du RAG) |
+| 6e-1. Descriptions des jeux retenus | Postgres | `etape6e1_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes |
 | 6e-2. IA explications | OpenAI, JSON Object, On Error = Continue | `etape6e2_prompt_explications.txt` | Phrases en français à partir des descriptions |
 | 6e-3. Assembler la réponse | Code JS, All Items | `etape6e3_reponse.js` | Format du site + `metrics` |
 | 6e-4. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |

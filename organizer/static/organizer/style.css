@@ -167,6 +167,15 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .game:first-of-type { border-top: none; }
 .game strong { font-size: 1.05rem; }
 .game .pitch { margin: 4px 0 2px; font-style: italic; }
+/* Pastilles des caractéristiques d'un jeu proposé : mode (plein), types (contour), univers (fond doux). */
+.traits { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 2px; padding: 0; }
+.trait { font-size: .78rem; font-weight: 700; line-height: 1; padding: 4px 10px; border-radius: 999px; border: 2px solid transparent; }
+.trait-mode { background: var(--accent); color: #fff; }
+.trait-mode[data-value="cooperative"] { background: var(--green); }
+.trait-mode[data-value="competitive"] { background: var(--red); }
+.trait-mode[data-value="mixed"] { background: var(--orange); }
+.trait-types { border-color: var(--blue); color: var(--blue); background: transparent; }
+.trait-themes { background: color-mix(in srgb, var(--teal) 16%, #fff); color: color-mix(in srgb, var(--teal) 70%, #000); }
 .meta { color: var(--muted); font-size: .9rem; }
 .proposal h4 { margin: 16px 0 4px; }
 table.schedule { border-collapse: separate; border-spacing: 0 6px; width: 100%; }

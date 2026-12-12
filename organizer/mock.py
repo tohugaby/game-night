@@ -20,6 +20,10 @@ def mock_response(request: dict) -> dict:
                         "bgg_id": "18",
                         "name": "RoboRally",
                         "pitch": "Programmez vos robots en secret, puis regardez-les foncer (ou se percuter) sur l'usine.",
+                        # Caractéristiques (valeurs anglaises de la table vocabulary, libellés FR à l'affichage).
+                        "mode": "competitive",
+                        "types": ["family"],
+                        "themes": ["science_fiction"],
                         "duration_min": 90,
                         "rules_explanation_min": 15,
                         "players_satisfied": names[:2],
@@ -30,6 +34,9 @@ def mock_response(request: dict) -> dict:
                         "bgg_id": "30549",
                         "name": "Pandemic",
                         "pitch": "Tous ensemble contre quatre épidémies : on gagne ou on perd en équipe.",
+                        "mode": "cooperative",
+                        "types": ["strategy"],
+                        "themes": [],
                         "duration_min": 45,
                         "rules_explanation_min": 10,
                         "players_satisfied": names,
@@ -52,6 +59,9 @@ def mock_response(request: dict) -> dict:
                     {
                         "bgg_id": "XXXX",
                         "name": "Jeu d'exemple",
+                        "mode": "mixed",
+                        "types": ["party", "thematic"],
+                        "themes": ["fantasy", "dragons_inconnus"],  # valeur hors vocabulaire : affichée telle quelle
                         "duration_min": 150,
                         "rules_explanation_min": 20,
                         "players_satisfied": names[-1:],
