@@ -247,6 +247,8 @@ def archive(request):
     page = Paginator(qs, settings.ARCHIVE_PAGE_SIZE).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
+    # Numéros de pages à afficher : début, fin et voisins de la page courante (« … » entre les deux).
+    page_range = page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1)
     return render(request, "organizer/archive.html", {
         "page": page,
         "q": q,
@@ -255,7 +257,9 @@ def archive(request):
         "date_to": date_to,
         "statuses": PartyRequest.Status.choices,
         "querystring": params.urlencode(),
-        "total": qs.count(),
+        "page_range": page_range,
+        "ellipsis": Paginator.ELLIPSIS,
+        "total": page.paginator.count,
     })
 
 

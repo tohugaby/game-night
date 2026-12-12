@@ -372,6 +372,28 @@ class ArchiveTests(TestCase):
         resp = self.client.post(reverse("login"), {"username": "equipe", "password": "motdepasse-test"})
         self.assertRedirects(resp, reverse("organizer:archive"))
 
+    @override_settings(ARCHIVE_PAGE_SIZE=10)
+    def test_archive_pagination(self):
+        # 35 soirées, 10 par page : numéros de pages, page courante marquée, filtres gardés dans les liens.
+        for i in range(35):
+            PartyRequest.objects.create(
+                party_id=f"page-{i}", party_date=timezone.localdate(), player_count=1, nicknames=f"Joueur{i}",
+                request_payload={}, status=PartyRequest.Status.SUCCESS,
+            )
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("organizer:archive"), {"status": "success", "page": 2})
+        self.assertEqual(len(resp.context["page"].object_list), 10)
+        self.assertContains(resp, "11 à 20 affichées (page 2 sur 4)")
+        self.assertContains(resp, '<span class="pager-num current" aria-current="page">2</span>', html=False)
+        for n in (1, 3, 4):
+            self.assertContains(resp, f'href="?status=success&amp;page={n}"')
+        last = self.client.get(reverse("organizer:archive"), {"page": 4})
+        self.assertEqual(len(last.context["page"].object_list), 5)
+        self.assertContains(last, '<span class="pager-step disabled" aria-hidden="true">Suivant →</span>', html=False)
+        # Une seule page : pas de pagination.
+        few = self.client.get(reverse("organizer:archive"), {"q": "Joueur34"})
+        self.assertNotContains(few, 'class="pager"')
+
 
 class SyncThread:
     """Remplace threading.Thread dans les tests : exécute la cible tout de suite, sans vrai thread."""

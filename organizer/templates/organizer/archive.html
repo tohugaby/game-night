@@ -3,7 +3,7 @@
 {% block content %}
 <section class="hero">
   <h1 class="page-title">{% include "organizer/_title_dice.html" %}{% if theme == "jdr" %}Les chroniques de Game Night{% else %}Archive des soirées{% endif %}</h1>
-  <p class="subtitle">{{ total }} demande{{ total|pluralize }} trouvée{{ total|pluralize }}.</p>
+  <p class="subtitle">{{ total }} demande{{ total|pluralize }} trouvée{{ total|pluralize }}{% if page.has_other_pages %} · {{ page.start_index }} à {{ page.end_index }} affichées (page {{ page.number }} sur {{ page.paginator.num_pages }}){% endif %}.</p>
 </section>
 
 <form method="get" class="card filters" role="search">
@@ -61,10 +61,17 @@
   {% endfor %}
 </ul>
 {% if page.has_other_pages %}
-<nav class="pager" aria-label="Pages">
-  {% if page.has_previous %}<a class="ghost" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
-  <span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a class="ghost" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Suivant →</a>{% endif %}
+{# Pagination numérotée : ‹ 1 … 4 5 [6] 7 8 … 12 › ; les filtres en cours sont gardés dans chaque lien. #}
+<nav class="pager" aria-label="Pages de l'archive">
+  {% if page.has_previous %}<a class="pager-step" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">← Précédent</a>{% else %}<span class="pager-step disabled" aria-hidden="true">← Précédent</span>{% endif %}
+  <ol class="pager-pages">
+    {% for n in page_range %}
+      {% if n == ellipsis %}<li class="pager-gap" aria-hidden="true">…</li>
+      {% elif n == page.number %}<li><span class="pager-num current" aria-current="page">{{ n }}</span></li>
+      {% else %}<li><a class="pager-num" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ n }}" aria-label="Page {{ n }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+  {% if page.has_next %}<a class="pager-step" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">Suivant →</a>{% else %}<span class="pager-step disabled" aria-hidden="true">Suivant →</span>{% endif %}
 </nav>
 {% endif %}
 {% else %}
