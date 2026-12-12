@@ -2,7 +2,7 @@
 {% block title %}Connexion{% endblock %}
 {% block content %}
 <section class="card narrow">
-  <h1>Connexion</h1>
+  <h1 class="page-title">{% include "organizer/_title_dice.html" %}Connexion</h1>
   <p class="subtitle">L'archive des demandes est réservée à l'équipe.</p>
   {% if form.errors %}<div class="status error" role="alert">Identifiant ou mot de passe incorrect.</div>{% endif %}
   <form method="post">

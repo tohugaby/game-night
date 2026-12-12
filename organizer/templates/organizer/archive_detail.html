@@ -4,7 +4,7 @@
 {% block content %}
 <p><a href="{% url 'organizer:archive' %}" class="back">← Retour à l'archive</a></p>
 <section class="hero">
-  <h1>Soirée du {{ record.party_date|date:"l j F Y" }}</h1>
+  <h1 class="page-title">{% include "organizer/_title_dice.html" %}Soirée du {{ record.party_date|date:"l j F Y" }}</h1>
   <p class="subtitle">
     {% if record.start_time %}De {{ record.start_time|time:"H:i" }}{% if record.end_time %} à {{ record.end_time|time:"H:i" }}{% endif %} · {% endif %}{% if duration_label %}{{ duration_label }} de jeu · {% endif %}{{ record.player_count }} joueurs
     · <span class="badge {{ record.status }}">{{ record.get_status_display }}</span>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Soirée jeux{% endblock %} · Organisateur de soirée jeux</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <title>{% block title %}Organiser une soirée jeux{% endblock %} · Game Night</title>
+  <link rel="icon" type="image/png" href="{% static 'organizer/img/favicon.png' %}?v={{ static_version }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -16,9 +16,9 @@
 </head>
 <body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-result-url="{% url 'organizer:result' 0 %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
 <header class="topbar">
-  <a class="brand" href="{% url 'organizer:index' %}">
-    <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <span>{% if theme == "jdr" %}La Taverne <strong>des Joueurs</strong>{% else %}Soirée<strong>Jeux</strong>{% endif %}</span>
+  <a class="brand" title="Game Night : accueil" href="{% url 'organizer:index' %}">
+    <img class="brand-logo" src="{% static 'organizer/img/logo-game-night.png' %}?v={{ static_version }}" alt="" width="50" height="51">
+    <span class="brand-name">Game <strong>Night</strong></span>
   </a>
   <nav>
     <a id="notif" class="notif hidden" href="{% url 'organizer:index' %}" aria-live="polite"></a>
@@ -33,7 +33,7 @@
 <main>
 {% block content %}{% endblock %}
 </main>
-<footer class="footer">{% if theme == "jdr" %}⚔ {% endif %}Projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
+<footer class="footer">{% if theme == "jdr" %}⚔ {% endif %}Game Night · projet Jedha AI Essentials · les jeux proposés viennent uniquement de la base de jeux et de BoardGameGeek.</footer>
 <script src="{% static 'organizer/pending.js' %}?v={{ static_version }}"></script>
 {% block scripts %}{% endblock %}
 </body>

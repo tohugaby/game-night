@@ -48,17 +48,17 @@
 .theme-jdr .topbar nav a.active { background: var(--gold); color: #2b1a0c; border-radius: 4px; }
 
 /* Dé à 20 faces à la place du dé à 6 faces */
-.theme-jdr .brand-dice {
+.theme-jdr .title-dice {
   width: 36px; height: 40px; border-radius: 0; background: linear-gradient(160deg, #c9a14a, #8a6420);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   box-shadow: none; transform: none;
 }
-.theme-jdr .brand-dice i { display: none; }
-.theme-jdr .brand-dice::after {
+.theme-jdr .title-dice i { display: none; }
+.theme-jdr .title-dice::after {
   content: "20"; position: absolute; inset: 0; display: grid; place-items: center;
   font-family: var(--font-title); font-weight: 700; font-size: .85rem; color: #2b1a0c;
 }
-.theme-jdr .brand:hover .brand-dice { transform: rotate(360deg); }
+.theme-jdr .page-title:hover .title-dice { transform: rotate(360deg); }
 
 /* Cartes : parchemin avec double filet doré */
 .theme-jdr .card {
@@ -194,8 +194,8 @@
 }
 
 .theme-jdr .status.leave-hint { background: #f3ead2; color: var(--leather); border: 1px dashed #c9a96b; font-style: italic; }
-.theme-jdr .brand-dice.dice-ready { background: none; clip-path: none; }
-.theme-jdr .brand-dice.dice-ready::after { display: none; }
+.theme-jdr .title-dice.dice-ready { background: none; clip-path: none; }
+.theme-jdr .title-dice.dice-ready::after { display: none; }
 /* Mode sombre du système : cadre de fer noirci autour du plateau dark fantasy. */
 @media (prefers-color-scheme: dark) {
   .theme-jdr .dice-tray { border-image: linear-gradient(160deg, #3a3438, #141114 45%, #2e282c) 1; }

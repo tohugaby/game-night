@@ -48,17 +48,22 @@ a { color: var(--accent-dark); }
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-title); font-size: 1.35rem; }
 .brand strong { color: var(--accent); font-weight: 700; }
-.brand-dice {
+.brand-logo { height: 50px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: transform .3s; }
+.brand:hover .brand-logo { transform: scale(1.06) rotate(-3deg); }
+/* Titre de page : le dé (qui tournait avant dans l'en-tête) se place devant le texte. */
+.page-title { display: flex; align-items: center; gap: 14px; }
+.title-dice { flex: none; }
+.title-dice {
   width: 34px; height: 34px; border-radius: 9px; background: var(--red); position: relative;
   box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); transform: rotate(-10deg); transition: transform .4s;
 }
-.brand:hover .brand-dice { transform: rotate(350deg); }
-.brand-dice i { position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
-.brand-dice i:nth-child(1) { top: 6px; left: 6px; }
-.brand-dice i:nth-child(2) { top: 6px; right: 6px; }
-.brand-dice i:nth-child(3) { top: 14px; left: 14px; }
-.brand-dice i:nth-child(4) { bottom: 6px; left: 6px; }
-.brand-dice i:nth-child(5) { bottom: 6px; right: 6px; }
+.page-title:hover .title-dice { transform: rotate(350deg); }
+.title-dice i { position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+.title-dice i:nth-child(1) { top: 6px; left: 6px; }
+.title-dice i:nth-child(2) { top: 6px; right: 6px; }
+.title-dice i:nth-child(3) { top: 14px; left: 14px; }
+.title-dice i:nth-child(4) { bottom: 6px; left: 6px; }
+.title-dice i:nth-child(5) { bottom: 6px; right: 6px; }
 .topbar nav { display: flex; align-items: center; gap: 6px; }
 .topbar nav a, .nav-btn {
   text-decoration: none; color: var(--ink); padding: 7px 14px; border-radius: 999px;
@@ -365,6 +370,6 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .status.leave-hint { background: #eef6ff; color: #2c5a85; font-weight: 600; }
 #submit-btn.sending { opacity: .7; cursor: progress; }
 /* Logo : dé en 3D (dice.bundle.js) à la place du dé dessiné en CSS, dès qu'il est prêt. */
-.brand-dice.dice-ready, .brand:hover .brand-dice.dice-ready { width: 40px; height: 40px; background: none; box-shadow: none; clip-path: none; border-radius: 0; transform: none; }
-.brand-dice.dice-ready::after { display: none; }
-.brand-dice.dice-ready canvas { display: block; width: 100%; height: 100%; }
+.title-dice.dice-ready, .page-title:hover .title-dice.dice-ready { width: 48px; height: 48px; background: none; box-shadow: none; clip-path: none; border-radius: 0; transform: none; }
+.title-dice.dice-ready::after { display: none; }
+.title-dice.dice-ready canvas { display: block; width: 100%; height: 100%; }

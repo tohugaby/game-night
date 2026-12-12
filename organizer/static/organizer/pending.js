@@ -88,10 +88,10 @@ window.SoireePending = (function () {
     }
   }
 
-  // Logo : le dé à côté du titre passe en 3D une fois la page chargée (le fichier est ensuite en cache).
-  const brandDice = document.querySelector(".brand-dice");
-  if (brandDice) {
-    const go = () => dice(brandDice, "logo");
+  // Dé devant le titre de la page : il passe en 3D une fois la page chargée (le fichier est ensuite en cache).
+  const titleDice = document.querySelector(".title-dice");
+  if (titleDice) {
+    const go = () => dice(titleDice, "logo");
     if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 800);
   }
 

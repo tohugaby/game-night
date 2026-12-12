@@ -1,4 +1,4 @@
-# Organisateur de soirée jeux – site Django
+# Game Night – site Django (organisateur de soirée jeux)
 
 Page où l'organisateur saisit les joueurs et leurs envies. Django valide la saisie,
 appelle le webhook n8n côté serveur, puis affiche les propositions renvoyées.
