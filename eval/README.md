@@ -12,7 +12,7 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 
 **Vérité terrain relue par l'équipe le 11 déc.** Un jeu noté à la fois dans `cited_games_to_replay` et `cited_games_to_try` (ex. « Avalon ! Avalon ! Avalon ! ») veut dire « l'une ou l'autre liste » : le script compte juste si l'IA le met dans l'une des deux.
 
-**Lancer** (depuis la racine du dépôt, avec `LITELLM_API_KEY` dans `.env`) :
+**Lancer** (depuis la racine du dépôt, environnement virtuel du site activé, avec `LITELLM_API_KEY` dans `.env`, voir `.env.example`) :
 
 ```bash
 python eval/extraction/evaluer_extraction.py --self-test         # vérifie le calcul, sans appel IA

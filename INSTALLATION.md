@@ -4,6 +4,8 @@ Ce guide fait tourner **tout le projet sur votre ordinateur** : la base de jeux 
 le site, et le workflow n8n. Suivez les étapes **dans l'ordre** : chacune a besoin de la précédente.
 Comptez environ 1 h la première fois.
 
+> 🔄 **Projet déjà installé ?** Allez directement à [Mettre à jour une installation existante](#mettre-à-jour-une-installation-existante).
+
 > 💡 **Mots utiles**
 > - **Terminal** : la fenêtre où l'on tape des commandes. Mac : app « Terminal ». Linux : « Terminal ».
 >   Windows : « PowerShell » (menu Démarrer → tapez PowerShell).
@@ -24,7 +26,7 @@ Comptez environ 1 h la première fois.
 - [ ] GitHub : avoir accepté l'invitation au dépôt `tohugaby/game-night` (il est privé).
 - [ ] [Supabase](https://supabase.com) : un compte gratuit.
 - [ ] n8n : votre accès à l'instance fournie par Jedha.
-- [ ] Une clé API OpenAI (pour l'IA du workflow).
+- [ ] La clé IA fournie par Jedha (proxy LiteLLM `https://litellm.jedha.co`, compatible OpenAI) pour les nœuds IA du workflow.
 
 **Logiciels** : Python 3.12 ou plus récent, et Git.
 
@@ -34,9 +36,10 @@ Comptez environ 1 h la première fois.
 | 🐧 Linux (Ubuntu, Debian) | `sudo apt update && sudo apt install python3 python3-venv python3-pip git` | `python3 --version` et `git --version` |
 | 🪟 Windows | Installeurs de [python.org](https://www.python.org/downloads/) (**cochez « Add python.exe to PATH »**) et [git-scm.com](https://git-scm.com) | `python --version` et `git --version` |
 
-**Fichiers partagés sur Discord**
+**Fichier partagé sur Discord**
 - [ ] `games_export.csv.gz` : la base de jeux (environ 280 Mo, lien Google Drive).
-- [ ] L'export du workflow n8n (fichier `.json`).
+
+L'export du workflow n8n est dans le dépôt : `n8n/workflow_game_night.json`.
 
 > 🪟 **Windows, une seule fois** : pour autoriser l'activation des environnements virtuels, lancez dans PowerShell
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` puis répondez `O` (ou `Y`).
@@ -129,7 +132,8 @@ qui doivent déjà exister.
 > 📋 **Récapitulatif des scripts SQL, dans l'ordre**
 > 1. `rag/schema.sql` : lancé automatiquement par `import_games.py` (étape 3).
 > 2. `rag/create_site_reader.sql` : à lancer à la main dans le SQL Editor (cette étape).
-> 3. `db/create_site_schema.sql` : seulement pour la version hébergée du site, pas en local.
+> 3. `n8n/etape6f_table_game_nights.sql` : table où le workflow enregistre chaque soirée (étape 6).
+> 4. `db/create_site_schema.sql` : seulement pour la version hébergée du site, pas en local.
 
 1. Supabase → **SQL Editor** → **New query**.
 2. Ouvrez `rag/create_site_reader.sql`, copiez son contenu, et remplacez `MOT_DE_PASSE`
@@ -175,6 +179,7 @@ qui doivent déjà exister.
 3. Créez les tables du site et votre compte (mêmes commandes sur les trois systèmes) :
    ```bash
    python manage.py migrate
+   python manage.py collectstatic --noinput
    python manage.py createsuperuser
    python manage.py runserver
    ```
@@ -195,18 +200,28 @@ Pour arrêter le site : `Ctrl + C` dans le terminal. Pour le relancer plus tard,
 
 ## Étape 6 : importer le workflow n8n
 
-1. Dans n8n : **Create workflow**, puis menu `⋯` en haut à droite → **Import from File** → choisissez le fichier `.json`.
-2. **Changez le chemin du webhook** : ouvrez le nœud « 1. Webhook », champ *Path*, et mettez par exemple
+1. Supabase → **SQL Editor** : lancez le contenu de `n8n/etape6f_table_game_nights.sql` (table `game_nights`,
+   où le workflow enregistre chaque soirée). Relancer ce script ne casse rien.
+2. Dans n8n : **Create workflow**, puis menu `⋯` en haut à droite → **Import from File** → choisissez
+   `n8n/workflow_game_night.json`.
+3. **Changez le chemin du webhook** : ouvrez le nœud « 1. Réception Profils Joueurs », champ *Path*, et mettez par exemple
    `game-night-votreprenom`. Deux workflows ne peuvent pas écouter la même adresse sur la même instance n8n.
-3. **Reconnectez les clés** (elles ne sont pas incluses dans l'export, c'est voulu) :
-   - **OpenAI** : dans le nœud IA, *Credential* → *Create new* → collez votre clé API.
+4. **Reconnectez les clés** (elles ne sont pas incluses dans l'export, c'est voulu) :
+   - **Jeton du webhook** : nœud « 1. Réception Profils Joueurs », *Authentication* = **Header Auth**,
+     *Credential* → *Create new* : Name `X-Webhook-Token`, Value = un jeton généré par
+     `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Gardez-le : il ira dans `.env` à l'étape 7.
+   - **IA (OpenAI)** : dans le nœud « 3. Texte -> Profil IA », *Credential* → *Create new* : la clé fournie
+     par Jedha, et la *Base URL* du proxy LiteLLM (`https://litellm.jedha.co/v1`). Les modèles s'écrivent
+     avec le préfixe `openai/` (`openai/gpt-4o-mini`, `openai/text-embedding-3-small`).
+     Réutilisez cette credential dans 6a, 6c-4 et 6e-2.
    - **Postgres** : dans le nœud « Vocabulaire », *Credential* → *Create new* :
      - Host : la partie de l'adresse de l'étape 2 entre `@` et `:5432` (ex. `aws-0-eu-west-3.pooler.supabase.com`)
      - Database : `postgres` · Port : `5432` · SSL : *Require*
      - User : `postgres.abcdefgh` (la partie avant `:` dans l'adresse) · Password : votre mot de passe de base
      - Cliquez sur **Test** : vous devez voir « Connection tested successfully ».
-     Réutilisez ensuite cette même connexion dans tous les nœuds Postgres.
-4. **Save**.
+     Réutilisez ensuite cette même connexion dans tous les nœuds Postgres (6b, 6c-2, 6e-1, 6f).
+     Le nœud « Vocabulaire » peut aussi utiliser le compte `site_reader` de l'étape 4 (lecture seule suffit).
+5. **Save**.
 
 ✅ **Test** : cliquez sur **Execute workflow**. Les données de test épinglées sur le Webhook traversent les nœuds,
 et chaque nœud doit afficher un résultat vert.
@@ -217,13 +232,114 @@ et chaque nœud doit afficher un résultat vert.
 
 1. Dans n8n, ouvrez le nœud Webhook et copiez la **Test URL**
    (ex. `https://n8n.jedha.co/webhook-test/game-night-votreprenom`).
-2. Dans `.env`, remplacez `N8N_WEBHOOK_URL=mock` par cette adresse, puis relancez le site
-   (`Ctrl + C`, puis `python manage.py runserver`).
+2. Dans `.env`, remplacez `N8N_WEBHOOK_URL=mock` par cette adresse, et mettez le jeton de l'étape 6 dans
+   `N8N_WEBHOOK_TOKEN=`. Relancez le site (`Ctrl + C`, puis `python manage.py runserver`).
 3. Dans n8n, cliquez sur **Listen for test event** (la Test URL ne répond que pendant cette écoute).
-4. Remplissez le formulaire du site et envoyez-le. Dans n8n, l'exécution apparaît nœud par nœud.
+4. Remplissez le formulaire du site (ou cliquez sur « Scénario de démo ») et envoyez-le.
+   Le site ouvre la page de la soirée, les dés roulent pendant la préparation ; dans n8n, l'exécution apparaît nœud par nœud.
 
 > Plus tard, une fois le workflow **activé** (interrupteur *Active*), utilisez plutôt la **Production URL**
 > (`/webhook/` au lieu de `/webhook-test/`) : plus besoin de cliquer sur « Listen ».
+
+---
+
+## Mettre à jour une installation existante
+
+À faire quand l'équipe annonce une nouvelle version sur Discord. Commencez par **arrêter le site** (`Ctrl + C`).
+Toutes les commandes partent du dossier `game-night`.
+
+### 1. Le site (à chaque mise à jour)
+
+**🪟 Windows (PowerShell)**
+```powershell
+cd game-night                          # le dossier du projet
+git switch main                        # revenir sur la branche principale
+git pull                               # récupérer la nouvelle version
+.venv\Scripts\Activate.ps1             # activer l'environnement virtuel du site
+pip install -r requirements.txt        # installer les nouvelles bibliothèques, s'il y en a
+python manage.py migrate               # mettre à jour les tables du site (archive)
+python manage.py collectstatic --noinput  # rassembler les fichiers statiques (CSS, JS, dés 3D)
+python manage.py runserver             # relancer le site
+```
+
+**🐧 Linux**
+```bash
+cd game-night
+git switch main
+git pull
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py runserver
+```
+
+**🍎 macOS**
+```bash
+cd game-night
+git switch main
+git pull
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py collectstatic --noinput
+python manage.py runserver
+```
+
+- `git pull` refuse de continuer ? Vous avez modifié un fichier suivi par git. `git status` le montre ;
+  `git stash` met vos changements de côté, `git stash pop` les remet après le `pull`.
+- Nouveaux réglages : comparez votre `.env` à `.env.example` (mêmes commandes sur les trois systèmes) :
+  ```bash
+  git log --oneline ORIG_HEAD..HEAD          # ce qui a changé depuis votre dernière version
+  git diff ORIG_HEAD HEAD -- .env.example    # nouvelles variables à recopier dans .env
+  ```
+- `collectstatic` copie les CSS, JS et les dés 3D dans `staticfiles/` (ignoré par git). Indispensable en version
+  hébergée (`DJANGO_DEBUG=0`) ; en local, il ne gêne pas et évite de l'oublier.
+- Dés 3D : le fichier compilé `dice.bundle.js` est dans le dépôt. Node et `npm run build` ne servent que si vous
+  modifiez `organizer/dice_src/`.
+- La page s'affiche mal après la mise à jour ? Rechargez sans cache : `Ctrl + F5` (Windows, Linux), `Cmd + Shift + R` (macOS).
+
+### 2. Le workflow n8n (si `n8n/workflow_game_night.json` a changé)
+
+Pour le savoir : `git diff --stat ORIG_HEAD HEAD -- n8n/`.
+1. Dans n8n, ouvrez votre ancien workflow et **désactivez-le** (interrupteur *Active*), sinon les deux se disputent
+   le même chemin de webhook.
+2. **Create workflow** → `⋯` → **Import from File** → `n8n/workflow_game_night.json`.
+3. Reprenez l'étape 6, points 3 à 5 : même *Path* qu'avant (le site garde la même URL), puis choisissez vos
+   credentials existantes (Header Auth, OpenAI, Postgres) dans chaque nœud ; pas besoin d'en recréer.
+4. **Save**, testez avec **Execute workflow**, puis activez le nouveau workflow. Supprimez l'ancien quand tout marche.
+
+### 3. La base de jeux Supabase (rare)
+
+Seulement si un script SQL a changé : `git diff --stat ORIG_HEAD HEAD -- rag/ db/ n8n/*.sql`.
+- `rag/maj_*.sql`, `n8n/etape6f_table_game_nights.sql`, `rag/create_site_reader.sql`, `db/create_site_schema.sql` :
+  copiez le fichier dans Supabase → **SQL Editor** → **Run** (ces scripts peuvent être relancés).
+- Nouvel export `games_export.csv.gz` partagé sur Discord : rechargez toute la base, depuis `game-night` :
+
+  **🪟 Windows (PowerShell)**
+  ```powershell
+  cd rag
+  .venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  $env:DATABASE_URL="votre adresse de connexion postgres (étape 2)"
+  python import_games.py --replace
+  Remove-Item Env:DATABASE_URL
+  deactivate
+  cd ..
+  ```
+  **🐧 Linux / 🍎 macOS**
+  ```bash
+  cd rag
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  export DATABASE_URL="votre adresse de connexion postgres (étape 2)"
+  python import_games.py --replace
+  unset DATABASE_URL
+  deactivate
+  cd ..
+  ```
+  Puis relancez `rag/create_site_reader.sql` dans le SQL Editor si l'import a recréé les fonctions
+  (le compte `site_reader` doit garder ses droits). Test : l'autocomplétion « pand » → « Pandemic » (étape 5).
 
 ---
 
@@ -239,6 +355,7 @@ et chaque nœud doit afficher un résultat vert.
 | `password authentication failed` | Mauvais mot de passe dans l'adresse, ou caractère spécial non remplacé (voir étape 2). |
 | `La table games n'est pas vide` | La base est déjà remplie. Pour tout recharger : `python import_games.py --replace`. |
 | Le site ne propose qu'une vingtaine de jeux | `SUPABASE_DB_URL` est vide ou faux (étape 4). |
+| Message de jeton refusé (401 / 403) | `N8N_WEBHOOK_TOKEN` dans `.env` différent du jeton de la credential Header Auth de n8n. |
 | « Impossible de joindre le workflow n8n » | Le workflow n'écoute pas : cliquez sur « Listen for test event », ou vérifiez l'URL dans `.env`. |
 | n8n : « conflict with another webhook » | Un autre workflow utilise déjà ce chemin : changez le *Path* (étape 6). |
 
