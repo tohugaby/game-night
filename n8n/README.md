@@ -1,12 +1,14 @@
 # Workflow n8n principal : code des nœuds
 
-Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres, OpenAI et Header Auth du webhook, voir le README du site pour `X-Webhook-Token`). L'export contient des notes (Sticky Notes) qui expliquent chaque étape ; leurs textes sont aussi dans `notes_workflow.md`.
+Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres, OpenAI (proxy LiteLLM Jedha) et Header Auth du webhook `X-Webhook-Token`). Pas à pas : `../INSTALLATION.md`, étape 6 ; nouvelle version du workflow : « Mettre à jour une installation existante », partie 2.
+
+Après une modification dans n8n : réexporter (⋯ → Download), remplacer `workflow_game_night.json`, et recopier ici le code des nœuds modifiés (les fichiers ci-dessous doivent rester identiques au contenu des nœuds). L'export contient des notes (Sticky Notes) qui expliquent chaque étape ; leurs textes sont aussi dans `notes_workflow.md`.
 
 ## Chaîne des nœuds
 
 | Nœud | Type | Fichier | Rôle |
 |---|---|---|---|
-| 1. Réception Profils Joueurs | Webhook POST `game-night`, Respond = *Using 'Respond to Webhook' Node* | – | Reçoit la requête du site |
+| 1. Réception Profils Joueurs | Webhook POST `game-night`, Header Auth `X-Webhook-Token`, Respond = *Using 'Respond to Webhook' Node* | – | Reçoit la requête du site |
 | Vocabulaire | Postgres (rôle `site_reader`) | – | Valeurs autorisées (table `vocabulary`) |
 | 2. Découpage par Joueur + Merge | Split Out + Merge (All Possible Combinations) | – | Un élément par joueur, avec le vocabulaire |
 | 3. Texte -> Profil IA | OpenAI, JSON Object | `etape3_prompt_extraction.txt` | L'IA extrait seulement le texte libre |
@@ -27,11 +29,13 @@ Copies de référence du code collé dans les nœuds du workflow, et export comp
 | 6e-4. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |
 | 6f. Enregistrer la soirée | Postgres, On Error = Continue | `etape6f_enregistrer_soiree.sql` | Une ligne par soirée dans `game_nights` |
 
-Nœuds IA : Retry On Fail (3 essais, 2 s d'attente).
+Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
+Credentials Postgres de l'export : `site_reader` pour « Vocabulaire », compte `postgres` pour 6b, 6c-2, 6e-1 et 6f.
+Notes du workflow (Sticky Notes 0 à ⑨) : textes dans `notes_workflow.md`.
 
 ## Base de données
 
-- `etape6f_table_game_nights.sql` : création de la table `game_nights`, à exécuter une fois dans Supabase.
+- `etape6f_table_game_nights.sql` : création de la table `game_nights`, à exécuter une fois dans Supabase (relançable).
 - `requetes_demo.sql` : requêtes commentées pour la démo (dernières soirées, inventions bloquées, jeux les plus proposés, demandes écartées, lien avec `site.organizer_partyrequest` par `party_id`).
 
 ## Règles

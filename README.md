@@ -1,14 +1,29 @@
-# Game Night – site Django (organisateur de soirée jeux)
+# Game Night – organisateur de soirée jeux
 
-Page où l'organisateur saisit les joueurs et leurs envies. Django valide la saisie,
-appelle le webhook n8n côté serveur, puis affiche les propositions renvoyées.
-Chaque demande et sa réponse sont archivées (SQLite en local, Supabase en version hébergée) ; l'archive, réservée à l'équipe,
-permet de chercher par pseudo, jeu proposé ou mot d'un texte, de filtrer par date et statut,
-de revoir le résultat et de relancer une demande.
+Projet de fin de parcours Jedha AI Essentials. L'organisateur saisit les joueurs et leurs envies ;
+un workflow n8n (IA + base de jeux Supabase) propose jusqu'à 3 soirées avec horaires.
 
-> 🧭 **Première installation (base + site + n8n), pas à pas : voir [INSTALLATION.md](INSTALLATION.md).**
+- **Site Django** : valide la saisie, appelle le webhook n8n côté serveur (en arrière-plan, protégé par jeton),
+  affiche le résultat sur une page dédiée (`/soiree/<id>/`), avec des dés 3D pendant la préparation.
+- **Archive** (réservée à l'équipe) : chaque demande et sa réponse (SQLite en local, Supabase en version hébergée),
+  recherche par pseudo, jeu proposé ou mot d'un texte, filtres date et statut, pagination, relance ou annulation.
+- **Workflow n8n** : 9 étapes (`n8n/`), l'IA extrait et rédige, Python note et planifie, aucun jeu inventé.
+- **Base de jeux** : 31 918 jeux BGG classés, filtres SQL + recherche sémantique (pgvector), scripts dans `rag/`.
+
+> 🧭 **Première installation (base + site + n8n), pas à pas : [INSTALLATION.md](INSTALLATION.md).**
+> 🔄 **Mettre à jour une installation existante (Windows, Linux, macOS) : [INSTALLATION.md, « Mettre à jour »](INSTALLATION.md#mettre-à-jour-une-installation-existante).**
+
+## Organisation du dépôt
+| Dossier | Contenu |
+|---|---|
+| `config/`, `organizer/` | Site Django (réglages, app unique `organizer`) |
+| `db/` | `create_site_schema.sql` : tables du site dans Supabase (version hébergée seulement) |
+| `n8n/` | Export du workflow, code de chaque nœud, table `game_nights`, requêtes de démo (voir `n8n/README.md`) |
+| `rag/` | Création et chargement de la base de jeux Supabase (voir `rag/README.md`, `rag/IMPORT.md`) |
+| `eval/` | Évaluation chiffrée de l'IA (E1 : extraction des profils, voir `eval/README.md`) |
 
 ## Lancer en local
+Commandes Mac / Linux ci-dessous ; Windows : voir [INSTALLATION.md](INSTALLATION.md), étape 5.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -17,7 +32,8 @@ python manage.py migrate
 python manage.py createsuperuser   # un compte par membre de l'équipe (ou via /admin/)
 python manage.py runserver
 ```
-Ouvrir http://127.0.0.1:8000 (formulaire public). Archive : http://127.0.0.1:8000/archive/ (connexion requise).
+Ouvrir http://127.0.0.1:8000 (formulaire public). Résultat d'une soirée : http://127.0.0.1:8000/soiree/<id>/.
+Archive : http://127.0.0.1:8000/archive/ (connexion requise, `ARCHIVE_PAGE_SIZE` soirées par page, 10 par défaut).
 Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en lecture seule). Tests : `python manage.py test`.
 
 ## Brancher n8n
@@ -34,24 +50,30 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - Appel en arrière-plan (`WORKFLOW_ASYNC=1`, par défaut) : Django enregistre la demande (`pending`), appelle n8n
   dans un thread et répond tout de suite. Le navigateur lit `/api/plan/<id>/` toutes les 3 s ; on peut changer de page,
   une pastille d'en-tête prévient quand la soirée est prête. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.
+  Une soirée en préparation peut être annulée (pastille d'en-tête ou archive) : statut « Annulée ».
+  Statuts : `pending` (en cours), `success`, `error`, `cancelled`.
   Limite : si le serveur redémarre pendant l'appel, la demande passe en erreur après `N8N_TIMEOUT_SECONDS` + 60 s.
   `WORKFLOW_ASYNC=0` : la page attend la réponse de n8n, comme avant.
 
 ## Où modifier quoi
 - `organizer/services.py` : validation de la saisie et JSON envoyé à n8n (bloc 1), appel HTTP.
 - `organizer/models.py` : modèle `PartyRequest` (l'archive).
-- `organizer/templates/organizer/` : pages (accueil, archive, détail, connexion) ; `style.css` : thème.
-- `organizer/mock.py` : réponse d'exemple (format supposé du bloc 5).
+- `organizer/templates/organizer/` : pages (accueil, résultat, archive, détail, connexion) ; `_title_dice.html` : dé 3D devant le titre ;
+  `style.css` : thème ; `static/organizer/img/` : logo Game Night et favicon.
+- `organizer/mock.py` : réponse d'exemple utilisée quand `N8N_WEBHOOK_URL=mock` (même format que le workflow).
 - `organizer/templates/organizer/result.html` + `static/organizer/result.js` : page d'une soirée lancée (`/soiree/<id>/`) : dés, messages, résultat, JSON.
-- `organizer/static/organizer/app.js` : formulaire ; `render.js` : affichage d'un résultat (accueil et archive) ;
+- `organizer/static/organizer/app.js` : formulaire ; `form-layout.js` : mise en page du formulaire ;
+  `render.js` : affichage d'un résultat (cartes de jeu avec vignette BGG, pastilles mode, univers, types) ;
   `pending.js` : suivi de la demande en cours et bandeau « soirée prête » (toutes les pages).
 - Dés 3D pendant la préparation : source `organizer/dice_src/dice.js` (Three.js + cannon-es), servi compilé
   (`organizer/static/organizer/dice.bundle.js`, chargé seulement quand une demande part). Après modification :
   `cd organizer/dice_src && npm install && npm run build`. `MOCK_DELAY_SECONDS=20` (mode mock) pour les voir rouler.
 - `SITE_THEME` : "jdr" (parchemin et taverne, par défaut, `theme-jdr.css`) ou "ludique" (`style.css` seul).
-- `organizer/demo_scenarios.py` : les 5 scénarios du bouton « Scénario de démo » (affiché si `DEMO_SCENARIOS_ENABLED=1`, valeur par défaut ; `0` pour le masquer).
+- `organizer/demo_scenarios.py` : les 15 scénarios du bouton « Scénario de démo » (affiché si `DEMO_SCENARIOS_ENABLED=1`, valeur par défaut ; `0` pour le masquer).
 - `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.
 - `config/settings.py` : base de données (`DATABASE_URL`), délai max, nombre max de joueurs et de jeux par liste.
+  Toutes les variables réglables sont listées et commentées dans `.env.example`.
+- Tests : `organizer/tests/test_views.py` (`python manage.py test`).
 
 ## Contrat JSON envoyé à n8n (V1, arrêté le 8 déc. 2026)
 Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` sont obligatoires ;
@@ -113,11 +135,29 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 - Les tests (`python manage.py test`) tournent toujours sur SQLite, même si `DATABASE_URL` est renseignée
   (le rôle `site_app` ne peut pas créer de base de test).
 
-## HYPOTHÈSES (à valider en équipe)
-- URL du webhook inconnue : configurable, "mock" par défaut.
-- Format attendu en retour (bloc 5, encore « à trancher ») :
-  `{"party_id", "proposals": [{"rank", "title", "reason", "games": [{"bgg_id", "name", "mode", "types", "themes", "thumbnail", "duration_min", "rules_explanation_min", "players_satisfied", "bgg_url", "buy_url"}], "schedule": [{"start", "end", "label"}]}], "rejected_requests": [{"nickname", "message"}], "player_profiles": [profil du bloc 2]}`
-  Si le format diffère, la page affiche quand même la réponse brute.
-- Le planning (heures, durées) est calculé dans le workflow en Python ; la page ne fait qu'afficher.
+## Réponse du workflow (nœud 6e-3, format actuel)
+```json
+{
+  "party_id": "soiree-2026-12-12-a1b2c3", "status": "ok",
+  "proposals": [{
+    "rank": 1, "title": "Le meilleur pour tout le groupe", "reason": "Phrase écrite par l'IA",
+    "players_without_favorite": [],
+    "games": [{"bgg_id": 30549, "name": "Pandemic", "duration_min": 45, "duration_estimated": false,
+               "rules_explanation_min": 10, "group_score": 7.5, "players_satisfied": ["Giao"], "owned_by": [],
+               "bgg_url": "https://boardgamegeek.com/boardgame/30549", "buy_url": null,
+               "mode": "cooperative", "types": ["strategy"], "themes": ["science_fiction"],
+               "thumbnail": "https://…", "pitch": "Phrase de présentation écrite par l'IA"}],
+    "schedule": [{"start": "20:00", "end": "20:10", "label": "Explication des règles : Pandemic"}]
+  }],
+  "rejected_requests": [{"nickname": "…", "message": "…"}],
+  "player_profiles": ["profil fusionné de chaque joueur, affiché replié"],
+  "metrics": {"invented_tags_count": 0, "invented_texts_count": 0, "ai_parse_ok": true,
+              "duplicates_removed_count": 0, "games_without_pitch": []}
+}
+```
+- Jusqu'à 3 propositions : « Le meilleur pour tout le groupe », « Chacun son coup de cœur »,
+  « Avec les jeux de la table » (seulement si un joueur possède un jeu).
+- Le planning (heures, durées, pause) est calculé en Python dans le workflow ; la page ne fait qu'afficher.
 - La page n'affiche que les jeux renvoyés par le workflow (aucune invention côté site).
-- Délai max d'attente : 180 s (les appels LLM sont lents).
+  Si le format diffère, elle affiche quand même la réponse brute.
+- Délai max d'attente : `N8N_TIMEOUT_SECONDS` (180 s par défaut, les appels LLM sont lents).
