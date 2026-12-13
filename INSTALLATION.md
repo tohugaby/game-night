@@ -179,6 +179,7 @@ qui doivent déjà exister.
 3. Créez les tables du site et votre compte (mêmes commandes sur les trois systèmes) :
    ```bash
    python manage.py migrate
+   python manage.py collectstatic --noinput
    python manage.py createsuperuser
    python manage.py runserver
    ```
@@ -257,6 +258,7 @@ git pull                               # récupérer la nouvelle version
 .venv\Scripts\Activate.ps1             # activer l'environnement virtuel du site
 pip install -r requirements.txt        # installer les nouvelles bibliothèques, s'il y en a
 python manage.py migrate               # mettre à jour les tables du site (archive)
+python manage.py collectstatic --noinput  # rassembler les fichiers statiques (CSS, JS, dés 3D)
 python manage.py runserver             # relancer le site
 ```
 
@@ -268,6 +270,7 @@ git pull
 source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py collectstatic --noinput
 python manage.py runserver
 ```
 
@@ -279,6 +282,7 @@ git pull
 source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py collectstatic --noinput
 python manage.py runserver
 ```
 
@@ -289,8 +293,8 @@ python manage.py runserver
   git log --oneline ORIG_HEAD..HEAD          # ce qui a changé depuis votre dernière version
   git diff ORIG_HEAD HEAD -- .env.example    # nouvelles variables à recopier dans .env
   ```
-- Version hébergée seulement (`DJANGO_DEBUG=0`) : ajoutez `python manage.py collectstatic --noinput` avant de relancer.
-  En local (`DJANGO_DEBUG=1`), inutile.
+- `collectstatic` copie les CSS, JS et les dés 3D dans `staticfiles/` (ignoré par git). Indispensable en version
+  hébergée (`DJANGO_DEBUG=0`) ; en local, il ne gêne pas et évite de l'oublier.
 - Dés 3D : le fichier compilé `dice.bundle.js` est dans le dépôt. Node et `npm run build` ne servent que si vous
   modifiez `organizer/dice_src/`.
 - La page s'affiche mal après la mise à jour ? Rechargez sans cache : `Ctrl + F5` (Windows, Linux), `Cmd + Shift + R` (macOS).

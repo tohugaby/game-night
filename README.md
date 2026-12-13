@@ -29,6 +29,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # puis renseigner les variables (lu automatiquement par Django)
 python manage.py migrate
+python manage.py collectstatic --noinput   # fichiers statiques dans staticfiles/ (indispensable si DJANGO_DEBUG=0)
 python manage.py createsuperuser   # un compte par membre de l'équipe (ou via /admin/)
 python manage.py runserver
 ```
@@ -121,7 +122,7 @@ Mise en place (une seule fois) :
    `postgresql://site_app.<ref>:<mot de passe>@aws-0-<région>.pooler.supabase.com:5432/postgres`.
    Un mot de passe avec des caractères spéciaux (`@`, `:`, `/`, `#`…) doit être encodé (ex. `@` → `%40`).
    La même URL peut servir pour `SUPABASE_DB_URL`.
-3. `python manage.py migrate`, puis `python manage.py createsuperuser` pour chaque membre de l'équipe.
+3. `python manage.py migrate`, `python manage.py collectstatic --noinput`, puis `python manage.py createsuperuser` pour chaque membre de l'équipe.
 
 Reprendre l'archive locale et les comptes (facultatif, juste après `migrate`, à la place de `createsuperuser`) :
 ```bash
