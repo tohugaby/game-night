@@ -3,7 +3,7 @@
 Positions relatives au coin haut gauche de la note 0. Raccourci n8n : **Shift + S** ajoute une note. Le texte accepte le Markdown. Couleur : icône palette au survol.
 
 ## 0 · Vue d'ensemble
-*Position (0, 0), taille 2420 × 200*
+*Position (0, 0), taille 2660 × 200*
 
 ```
 ## 0 · Vue d'ensemble
@@ -12,7 +12,7 @@ Le site envoie les joueurs → l'IA comprend chaque joueur → la base de jeux (
 ```
 
 ## ① Réception : un élément par joueur
-*Position (0, 240), taille 780 × 540*
+*Position (0, 240), taille 780 × 498*
 
 ```
 ## ① Réception : un élément par joueur
@@ -20,7 +20,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ② Profil de chaque joueur : IA + règles
-*Position (820, 240), taille 540 × 540*
+*Position (820, 240), taille 540 × 498*
 
 ```
 ## ② Profil de chaque joueur : IA + règles
@@ -29,7 +29,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ③ Critères du groupe et recherche RAG
-*Position (1400, 240), taille 1020 × 540*
+*Position (1400, 240), taille 1260 × 498*
 
 ```
 ## ③ Critères du groupe et recherche RAG
@@ -39,7 +39,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ④ Candidats : jeux trouvés + jeux cités
-*Position (0, 820), taille 780 × 380*
+*Position (0, 838), taille 780 × 338*
 
 ```
 ## ④ Candidats : jeux trouvés + jeux cités
@@ -47,7 +47,7 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 ```
 
 ## ⑤ Notes traduites en tags + anti-invention
-*Position (820, 820), taille 540 × 380*
+*Position (820, 838), taille 540 × 338*
 
 ```
 ## ⑤ Notes traduites en tags + anti-invention
@@ -56,7 +56,7 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 ```
 
 ## ⑥ Scores et planning en Python
-*Position (1400, 820), taille 1020 × 380*
+*Position (1400, 838), taille 1260 × 338*
 
 ```
 ## ⑥ Scores et planning en Python
@@ -64,7 +64,7 @@ Grille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne
 ```
 
 ## ⑦ Descriptions des jeux retenus
-*Position (0, 1240), taille 400 × 336*
+*Position (0, 1276), taille 400 × 294*
 
 ```
 ## ⑦ Descriptions des jeux retenus
@@ -72,7 +72,7 @@ Lit dans la base la description des jeux retenus, en **un seul** élément (json
 ```
 
 ## ⑧ Textes IA, coût IA et réponse au site
-*Position (440, 1240), taille 1260 × 336*
+*Position (440, 1276), taille 1260 × 294*
 
 ```
 ## ⑧ Textes IA, coût IA et réponse au site
@@ -80,7 +80,7 @@ Lit dans la base la description des jeux retenus, en **un seul** élément (json
 ```
 
 ## ⑨ Enregistrement en base
-*Position (1740, 1240), taille 680 × 336*
+*Position (1740, 1276), taille 920 × 294*
 
 ```
 ## ⑨ Enregistrement en base
