@@ -118,7 +118,7 @@
               "type": "json_object"
             }
           },
-          "temperature": 0.2
+          "temperature": 0
         }
       },
       "type": "@n8n/n8n-nodes-langchain.openAi",
@@ -337,7 +337,7 @@
               "type": "json_object"
             }
           },
-          "temperature": 0.2
+          "temperature": 0
         }
       },
       "type": "@n8n/n8n-nodes-langchain.openAi",
