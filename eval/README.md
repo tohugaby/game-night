@@ -37,6 +37,28 @@ python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 
 
 À 0, le modèle n'est pas plus stable (les 3 passages varient même davantage). Les erreurs restantes sont les mêmes aux deux températures (ex. « je ramène Coup et Skull » non compris comme possédés, « rapide » converti en 60 au lieu de 30) : elles viennent du prompt, pas du hasard. Fichiers : `extraction/resultats/2026-12-15_*`.
 
+**Correction du prompt 2a (15 déc.)** : les erreurs des 6 passages du 15 déc. (t = 0 et 0,2) ont été classées par cause, et le prompt reçoit une règle générale par cause, sans reprendre les phrases des scénarios :
+
+| Cause | Exemples d'erreurs E1 | Règle ajoutée |
+|---|---|---|
+| Possession non reconnue | jeux apportés ou « à la maison » rangés dans « à rejouer » | verbes de possession (avoir, apporter, ramener…) ; possédé = liste indépendante, jamais un souhait à lui seul |
+| Envie de changer | jeu trop joué, jeu à usage unique déjà fini, rangés dans « à rejouer » | « à éviter » = ne pas y jouer ce soir, même si aimé avant ; Exit / Unlock finis |
+| À rejouer / à essayer | jeu joué souvent mis dans « à essayer » | définition de chaque liste ; une hésitation garde l'envie |
+| Noms inventés ou réécrits | description (« un jeu de … ») prise pour un titre, titre « corrigé » | un titre = nom propre ; recopier les mots du joueur, seul l'article de tête part |
+| Durée | « rapide » converti en 60 ; heure de départ convertie en durée | table des durées vagues appliquée telle quelle ; une heure d'horloge n'est jamais une durée |
+| Complexité | « rapide » ou « je débute » donnent « easy » ; « du lourd » oublié | complexité = poids des règles, ni la durée ni l'expérience |
+| Mode | « en équipes » donne « cooperative » ; « se taper dessus » oublié | définition des 3 modes (équipes adverses / traître = mixed) |
+| Thèmes | thème déduit d'un titre cité, d'un dessin ou d'une activité | thèmes seulement depuis les mots du joueur, jamais depuis un titre ; liste de mots par thème |
+| Hasard | « des dés » oublié | dés ou hasard demandés = high, « un peu » = medium |
+
+Limite : le prompt est corrigé et mesuré sur les mêmes 66 textes ; le gain mesuré est donc un peu optimiste. Le prompt est plus long (environ 1 000 tokens de plus par joueur, en partie mis en cache par OpenAI) : vérifier le coût par soirée dans l'archive.
+
+**Annotations à revoir en équipe** (l'IA ne peut pas les réussir avec des règles générales cohérentes) :
+- famille / Léa « Je veux gagner ! » : `mixed` attendu, alors que la règle du mode donnerait `competitive` (ou null).
+- bluff / Mehdi et marathon / Diego : mode déjà à trancher (voir `fusion_rapport.md`).
+- « histoire » : adventure attendu pour Maëlys, rien pour Lou ni Régis (Régis : type thematic).
+- « d'habitude X, mais ce soir … » : strategy gardé pour Marc, retiré pour Sacha.
+
 Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux.
 
 **Métriques**
