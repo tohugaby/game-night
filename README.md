@@ -21,6 +21,7 @@ un workflow n8n (IA + base de jeux Supabase) propose jusqu'à 3 soirées avec ho
 | `n8n/` | Export du workflow, code de chaque nœud, table `game_nights`, requêtes de démo (voir `n8n/README.md`) |
 | `rag/` | Création et chargement de la base de jeux Supabase (voir `rag/README.md`, `rag/IMPORT.md`) |
 | `eval/` | Évaluation chiffrée de l'IA (E1 : extraction des profils, voir `eval/README.md`) |
+| `pitch/` | Texte à lire pendant la démo (`texte_demo.md`, moins de 3 minutes), à tenir à jour |
 
 ## Lancer en local
 Commandes Mac / Linux ci-dessous ; Windows : voir [INSTALLATION.md](INSTALLATION.md), étape 5.
