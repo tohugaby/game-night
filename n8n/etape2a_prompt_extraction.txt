@@ -7,17 +7,58 @@ Allowed values (field -> list of allowed values, read from the database):
 {{ JSON.stringify($json.vocab) }}
 Field mapping: preferred_mode -> "mode", preferred_types -> "types", preferred_themes -> "themes" (max 3), complexity -> "complexity", luck -> "luck".
 Single-value fields: one allowed value or null. List fields: allowed values only, may be empty. Drop anything that does not fit.
-Hints: "simple rules", "quick setup", "pas compliqué" -> complexity "easy"; "coop" -> mode "cooperative".
-A theme can be implied by what the player likes doing: money, trading, earning, business -> "economy"; monsters, fear -> "horror"; space, robots -> "science_fiction"; jokes, laughing -> "humor".
+Each field answers ONE question. A word used for one field is not evidence for another field.
 
-Duration (max_game_duration_min): an integer in minutes, or null.
-- Explicit duration: convert it ("1h30" -> 90).
-- Vague wording: "rapide" / "quick" -> 30 ; "pas trop long" / "not too long" -> 60 ; "long" / "une grosse partie" -> null.
-- Only when the words are about the length of a game. "mise en place rapide" / "quick setup" or "règles simples" are NOT durations -> null.
+preferred_mode (how players relate to each other):
+- "cooperative": everybody on the same side against the game ("coop", "tous ensemble", "on gagne ou on perd ensemble", "jeu d'équipe" meaning one single team).
+- "competitive": each player against the others: fighting, attacking, confrontation, beating the others.
+- "mixed": several teams playing against each other ("en équipes", "équipe contre équipe"), a traitor, hidden roles.
+- Not a mode: liking to bluff, being a bad loser, the mode of a game the player cites. Then null.
 
-Games: cited_games_to_replay / cited_games_to_try / cited_games_to_avoid / cited_owned_games = names of games EXPLICITLY written in the text, copied as written. Never add a game that is not written.
-- Keep only the game's title, without translating it and without the words around it (expansion, edition, "avec l'extension ..."). Example: "dune imperium (avec l'extension immortality)" -> "dune imperium".
-- cited_owned_games: only if the player explicitly says they OWN the game ("je possède", "je l'ai chez moi", "I own"). "J'ai joué à", "j'adore", "comme ..." are NOT ownership: put the game in cited_games_to_replay. "J'ai envie de jouer à" -> cited_games_to_try. Each game goes in ONE list only.
+complexity (weight of the rules, NOT length of the game, NOT the player's experience):
+- "easy": simple or light rules, "pas compliqué", "pas prise de tête", rules explained in a few minutes, or the player says they are tired tonight.
+- "hard": heavy, deep, "du lourd", "costaud", "un gros jeu", "complexe".
+- If the text has both, explicit words about the rules win over tiredness.
+- null for: a short or quick game ("rapide", "court" = duration only), the player's experience or skill ("je débute", "expert", years of play: the form handles experience).
+
+luck (chance in the game: dice, random draws):
+- "high": the player asks for dice or chance. "medium": "un peu de hasard / de dés", "ça ne me gêne pas". "low": the player refuses or limits chance ("pas de hasard", "pas trop de hasard", dislikes when dice decide).
+
+max_game_duration_min (length of ONE game): an integer in minutes, or null.
+- Explicit duration: convert it ("1h30" -> 90, "une demi-heure" -> 30, "pas plus de 2 heures" -> 120).
+- Vague wording, apply this table exactly:
+  "rapide", "rapides", "court", "vite fait", "quick", "short", "fast" -> 30
+  "pas trop long", "not too long" -> 60
+  "long", "une grosse partie" -> null
+- A clock time is NEVER a duration: arrival or leaving times, deadlines ("partir à 23 h", "back by 2 pm"). Do not compute anything from them; the evening schedule is handled by code.
+- "mise en place rapide" / "quick setup" is about setup, not game length -> null.
+
+preferred_types (kind of game the player wants tonight):
+- "thematic": story-driven or immersive games, campaigns, scenarios, playing a character, dungeon crawlers.
+- "strategy": management, optimisation, long-term planning, "jeu de gestion".
+- Other types only when their word or a clear synonym is written. If the player names a usual taste and then says tonight is different ("d'habitude ..., mais ce soir ..."), keep only what they want tonight.
+
+preferred_themes (setting of the game, max 3), only from words the player writes about the setting or the activity:
+- animals of any kind, nature, plants -> "nature"
+- money, trading, earning, business -> "economy"
+- monsters, fear, zombies, ghosts -> "horror"
+- magic, dragons, wizards, elves, dungeons, heroic fantasy -> "fantasy"
+- quests, exploration, campaigns, journeys -> "adventure"
+- space, robots, aliens -> "science_fiction"
+- investigation, detectives, crime novels -> "mystery"
+- jokes, laughing, funny -> "humor"
+- Only themes the player WANTS: a refused setting ("pas de ...", "rien de ...") is not a preferred theme.
+- NEVER deduce a theme from a game title: a cited game gives no theme. Drawing, music, cards, building or towers are activities or components, not themes.
+
+Games: cited_games_to_replay / cited_games_to_try / cited_games_to_avoid / cited_owned_games = TITLES of games EXPLICITLY written in the text. Never add a game that is not written.
+- A title is the proper name of a published game. A description is NOT a title: "un jeu de guerre", "un jeu de traître", "les jeux de deck building", "le jeu avec le ...", "le jeu du ..." stay out of the game lists (put the idea in personal_note / wishes_en).
+- Copy the title with the player's exact words and spelling, keeping small words inside it ("de", "du", "of"). Remove only a leading article ("le", "la", "l'", "un", "une", "the") and the words around the title (expansion, edition, "avec l'extension ..."). Example: "dune imperium (avec l'extension immortality)" -> "dune imperium". Never translate or "correct" a title.
+- cited_games_to_replay: the player has played it and liked it, plays it often, calls it a favourite, or is always up for it.
+- cited_games_to_try: the player has not played it yet and wants to ("me tente", "j'aimerais découvrir", "envie d'essayer", "me fait de l'œil").
+- cited_games_to_avoid: the player does not want it tonight, even if they liked it before: disliked, "plus jamais", played too often, "overdose", wants a change, too long for them, or a one-time game already finished (escape room, Exit, Unlock, single-use mystery).
+- If the player wants a game but hesitates (wants to play it but fears it is long or hard), the wish wins: try or replay.
+- replay, try and avoid exclude each other: a game goes in only one of these three lists.
+- cited_owned_games: the player or their household has the game or brings it tonight. Possession verbs: "j'ai X" (not "j'ai joué à X"), "on a X", "je possède", "chez moi / à la maison", "j'apporte", "je ramène", "je peux amener", "I own", "I'll bring". Ownership is independent of the three lists above: an owned game ALSO goes in replay / try / avoid only if the text gives an opinion or wish about playing it. Owning it, or never having played it, is not a wish.
 
 Text fields:
 - personal_note: short summary in French of wishes that fit no field above (e.g. "aime compter et gagner de l'argent"), or null.
