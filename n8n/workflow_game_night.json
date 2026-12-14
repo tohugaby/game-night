@@ -542,7 +542,7 @@
     },
     {
       "parameters": {
-        "content": "## ① Réception et découpage\nLe site Django envoie la soirée en JSON. On lit la liste des valeurs autorisées (table `vocabulary`), puis on crée **un élément par joueur** et on lui colle ce vocabulaire (Merge, nœud 1d).",
+        "content": "## ① Réception : un élément par joueur\nLe site Django envoie la soirée en JSON. On lit la liste des valeurs autorisées (table `vocabulary`), puis on crée **un élément par joueur** et on lui colle ce vocabulaire (Merge, nœud 1d).",
         "height": 540,
         "width": 780,
         "color": 7
@@ -558,7 +558,7 @@
     },
     {
       "parameters": {
-        "content": "## ② Profil de chaque joueur\n**IA** : lit le texte libre et en extrait des valeurs autorisées (thèmes, mode, durée…).\n**Code** : fusionne avec le formulaire selon les règles d'équipe (le formulaire prime, la contrainte la plus stricte gagne).",
+        "content": "## ② Profil de chaque joueur : IA + règles\n**IA** : lit le texte libre et en extrait des valeurs autorisées (thèmes, mode, durée…).\n**Code** : fusionne avec le formulaire selon les règles d'équipe (le formulaire prime, la contrainte la plus stricte gagne).",
         "height": 540,
         "width": 540,
         "color": 4
@@ -574,7 +574,7 @@
     },
     {
       "parameters": {
-        "content": "## ③ Recherche des jeux (RAG)\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 3d aiguille vers 3e, qui répond tout de suite au site avec les filtres à assouplir.",
+        "content": "## ③ Critères du groupe et recherche RAG\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 3d aiguille vers 3e, qui répond tout de suite au site avec les filtres à assouplir.",
         "height": 540,
         "width": 1020,
         "color": 5
@@ -590,7 +590,7 @@
     },
     {
       "parameters": {
-        "content": "## ④ Candidats et dossier\nOn réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, à essayer, possédés). SQL : catégories, mécaniques et raison d'un éventuel refus. JS : prépare un dossier compact pour l'IA.",
+        "content": "## ④ Candidats : jeux trouvés + jeux cités\nOn réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, à essayer, possédés). SQL : catégories, mécaniques et raison d'un éventuel refus. JS : prépare un dossier compact pour l'IA.",
         "height": 380,
         "width": 780,
         "color": 7
@@ -606,7 +606,7 @@
     },
     {
       "parameters": {
-        "content": "## ⑤ IA encadrée + contrôle\n**IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.\n**Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).",
+        "content": "## ⑤ Notes traduites en tags + anti-invention\n**IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.\n**Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).",
         "height": 380,
         "width": 540,
         "color": 3
@@ -622,7 +622,7 @@
     },
     {
       "parameters": {
-        "content": "## ⑥ Notes et planning en Python\nGrille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).",
+        "content": "## ⑥ Scores et planning en Python\nGrille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).",
         "height": 380,
         "width": 1020,
         "color": 6
@@ -638,7 +638,7 @@
     },
     {
       "parameters": {
-        "content": "## ⑦ Descriptions\nLit dans la base la description des jeux retenus, en **un seul** élément (json_agg).",
+        "content": "## ⑦ Descriptions des jeux retenus\nLit dans la base la description des jeux retenus, en **un seul** élément (json_agg).",
         "height": 336,
         "width": 400,
         "color": 7
@@ -654,7 +654,7 @@
     },
     {
       "parameters": {
-        "content": "## ⑧ Rédaction et réponse\n**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. **Coût** : JS relève les tokens de chaque appel IA, Python applique la grille de prix (`metrics.ai_cost`). Réponse renvoyée au site.",
+        "content": "## ⑧ Textes IA, coût IA et réponse au site\n**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. **Coût** : JS relève les tokens de chaque appel IA, Python applique la grille de prix (`metrics.ai_cost`). Réponse renvoyée au site.",
         "height": 336,
         "width": 1260,
         "color": 4
@@ -670,7 +670,7 @@
     },
     {
       "parameters": {
-        "content": "## ⑨ Enregistrement\nInsère la soirée dans `game_nights` (demande, profils, réponse, compteurs dont le coût IA). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.",
+        "content": "## ⑨ Enregistrement en base\nInsère la soirée dans `game_nights` (demande, profils, réponse, compteurs dont le coût IA). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.",
         "height": 336,
         "width": 680,
         "color": 2
