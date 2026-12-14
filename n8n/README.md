@@ -36,11 +36,13 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 
 Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
 
+Nœuds Postgres (1b, 3c, 4b, 7a, 9a) : Retry On Fail (Settings > Retry On Fail, Max Tries 3, Wait Between Tries 1000 ms). Une coupure passagère de Supabase (connexion refusée, délai dépassé) est retentée avant de passer par la sortie d'erreur. Coût au pire : environ 2 s d'attente par nœud, négligeable devant le délai de 180 s du site (`N8N_TIMEOUT_SECONDS`). Une erreur SQL (requête fausse) échoue aussi 3 fois, puis part vers « E. Réponse erreur au site ».
+
 Température (Options > Sampling Temperature) : 0,2 pour 2a (profil) et 5a (tags) ; 0,5 pour 8a (explications), qui écrit des phrases. Essai à 0 le 14 déc. : aucun gain mesuré par l'évaluation E1 (voir `eval/README.md`), donc retour à 0,2.
 
 Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 2a, 5a et 8a pour que leur réponse contienne `usage` (le texte reste dans `output[0].content[0].text`). LiteLLM renvoie `cost: null`, d'où le calcul en Python dans 8c ; les prix sont en haut du code.
 
-Gestion des erreurs : sur 1b, 2a, 2b, 3a, 3b, 3c, 3e, 4b, 4c, 5b, 6a, 6b, 7a et 8d, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 2a et 3b, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 5a, 8a et 9a gardent *Continue* (regular output), car le workflow sait se passer d'eux.
+Gestion des erreurs : sur 1b, 2a, 2b, 3a, 3b, 3c, 3e, 4b, 4c, 5b, 6a, 6b, 7a et 8d, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 1b, 2a, 3b, 3c, 4b et 7a, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 5a, 8a et 9a gardent *Continue* (regular output), car le workflow sait se passer d'eux.
 
 Aucun jeu trouvé : sans résultat, 3c ne renverrait aucun élément et le workflow s'arrêterait sans répondre (pas d'erreur, donc pas de sortie « error »). D'où *Always Output Data* sur 3c (un élément vide), puis l'aiguillage 3d / 3e.
 Des jeux trouvés mais aucun ne tient dans la soirée : 6b renvoie zéro proposition et un `message` (jeu le plus court, temps disponible), que 8d recopie avec `status: no_result`.

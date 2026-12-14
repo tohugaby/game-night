@@ -39,6 +39,9 @@
       ],
       "id": "b99a03f2-820e-4a13-85fe-e1b3adc5fb68",
       "name": "1b. Lecture du vocabulaire",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
       "credentials": {
         "postgres": {
           "id": "2jE0qynNr4pZ5Slz",
@@ -199,6 +202,9 @@
       ],
       "id": "307720f6-80cf-4db4-8965-fc4e395354fa",
       "name": "3c. Recherche des jeux",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
       "alwaysOutputData": true,
       "credentials": {
         "postgres": {
@@ -302,6 +308,9 @@
       ],
       "id": "4422c481-9a32-481a-b96e-8a6f9a5ffccb",
       "name": "4b. Détails des jeux",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
@@ -418,6 +427,9 @@
       ],
       "id": "36aed843-5769-45d3-a9f9-76bbfc5f6adf",
       "name": "7a. Descriptions des jeux retenus",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
@@ -469,6 +481,9 @@
       ],
       "id": "f1bb2972-65ec-4670-979b-056b81273e22",
       "name": "9a. Enregistrement de la soirée",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
