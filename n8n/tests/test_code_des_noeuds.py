@@ -8,6 +8,7 @@ PYTHON_NODES = {
     "5. Synthèse Critères Soirée": "etape5_synthese.py",
     "6c-6. Calcul des scores": "etape6c6_scores.py",
     "6d. Planning soirée": "etape6d_planning.py",
+    "6e-2b. Calcul du coût IA": "etape6e2b_cout_ia.py",
 }
 
 

@@ -1,9 +1,9 @@
 # Notes du workflow game-night (Sticky Notes)
 
-Raccourci n8n : **Shift + S** ajoute une note. Le texte accepte le Markdown. Couleur : icône palette au survol.
+Positions relatives au coin haut gauche de la note 0. Raccourci n8n : **Shift + S** ajoute une note. Le texte accepte le Markdown. Couleur : icône palette au survol.
 
 ## 0 · Vue d'ensemble
-*Position ≈ (600, -1120), taille 1840 × 200*
+*Position (0, 0), taille 2420 × 200*
 
 ```
 ## 0 · Vue d'ensemble
@@ -12,7 +12,7 @@ Le site envoie les joueurs → l'IA comprend chaque joueur → la base de jeux (
 ```
 
 ## ① Réception et découpage
-*Position ≈ (600, -880), taille 780 × 475*
+*Position (0, 240), taille 780 × 540*
 
 ```
 ## ① Réception et découpage
@@ -20,7 +20,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ② Profil de chaque joueur
-*Position ≈ (1400, -880), taille 500 × 475*
+*Position (820, 240), taille 540 × 540*
 
 ```
 ## ② Profil de chaque joueur
@@ -29,7 +29,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ③ Recherche des jeux (RAG)
-*Position ≈ (1920, -880), taille 720 × 475*
+*Position (1400, 240), taille 1020 × 540*
 
 ```
 ## ③ Recherche des jeux (RAG)
@@ -39,7 +39,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ④ Candidats et dossier
-*Position ≈ (600, -355), taille 780 × 320*
+*Position (0, 820), taille 780 × 380*
 
 ```
 ## ④ Candidats et dossier
@@ -47,7 +47,7 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 ```
 
 ## ⑤ IA encadrée + contrôle
-*Position ≈ (1400, -355), taille 500 × 320*
+*Position (820, 820), taille 540 × 380*
 
 ```
 ## ⑤ IA encadrée + contrôle
@@ -56,7 +56,7 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 ```
 
 ## ⑥ Notes et planning en Python
-*Position ≈ (1920, -355), taille 370 × 320*
+*Position (1400, 820), taille 1020 × 380*
 
 ```
 ## ⑥ Notes et planning en Python
@@ -64,7 +64,7 @@ Grille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne
 ```
 
 ## ⑦ Descriptions
-*Position ≈ (600, 0), taille 260 × 300*
+*Position (0, 1240), taille 400 × 336*
 
 ```
 ## ⑦ Descriptions
@@ -72,17 +72,17 @@ Lit dans la base la description des jeux retenus, en **un seul** élément (json
 ```
 
 ## ⑧ Rédaction et réponse
-*Position ≈ (880, 0), taille 640 × 300*
+*Position (440, 1240), taille 1260 × 336*
 
 ```
 ## ⑧ Rédaction et réponse
-**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. Réponse renvoyée au site.
+**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. **Coût** : JS relève les tokens de chaque appel IA, Python applique la grille de prix (`metrics.ai_cost`). Réponse renvoyée au site.
 ```
 
 ## ⑨ Enregistrement
-*Position ≈ (1540, 0), taille 360 × 300*
+*Position (1740, 1240), taille 680 × 336*
 
 ```
 ## ⑨ Enregistrement
-Insère la soirée dans `game_nights` (demande, profils, réponse, compteurs). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.
+Insère la soirée dans `game_nights` (demande, profils, réponse, compteurs dont le coût IA). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.
 ```

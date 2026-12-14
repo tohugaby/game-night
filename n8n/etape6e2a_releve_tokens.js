@@ -1,9 +1,6 @@
-// Nœud « 6e-2a. Relevé des tokens » (Code, JavaScript, Run Once for All Items)
-// But : une ligne par appel IA de la soirée (tokens lus dans le champ usage de chaque réponse).
-//       Aucun prix ici : le calcul est fait en Python par 6e-2b.
-// Prérequis : « Simplify Output » désactivé sur les nœuds OpenAI 3, 6c-4 et 6e-2 (sinon pas de usage).
+// 6e-2a. Relevé des tokens : une ligne par appel IA de la soirée (le prix est calculé ensuite en Python)
 function readUsage(step, item, player) {
-  const usage = item.json.usage || {};                                   // bloc renvoyé par LiteLLM (absent si l'appel a échoué)
+  const usage = item.json.usage || {};                                   // bloc renvoyé par LiteLLM
   return {
     step,                                                                // nom du nœud
     player,                                                              // pseudo (nœud 3 seulement)
