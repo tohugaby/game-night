@@ -10,7 +10,8 @@ const synthese = $('5. Synthèse Critères Soirée').first().json;             /
 const descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)
 const traitsById = {};                                                      // bgg_id -> {mode, types, themes, thumbnail}
 for (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [], thumbnail: row.thumbnail ?? null };
-let answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // réponse de l'IA (objet si JSON Object)
+let answer = $('6e-2. IA explications').first().json.output?.[0]?.content?.[0]?.text; // réponse de l'IA, lue par son nom (6e-2a et 6e-2b sont intercalés)
+const aiCost = $input.first().json.ai_cost ?? null;                        // coût IA calculé en Python par 6e-2b
 if (typeof answer === 'string') {
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }
 }
@@ -54,5 +55,6 @@ return [{ json: {
     ai_parse_ok: Boolean(planning.ai_check?.ai_parse_ok) && answer != null,   // != : faux pour null ET pour undefined (IA en erreur)
     duplicates_removed_count: planning.duplicates_removed.length,
     games_without_pitch: [...knownIds].filter(id => !pitches[id]),
+    ai_cost: aiCost,                                                        // coût IA de la préparation (tokens + dollars), affiché dans l'archive du site
   },
 } }];
