@@ -18,11 +18,13 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 
 ```bash
 python eval/extraction/evaluer_extraction.py --self-test         # vérifie le calcul, sans appel IA
-python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 2a
-python eval/extraction/evaluer_extraction.py --temperature 0     # avant/après
+python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 2a (température 0)
+python eval/extraction/evaluer_extraction.py --temperature 0.2   # ancien réglage, pour l'avant/après
 python eval/extraction/evaluer_extraction.py --schema            # Structured Outputs (json_schema strict)
 python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 passages (stabilité)
 ```
+
+**Température** : 2a est passé de 0,2 à 0 le 14 déc. (5a aussi). Mesure précédente du 11 déc., avec l'ancienne vérité terrain : 58 % de profils entièrement justes à 0,2, 61 % à 0. L'écart est faible : le confirmer avec `--runs 3` sur la vérité terrain fusionnée, et revenir à 0,2 si 0 ne fait pas mieux.
 
 Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux.
 

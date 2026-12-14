@@ -12,7 +12,7 @@ Métriques (voir eval/README.md) :
 
 Usage (depuis la racine du dépôt) :
     python eval/extraction/evaluer_extraction.py                    # 1 passage, réglages du nœud 2a
-    python eval/extraction/evaluer_extraction.py --temperature 0    # pour un avant/après
+    python eval/extraction/evaluer_extraction.py --temperature 0.2  # ancien réglage, pour un avant/après
     python eval/extraction/evaluer_extraction.py --runs 3           # stabilité sur 3 passages
     python eval/extraction/evaluer_extraction.py --schema           # Structured Outputs (json_schema strict)
     python eval/extraction/evaluer_extraction.py --self-test        # vérifie le calcul, sans appel IA

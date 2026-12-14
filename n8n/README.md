@@ -36,6 +36,8 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 
 Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
 
+Température (Options > Sampling Temperature) : 0 pour 2a (profil) et 5a (tags), qui doivent rendre une réponse stable et sans fantaisie ; 0,5 pour 8a (explications), qui écrit des phrases. 2a et 5a étaient à 0,2 jusqu'au 14 déc.
+
 Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 2a, 5a et 8a pour que leur réponse contienne `usage` (le texte reste dans `output[0].content[0].text`). LiteLLM renvoie `cost: null`, d'où le calcul en Python dans 8c ; les prix sont en haut du code.
 
 Gestion des erreurs : sur 1b, 2a, 2b, 3a, 3b, 3c, 3e, 4b, 4c, 5b, 6a, 6b, 7a et 8d, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 2a et 3b, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 5a, 8a et 9a gardent *Continue* (regular output), car le workflow sait se passer d'eux.
