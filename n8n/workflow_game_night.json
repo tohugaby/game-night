@@ -12,12 +12,12 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        3296,
-        1168
+        4980,
+        2504
       ],
-      "id": "075ec55d-0ca6-4447-9723-d2b6e4811c3f",
-      "name": "1. Réception Profils Joueurs",
-      "webhookId": "e2638c8a-dc5f-426c-a5c8-04f0fae4eb3b",
+      "id": "bdda69b0-2f5b-431a-ade4-4b7459908d2a",
+      "name": "1a. Réception de la soirée",
+      "webhookId": "1522ca17-a299-44ef-9fb8-ed7dc68b6480",
       "credentials": {
         "httpHeaderAuth": {
           "id": "E5NN66xUuAUZTfrt",
@@ -34,11 +34,11 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        3584,
-        1184
+        5220,
+        2424
       ],
-      "id": "b95b0f7b-e63e-4443-b2ec-845fa2878bbe",
-      "name": "Vocabulaire",
+      "id": "6a97c95e-13e0-49c3-80c2-c958d33af259",
+      "name": "1b. Lecture du vocabulaire",
       "credentials": {
         "postgres": {
           "id": "2jE0qynNr4pZ5Slz",
@@ -56,25 +56,25 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        3904,
-        1184
+        5460,
+        2504
       ],
-      "id": "462be371-deba-41df-a294-418b3c6f6f86",
-      "name": "Merge"
+      "id": "fa69b5d9-185b-40a3-a685-18f77170454b",
+      "name": "1d. Ajout du vocabulaire"
     },
     {
       "parameters": {
         "language": "pythonNative",
-        "pythonCode": "# Mode : Run Once for All Items. Entrée : un élément par joueur (profil fusionné du nœud 4).\n# Sortie : UN seul élément, la synthèse du groupe (paramètres de search_games + infos pour le score IA).\n# Aucun import : l'instance Jedha interdit tous les modules (même collections, datetime).\n\n# 1. Lecture des joueurs ; la soirée (party) est recopiée dans chaque joueur par le nœud 4\nplayers = [dict(it[\"json\"]) for it in _items]\nparty = players[0].get(\"party\") or {}\nvocab = players[0].get(\"vocab\") or {}            # table vocabulary, triée par sort_order (du plus bas au plus haut)\nfor p in players:\n    p.pop(\"party\", None)\n    p.pop(\"vocab\", None)\n\n# Niveaux ordonnés, lus dans la base (plus rien en dur)\nLEVELS = {\"complexity\": vocab.get(\"complexity\", []), \"luck\": vocab.get(\"luck\", [])}\n\n# 2. Durée de la soirée en minutes (gère le passage de minuit : 21:00 -> 01:00 = 240)\ndef to_minutes(hhmm):\n    hours, minutes = hhmm.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef evening_minutes(start, end):\n    duration = to_minutes(end) - to_minutes(start)\n    if duration <= 0:\n        duration += 24 * 60          # la soirée passe minuit\n    return duration\n\ntotal_min = None\nif party.get(\"start_time\") and party.get(\"end_time\"):\n    total_min = evening_minutes(party[\"start_time\"], party[\"end_time\"])\n\n# 3. Filtres stricts : la contrainte la plus restrictive gagne\nlimits = [p[\"max_game_duration_min\"] for p in players if p.get(\"max_game_duration_min\")]\nif total_min:\n    limits.append(total_min)                     # une partie ne peut pas dépasser la soirée\nmax_game_min = min(limits) if limits else None\n\nages = [p[\"age\"] for p in players if isinstance(p.get(\"age\"), int)]\nmin_age = min(ages) if ages else None             # âge du plus jeune joueur\n\ndef ceiling(field):\n    \"\"\"Niveau le plus bas demandé par au moins un joueur (None si personne n'a rien dit).\"\"\"\n    asked = [p[field] for p in players if p.get(field) in LEVELS[field]]\n    return min(asked, key=LEVELS[field].index) if asked else None\n\nmax_complexity = ceiling(\"complexity\")\ncomplexities = LEVELS[\"complexity\"][: LEVELS[\"complexity\"].index(max_complexity) + 1] if max_complexity else None\nmax_luck = ceiling(\"luck\")\n\navoid = [g for p in players for g in p.get(\"games_to_avoid\", [])]\nexclude_ids = sorted({g[\"bgg_id\"] for g in avoid if g.get(\"bgg_id\")})\n\n# 4. Préférences (tri et score IA, jamais des filtres)\ndef count(values):\n    \"\"\"Compte les occurrences, triées de la plus fréquente à la moins fréquente.\"\"\"\n    counts = {}\n    for v in values:\n        counts[v] = counts.get(v, 0) + 1\n    return dict(sorted(counts.items(), key=lambda kv: -kv[1]))\n\nmode_counts = count(p.get(\"preferred_mode\") or \"indifferent\" for p in players)\ntheme_counts = count(t for p in players for t in p.get(\"preferred_themes\", []))\ntypes = sorted({t for p in players for t in p.get(\"preferred_types\", [])})\n\ndef group_games(key):\n    \"\"\"Jeux cités par le groupe, sans doublon, avec les joueurs qui les ont cités.\"\"\"\n    found = {}\n    for p in players:\n        for g in p.get(key, []):\n            k = g.get(\"bgg_id\") or g[\"name\"].lower()\n            entry = found.setdefault(k, {\"bgg_id\": g.get(\"bgg_id\"), \"name\": g[\"name\"], \"players\": []})\n            entry[\"players\"].append(p[\"nickname\"])\n    return list(found.values())\n\n# 5. Texte de la recherche vectorielle : les envies en anglais, sans doublon\nwishes = list(dict.fromkeys(p[\"wishes_en\"] for p in players if p.get(\"wishes_en\")))\nrag_query_en = \"; \".join(wishes) if wishes else \"fun board game for a game night\"\n\nreturn [{\"json\": {\n    \"party\": party,\n    \"player_count\": len(players),\n    \"total_duration_min\": total_min,\n    \"hard_filters\": {                 # noms = paramètres de search_games\n        \"p_players\": len(players),\n        \"p_max_duration\": max_game_min,\n        \"p_min_age\": min_age,\n        \"p_complexities\": complexities,\n        \"p_max_luck\": max_luck,\n        \"p_exclude_ids\": exclude_ids,\n    },\n    \"group_preferences\": {\n        \"themes\": [{\"theme\": t, \"players_interested\": n} for t, n in theme_counts.items()],\n        \"mode\": mode_counts,\n        \"types\": types,\n    },\n    \"p_themes\": list(theme_counts),\n    \"rag_query_en\": rag_query_en,\n    \"owned_games\": group_games(\"owned_games\"),\n    \"games_to_replay\": group_games(\"games_to_replay\"),\n    \"games_to_try\": group_games(\"games_to_try\"),\n    \"games_to_avoid\": group_games(\"games_to_avoid\"),\n    \"players\": players,\n}}]\n"
+        "pythonCode": "# Mode : Run Once for All Items. Entrée : un élément par joueur (profil fusionné du nœud 2b).\n# Sortie : UN seul élément, la synthèse du groupe (paramètres de search_games + infos pour le score IA).\n# Aucun import : l'instance Jedha interdit tous les modules (même collections, datetime).\n\n# 1. Lecture des joueurs ; la soirée (party) est recopiée dans chaque joueur par le nœud 2b\nplayers = [dict(it[\"json\"]) for it in _items]\nparty = players[0].get(\"party\") or {}\nvocab = players[0].get(\"vocab\") or {}            # table vocabulary, triée par sort_order (du plus bas au plus haut)\nfor p in players:\n    p.pop(\"party\", None)\n    p.pop(\"vocab\", None)\n\n# Niveaux ordonnés, lus dans la base (plus rien en dur)\nLEVELS = {\"complexity\": vocab.get(\"complexity\", []), \"luck\": vocab.get(\"luck\", [])}\n\n# 2. Durée de la soirée en minutes (gère le passage de minuit : 21:00 -> 01:00 = 240)\ndef to_minutes(hhmm):\n    hours, minutes = hhmm.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef evening_minutes(start, end):\n    duration = to_minutes(end) - to_minutes(start)\n    if duration <= 0:\n        duration += 24 * 60          # la soirée passe minuit\n    return duration\n\ntotal_min = None\nif party.get(\"start_time\") and party.get(\"end_time\"):\n    total_min = evening_minutes(party[\"start_time\"], party[\"end_time\"])\n\n# 3. Filtres stricts : la contrainte la plus restrictive gagne\nlimits = [p[\"max_game_duration_min\"] for p in players if p.get(\"max_game_duration_min\")]\nif total_min:\n    limits.append(total_min)                     # une partie ne peut pas dépasser la soirée\nmax_game_min = min(limits) if limits else None\n\nages = [p[\"age\"] for p in players if isinstance(p.get(\"age\"), int)]\nmin_age = min(ages) if ages else None             # âge du plus jeune joueur\n\ndef ceiling(field):\n    \"\"\"Niveau le plus bas demandé par au moins un joueur (None si personne n'a rien dit).\"\"\"\n    asked = [p[field] for p in players if p.get(field) in LEVELS[field]]\n    return min(asked, key=LEVELS[field].index) if asked else None\n\nmax_complexity = ceiling(\"complexity\")\ncomplexities = LEVELS[\"complexity\"][: LEVELS[\"complexity\"].index(max_complexity) + 1] if max_complexity else None\nmax_luck = ceiling(\"luck\")\n\navoid = [g for p in players for g in p.get(\"games_to_avoid\", [])]\nexclude_ids = sorted({g[\"bgg_id\"] for g in avoid if g.get(\"bgg_id\")})\n\n# 4. Préférences (tri et score IA, jamais des filtres)\ndef count(values):\n    \"\"\"Compte les occurrences, triées de la plus fréquente à la moins fréquente.\"\"\"\n    counts = {}\n    for v in values:\n        counts[v] = counts.get(v, 0) + 1\n    return dict(sorted(counts.items(), key=lambda kv: -kv[1]))\n\nmode_counts = count(p.get(\"preferred_mode\") or \"indifferent\" for p in players)\ntheme_counts = count(t for p in players for t in p.get(\"preferred_themes\", []))\ntypes = sorted({t for p in players for t in p.get(\"preferred_types\", [])})\n\ndef group_games(key):\n    \"\"\"Jeux cités par le groupe, sans doublon, avec les joueurs qui les ont cités.\"\"\"\n    found = {}\n    for p in players:\n        for g in p.get(key, []):\n            k = g.get(\"bgg_id\") or g[\"name\"].lower()\n            entry = found.setdefault(k, {\"bgg_id\": g.get(\"bgg_id\"), \"name\": g[\"name\"], \"players\": []})\n            entry[\"players\"].append(p[\"nickname\"])\n    return list(found.values())\n\n# 5. Texte de la recherche vectorielle : les envies en anglais, sans doublon\nwishes = list(dict.fromkeys(p[\"wishes_en\"] for p in players if p.get(\"wishes_en\")))\nrag_query_en = \"; \".join(wishes) if wishes else \"fun board game for a game night\"\n\nreturn [{\"json\": {\n    \"party\": party,\n    \"player_count\": len(players),\n    \"total_duration_min\": total_min,\n    \"hard_filters\": {                 # noms = paramètres de search_games\n        \"p_players\": len(players),\n        \"p_max_duration\": max_game_min,\n        \"p_min_age\": min_age,\n        \"p_complexities\": complexities,\n        \"p_max_luck\": max_luck,\n        \"p_exclude_ids\": exclude_ids,\n    },\n    \"group_preferences\": {\n        \"themes\": [{\"theme\": t, \"players_interested\": n} for t, n in theme_counts.items()],\n        \"mode\": mode_counts,\n        \"types\": types,\n    },\n    \"p_themes\": list(theme_counts),\n    \"rag_query_en\": rag_query_en,\n    \"owned_games\": group_games(\"owned_games\"),\n    \"games_to_replay\": group_games(\"games_to_replay\"),\n    \"games_to_try\": group_games(\"games_to_try\"),\n    \"games_to_avoid\": group_games(\"games_to_avoid\"),\n    \"players\": players,\n}}]\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4624,
-        1184
+        6380,
+        2504
       ],
-      "id": "4eab5448-5fd3-4ebf-ba56-50e6f2b51d86",
-      "name": "5. Synthèse Critères Soirée",
+      "id": "4eff8625-b88e-4b40-b876-7c9630df74c8",
+      "name": "3a. Synthèse des critères",
       "onError": "continueErrorOutput"
     },
     {
@@ -85,11 +85,11 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        3584,
-        1024
+        5220,
+        2584
       ],
-      "id": "35117e56-852d-47ec-8519-a8b511712705",
-      "name": "2. Découpage par Joueur"
+      "id": "1f971232-dcb5-4456-acd1-18d94ab76b6c",
+      "name": "1c. Découpage par joueur"
     },
     {
       "parameters": {
@@ -110,6 +110,7 @@
             }
           ]
         },
+        "simplify": false,
         "builtInTools": {},
         "options": {
           "textFormat": {
@@ -123,11 +124,11 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        4112,
-        1184
+        5800,
+        2504
       ],
-      "id": "37f84b65-5f1b-4010-8fad-524335a14b8f",
-      "name": "3. Texte -> Profil IA",
+      "id": "6c08a78d-9adf-4bb9-a02f-ee382d7cd35f",
+      "name": "2a. IA : profil depuis le texte",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "credentials": {
@@ -141,16 +142,16 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Mode : Run Once for Each Item. Entrée : la réponse de l'IA pour UN joueur.\n// Le joueur d'origine (formulaire + vocab) est retrouvé par appariement avec le Merge.\nconst player = $(\"Merge\").item.json;\nconst form = player.player_info || {};\nconst vocab = player.vocab || {};\n\n// 1. Lire la réponse de l'IA : objet, ou texte JSON selon les réglages du nœud\nlet ai = $json.output?.[0]?.content?.[0]?.text ?? {};\nlet aiOk = true;\nif (typeof ai === \"string\") {\n  try {\n    ai = JSON.parse(ai);\n  } catch (e) {\n    ai = {};\n    aiOk = false;\n  } // JSON invalide : formulaire seul\n}\n\n// 2. Petits outils\nconst isSet = (v) => v !== null && v !== undefined;\nconst allowed = (field, v) => ((vocab[field] || []).includes(v) ? v : null); // valeur hors liste -> null\nconst allowedList = (field, list) =>\n  (list || []).filter((v) => (vocab[field] || []).includes(v));\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nconst positiveInt = (v) => (Number.isInteger(v) && v > 0 ? v : null);\nconst source = (fromForm, fromText) =>\n  isSet(fromForm) && isSet(fromText)\n    ? \"both\"\n    : isSet(fromForm)\n      ? \"player_info\"\n      : isSet(fromText)\n        ? \"text\"\n        : null;\n\n// Jeux : le formulaire donne {bgg_id, name}, le texte des noms seuls (bgg_id inconnu pour l'instant)\nconst unionGames = (formGames, citedNames) => {\n  const games = [...(formGames || [])];\n  for (const name of citedNames || []) {\n    if (\n      !games.some((g) => (g.name || \"\").toLowerCase() === name.toLowerCase())\n    ) {\n      games.push({ bgg_id: null, name });\n    }\n  }\n  return games;\n};\n\n// 3. Règles de fusion validées sur Discord (8 déc.)\n// complexity, luck, mode : le formulaire prime, sinon le texte, sinon null\nconst pick = (field, formValue, textValue) => {\n  const f = allowed(field, formValue),\n    t = allowed(field, textValue);\n  return { value: isSet(f) ? f : t, source: source(f, t) };\n};\nconst mode = pick(\"mode\", form.preferred_mode, ai.preferred_mode);\nconst complexity = pick(\"complexity\", form.complexity, ai.complexity);\nconst luck = pick(\"luck\", form.luck, ai.luck);\n\n// Durée max : la plus restrictive gagne (on ignore les null)\nconst formDuration = positiveInt(form.max_game_duration_min);\nconst textDuration = positiveInt(ai.max_game_duration_min);\nconst durations = [formDuration, textDuration].filter(isSet);\n\nreturn {\n  json: {\n    nickname: player.nickname, // formulaire seul\n    age: form.age, // formulaire seul\n    experience: allowed(\"experience\", form.experience), // formulaire seul\n    preferred_mode: mode.value,\n    complexity: complexity.value,\n    luck: luck.value,\n    max_game_duration_min: durations.length ? Math.min(...durations) : null,\n    preferred_types: allowedList(\n      \"types\",\n      union(form.preferred_types, ai.preferred_types),\n    ),\n    preferred_themes: allowedList(\n      \"themes\",\n      union(form.preferred_themes, ai.preferred_themes),\n    ),\n    owned_games: unionGames(form.owned_games, ai.cited_owned_games),\n    games_to_replay: unionGames(form.games_to_replay, ai.cited_games_to_replay),\n    games_to_try: unionGames(form.games_to_try, ai.cited_games_to_try),\n    games_to_avoid: unionGames(form.games_to_avoid, ai.cited_games_to_avoid),\n    personal_note: ai.personal_note || null,\n    wishes_en: ai.wishes_en || null,\n    field_sources: {\n      preferred_mode: mode.source,\n      complexity: complexity.source,\n      luck: luck.source,\n      max_game_duration_min: source(formDuration, textDuration),\n    },\n    party: $('1. Réception Profils Joueurs').first().json.body.party,\n    vocab: vocab,\n    source_text: player.text || \"\",\n    ai_parse_ok: aiOk,\n  },\n};\n"
+        "jsCode": "// Mode : Run Once for Each Item. Entrée : la réponse de l'IA pour UN joueur.\n// Le joueur d'origine (formulaire + vocab) est retrouvé par appariement avec le nœud 1d.\nconst player = $('1d. Ajout du vocabulaire').item.json;\nconst form = player.player_info || {};\nconst vocab = player.vocab || {};\n\n// 1. Lire la réponse de l'IA : objet, ou texte JSON selon les réglages du nœud\nlet ai = $json.output?.[0]?.content?.[0]?.text ?? {};\nlet aiOk = true;\nif (typeof ai === \"string\") {\n  try {\n    ai = JSON.parse(ai);\n  } catch (e) {\n    ai = {};\n    aiOk = false;\n  } // JSON invalide : formulaire seul\n}\n\n// 2. Petits outils\nconst isSet = (v) => v !== null && v !== undefined;\nconst allowed = (field, v) => ((vocab[field] || []).includes(v) ? v : null); // valeur hors liste -> null\nconst allowedList = (field, list) =>\n  (list || []).filter((v) => (vocab[field] || []).includes(v));\nconst union = (a, b) => [...new Set([...(a || []), ...(b || [])])];\nconst positiveInt = (v) => (Number.isInteger(v) && v > 0 ? v : null);\nconst source = (fromForm, fromText) =>\n  isSet(fromForm) && isSet(fromText)\n    ? \"both\"\n    : isSet(fromForm)\n      ? \"player_info\"\n      : isSet(fromText)\n        ? \"text\"\n        : null;\n\n// Jeux : le formulaire donne {bgg_id, name}, le texte des noms seuls (bgg_id inconnu pour l'instant)\nconst unionGames = (formGames, citedNames) => {\n  const games = [...(formGames || [])];\n  for (const name of citedNames || []) {\n    if (\n      !games.some((g) => (g.name || \"\").toLowerCase() === name.toLowerCase())\n    ) {\n      games.push({ bgg_id: null, name });\n    }\n  }\n  return games;\n};\n\n// 3. Règles de fusion validées sur Discord (8 déc.)\n// complexity, luck, mode : le formulaire prime, sinon le texte, sinon null\nconst pick = (field, formValue, textValue) => {\n  const f = allowed(field, formValue),\n    t = allowed(field, textValue);\n  return { value: isSet(f) ? f : t, source: source(f, t) };\n};\nconst mode = pick(\"mode\", form.preferred_mode, ai.preferred_mode);\nconst complexity = pick(\"complexity\", form.complexity, ai.complexity);\nconst luck = pick(\"luck\", form.luck, ai.luck);\n\n// Durée max : la plus restrictive gagne (on ignore les null)\nconst formDuration = positiveInt(form.max_game_duration_min);\nconst textDuration = positiveInt(ai.max_game_duration_min);\nconst durations = [formDuration, textDuration].filter(isSet);\n\nreturn {\n  json: {\n    nickname: player.nickname, // formulaire seul\n    age: form.age, // formulaire seul\n    experience: allowed(\"experience\", form.experience), // formulaire seul\n    preferred_mode: mode.value,\n    complexity: complexity.value,\n    luck: luck.value,\n    max_game_duration_min: durations.length ? Math.min(...durations) : null,\n    preferred_types: allowedList(\n      \"types\",\n      union(form.preferred_types, ai.preferred_types),\n    ),\n    preferred_themes: allowedList(\n      \"themes\",\n      union(form.preferred_themes, ai.preferred_themes),\n    ),\n    owned_games: unionGames(form.owned_games, ai.cited_owned_games),\n    games_to_replay: unionGames(form.games_to_replay, ai.cited_games_to_replay),\n    games_to_try: unionGames(form.games_to_try, ai.cited_games_to_try),\n    games_to_avoid: unionGames(form.games_to_avoid, ai.cited_games_to_avoid),\n    personal_note: ai.personal_note || null,\n    wishes_en: ai.wishes_en || null,\n    field_sources: {\n      preferred_mode: mode.source,\n      complexity: complexity.source,\n      luck: luck.source,\n      max_game_duration_min: source(formDuration, textDuration),\n    },\n    party: $('1a. Réception de la soirée').first().json.body.party,\n    vocab: vocab,\n    source_text: player.text || \"\",\n    ai_parse_ok: aiOk,\n  },\n};\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4416,
-        1184
+        6040,
+        2504
       ],
-      "id": "47e17fff-9e63-413d-a7ec-1f3c815091f2",
-      "name": "4. Fusion Profil Joueur",
+      "id": "b8d67fd6-fa53-4a36-8c0c-a17a89496326",
+      "name": "2b. Fusion du profil joueur",
       "onError": "continueErrorOutput"
     },
     {
@@ -167,11 +168,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        4800,
-        1184
+        6620,
+        2504
       ],
-      "id": "a934f71e-e135-4dca-b19f-705970b27fb6",
-      "name": "6a. Embedding requête",
+      "id": "ee52b61b-241c-4029-9728-d011ba14d3d8",
+      "name": "3b. Embedding des envies",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "credentials": {
@@ -185,27 +186,27 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Nœud « 6b. Recherche jeux » (Postgres, Execute a SQL query)\n-- n8n envoie UN seul paramètre ($1) : un texte JSON de la forme\n--   {\"embedding\": [0.01, ...], \"filters\": {les hard_filters du nœud 5}, \"themes\": [\"economy\", ...]}\n\n-- Étape 1 : on lit le paramètre une seule fois et on le range dans « input.params »\nwith input as (                        -- « input » = petit résultat intermédiaire (une ligne)\n  select $1::jsonb as params           -- $1 = le texte envoyé par n8n ; ::jsonb le transforme en JSON lisible par Postgres\n)\n\n-- Étape 2 : on appelle la fonction search_games et on renvoie toutes ses colonnes\nselect found_games.*                   -- toutes les colonnes renvoyées (bgg_id, name, durée, similarity...)\nfrom input,                            -- on rend « input » disponible pour la suite\n     search_games(                     -- la fonction de schema.sql : filtres stricts puis tri par proximité de sens\n  -- Le vecteur des envies du groupe (nœud 6a).\n  -- ->> lit la clé en texte \"[0.01, ...]\", ::vector le convertit au format pgvector.\n  query_embedding => (input.params->>'embedding')::vector,\n\n  -- Nombre de joueurs. -> descend dans \"filters\" (reste du JSON), ->> lit la valeur en texte, ::int la convertit en entier.\n  p_players       => (input.params->'filters'->>'p_players')::int,\n\n  -- Durée max d'une partie, en minutes (null si personne n'a fixé de limite : pas de filtre).\n  p_max_duration  => (input.params->'filters'->>'p_max_duration')::int,\n\n  -- Âge du plus jeune joueur : le jeu doit être autorisé à cet âge.\n  p_min_age       => (input.params->'filters'->>'p_min_age')::int,\n\n  -- Complexités acceptées, ex. [\"easy\"] -> {easy}.\n  -- Si personne n'a donné de plafond, la valeur JSON est null : on renvoie null (= pas de filtre)\n  -- au lieu de tenter de lire une liste qui n'existe pas (ce qui ferait planter la requête).\n  p_complexities  => case when jsonb_typeof(input.params->'filters'->'p_complexities') = 'array'\n                          then array(select jsonb_array_elements_text(input.params->'filters'->'p_complexities'))\n                     end,\n\n  -- Plafond de hasard ('low', 'medium', 'high' ou null). ->> donne directement du texte, aucune conversion.\n  p_max_luck      => input.params->'filters'->>'p_max_luck',\n\n  -- bgg_id des jeux à éviter. coalesce(..., '[]') remplace une valeur absente par une liste vide,\n  -- jsonb_array_elements_text sort chaque élément, array(...) en fait une liste, ::int[] des entiers.\n  p_exclude_ids   => array(select jsonb_array_elements_text(coalesce(input.params->'filters'->'p_exclude_ids', '[]')))::int[],\n\n  -- Thèmes préférés du groupe : ils ne filtrent pas, ils donnent un petit bonus de classement.\n  p_themes        => array(select jsonb_array_elements_text(coalesce(input.params->'themes', '[]')))\n) as found_games;                      -- « found_games » = nom donné au résultat de la fonction (utilisé dans le select)\n\n",
+        "query": "-- Nœud « 3c. Recherche des jeux » (Postgres, Execute a SQL query)\n-- n8n envoie UN seul paramètre ($1) : un texte JSON de la forme\n--   {\"embedding\": [0.01, ...], \"filters\": {les hard_filters du nœud 3a}, \"themes\": [\"economy\", ...]}\n\n-- Étape 1 : on lit le paramètre une seule fois et on le range dans « input.params »\nwith input as (                        -- « input » = petit résultat intermédiaire (une ligne)\n  select $1::jsonb as params           -- $1 = le texte envoyé par n8n ; ::jsonb le transforme en JSON lisible par Postgres\n)\n\n-- Étape 2 : on appelle la fonction search_games et on renvoie toutes ses colonnes\nselect found_games.*                   -- toutes les colonnes renvoyées (bgg_id, name, durée, similarity...)\nfrom input,                            -- on rend « input » disponible pour la suite\n     search_games(                     -- la fonction de schema.sql : filtres stricts puis tri par proximité de sens\n  -- Le vecteur des envies du groupe (nœud 3b).\n  -- ->> lit la clé en texte \"[0.01, ...]\", ::vector le convertit au format pgvector.\n  query_embedding => (input.params->>'embedding')::vector,\n\n  -- Nombre de joueurs. -> descend dans \"filters\" (reste du JSON), ->> lit la valeur en texte, ::int la convertit en entier.\n  p_players       => (input.params->'filters'->>'p_players')::int,\n\n  -- Durée max d'une partie, en minutes (null si personne n'a fixé de limite : pas de filtre).\n  p_max_duration  => (input.params->'filters'->>'p_max_duration')::int,\n\n  -- Âge du plus jeune joueur : le jeu doit être autorisé à cet âge.\n  p_min_age       => (input.params->'filters'->>'p_min_age')::int,\n\n  -- Complexités acceptées, ex. [\"easy\"] -> {easy}.\n  -- Si personne n'a donné de plafond, la valeur JSON est null : on renvoie null (= pas de filtre)\n  -- au lieu de tenter de lire une liste qui n'existe pas (ce qui ferait planter la requête).\n  p_complexities  => case when jsonb_typeof(input.params->'filters'->'p_complexities') = 'array'\n                          then array(select jsonb_array_elements_text(input.params->'filters'->'p_complexities'))\n                     end,\n\n  -- Plafond de hasard ('low', 'medium', 'high' ou null). ->> donne directement du texte, aucune conversion.\n  p_max_luck      => input.params->'filters'->>'p_max_luck',\n\n  -- bgg_id des jeux à éviter. coalesce(..., '[]') remplace une valeur absente par une liste vide,\n  -- jsonb_array_elements_text sort chaque élément, array(...) en fait une liste, ::int[] des entiers.\n  p_exclude_ids   => array(select jsonb_array_elements_text(coalesce(input.params->'filters'->'p_exclude_ids', '[]')))::int[],\n\n  -- Thèmes préférés du groupe : ils ne filtrent pas, ils donnent un petit bonus de classement.\n  p_themes        => array(select jsonb_array_elements_text(coalesce(input.params->'themes', '[]')))\n) as found_games;                      -- « found_games » = nom donné au résultat de la fonction (utilisé dans le select)\n\n",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({\n  embedding: $json.data[0].embedding,\n  filters: $('5. Synthèse Critères Soirée').first().json.hard_filters,\n  themes: $('5. Synthèse Critères Soirée').first().json.p_themes\n}) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({\n  embedding: $json.data[0].embedding,\n  filters: $('3a. Synthèse des critères').first().json.hard_filters,\n  themes: $('3a. Synthèse des critères').first().json.p_themes\n}) ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        4992,
-        1184
+        6860,
+        2504
       ],
-      "id": "996b9963-d88b-4138-b5bc-2796d4f65a64",
-      "name": "6b. Recherche jeux",
+      "id": "07dbfc09-0fa6-47dc-8a1e-d85db9f07803",
+      "name": "3c. Recherche des jeux",
+      "alwaysOutputData": true,
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
           "name": "Postgres account as postrgres"
         }
       },
-      "onError": "continueErrorOutput",
-      "alwaysOutputData": true
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -236,24 +237,24 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        5168,
-        1088
+        7100,
+        2424
       ],
-      "id": "8c03a141-2417-429d-97f2-d46c23a77a6f",
-      "name": "6b-2. Jeux trouvés ?"
+      "id": "0234407f-6df4-4eec-9372-edf4223b4732",
+      "name": "3d. Jeux trouvés ?"
     },
     {
       "parameters": {
-        "jsCode": "// Nœud « 6b-3. Réponse aucun jeu » (Code, JavaScript, Run Once for All Items)\n// But : quand 6b ne trouve aucun jeu, répondre tout de suite au site avec un message clair.\n//       Sans cela, le workflow s'arrête sans répondre et le site attend le délai maximum.\n//       Le message rappelle les filtres stricts du groupe, pour savoir lequel assouplir.\n// Suite : 6e-4 renvoie cette réponse au site, puis 6f enregistre la soirée (sans jeu proposé).\n\n// 1. Lire les filtres stricts calculés en Python (nœud 5)\nconst synthese = $('5. Synthèse Critères Soirée').first().json;\nconst filters = synthese.hard_filters;\nconst COMPLEXITY_FR = { easy: 'facile', medium: 'moyenne', hard: 'difficile' };\nconst LUCK_FR = { low: 'faible', medium: 'moyen', high: 'fort' };\n\n// 2. Décrire chaque filtre en français (seulement ceux qui sont actifs)\nconst criteria = [`${filters.p_players} joueurs`, `à partir de ${filters.p_min_age} ans`];\nif (filters.p_max_duration) criteria.push(`${filters.p_max_duration} min maximum par partie`);\nif (filters.p_complexities?.length) {\n  criteria.push('complexité ' + filters.p_complexities.map(value => COMPLEXITY_FR[value] || value).join(' ou '));\n}\nif (filters.p_max_luck) criteria.push(`hasard ${LUCK_FR[filters.p_max_luck] || filters.p_max_luck} au plus`);\nif (filters.p_exclude_ids?.length) criteria.push(`${filters.p_exclude_ids.length} jeu(x) à éviter exclu(s)`);\n\n// 3. Même format que 6e-3, avec zéro proposition et un message lu par le site\nreturn [{ json: {\n  party_id: synthese.party.party_id,\n  status: 'no_result',\n  message: 'Aucun jeu de la base ne respecte tous les critères du groupe (' + criteria.join(', ')\n    + '). Assouplissez un critère, par exemple la durée ou la complexité, puis relancez.',\n  proposals: [],\n  rejected_requests: [],\n  player_profiles: synthese.players,                 // profils compris par l'IA, toujours affichés sur le site\n  metrics: {                                         // mêmes clés que 6e-3, pour l'enregistrement en base (6f)\n    invented_tags_count: 0,\n    invented_texts_count: 0,\n    ai_parse_ok: null,\n    duplicates_removed_count: 0,\n    games_without_pitch: [],\n  },\n} }];\n"
+        "jsCode": "// Nœud « 3e. Réponse aucun jeu » (Code, JavaScript, Run Once for All Items)\n// But : quand 3c ne trouve aucun jeu, répondre tout de suite au site avec un message clair.\n//       Sans cela, le workflow s'arrête sans répondre et le site attend le délai maximum.\n//       Le message rappelle les filtres stricts du groupe, pour savoir lequel assouplir.\n// Suite : 8e renvoie cette réponse au site, puis 9a enregistre la soirée (sans jeu proposé).\n\n// 1. Lire les filtres stricts calculés en Python (nœud 3a)\nconst synthese = $('3a. Synthèse des critères').first().json;\nconst filters = synthese.hard_filters;\nconst COMPLEXITY_FR = { easy: 'facile', medium: 'moyenne', hard: 'difficile' };\nconst LUCK_FR = { low: 'faible', medium: 'moyen', high: 'fort' };\n\n// 2. Décrire chaque filtre en français (seulement ceux qui sont actifs)\nconst criteria = [`${filters.p_players} joueurs`, `à partir de ${filters.p_min_age} ans`];\nif (filters.p_max_duration) criteria.push(`${filters.p_max_duration} min maximum par partie`);\nif (filters.p_complexities?.length) {\n  criteria.push('complexité ' + filters.p_complexities.map(value => COMPLEXITY_FR[value] || value).join(' ou '));\n}\nif (filters.p_max_luck) criteria.push(`hasard ${LUCK_FR[filters.p_max_luck] || filters.p_max_luck} au plus`);\nif (filters.p_exclude_ids?.length) criteria.push(`${filters.p_exclude_ids.length} jeu(x) à éviter exclu(s)`);\n\n// 3. Même format que 8d, avec zéro proposition et un message lu par le site\nreturn [{ json: {\n  party_id: synthese.party.party_id,\n  status: 'no_result',\n  message: 'Aucun jeu de la base ne respecte tous les critères du groupe (' + criteria.join(', ')\n    + '). Assouplissez un critère, par exemple la durée ou la complexité, puis relancez.',\n  proposals: [],\n  rejected_requests: [],\n  player_profiles: synthese.players,                 // profils compris par l'IA, toujours affichés sur le site\n  metrics: {                                         // mêmes clés que 8d, pour l'enregistrement en base (9a)\n    invented_tags_count: 0,\n    invented_texts_count: 0,\n    ai_parse_ok: null,\n    duplicates_removed_count: 0,\n    games_without_pitch: [],\n  },\n} }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5168,
-        1248
+        7100,
+        2584
       ],
-      "id": "869caae9-65dd-4619-885b-1dc40bc20784",
-      "name": "6b-3. Réponse aucun jeu",
+      "id": "b977c1ff-372a-41a9-ba39-4a89df62e774",
+      "name": "3e. Réponse aucun jeu",
       "onError": "continueErrorOutput"
     },
     {
@@ -265,42 +266,42 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        3296,
-        1552
+        4980,
+        3004
       ],
-      "id": "285893ab-d0bd-48a7-af15-c4f6b6be4e81",
-      "name": "6c-1. Regrouper candidats"
+      "id": "588b0146-663b-4a26-80e8-bd18d09217fd",
+      "name": "4a. Regroupement des candidats"
     },
     {
       "parameters": {
-        "jsCode": "// Nœud « 6c-3. Préparer dossier IA » (Code, JavaScript, Run Once for All Items)\n// But : réunir en UN seul élément tout ce que l'IA doit lire pour noter les jeux :\n//       les candidats (recherche 6b + jeux cités jouables) avec leurs catégories et mécaniques BGG, les profils des joueurs,\n//       les préférences du groupe, la note de l'organisateur, et les jeux cités refusés (avec la raison).\n\n// 1. Lire les nœuds précédents (plomberie n8n = JavaScript)\nconst synthese = $('5. Synthèse Critères Soirée').first().json;              // sortie du nœud 5\nconst searchCandidates = $('6c-1. Regrouper candidats').first().json.candidates || []; // jeux trouvés par 6b\nconst detailRows = $input.all()                                              // lignes du nœud 6c-2 (fiches des candidats et des jeux cités)\n  .map(item => item.json)\n  .filter(game => game.bgg_id);                                              // « Always Output Data » peut envoyer un élément vide : on l'ignore\nconst detailsById = {};                                                      // bgg_id -> fiche (avec categories, mechanics, blocked_by)\nfor (const game of detailRows) detailsById[game.bgg_id] = game;\n\n// 2. Qui a cité quel jeu, et dans quelle liste ? (bgg_id -> [{player, list}])\nconst citedLists = ['owned_games', 'games_to_replay', 'games_to_try'];\nconst idByName = {};                                                         // nom en minuscules -> bgg_id, pour les jeux reconnus\nfor (const game of [...searchCandidates, ...detailRows]) idByName[game.name.toLowerCase()] = game.bgg_id;\nfor (const game of detailRows) {                                             // noms écrits par les joueurs et retrouvés par ressemblance en 6c-2\n  for (const citedName of game.cited_names || []) idByName[citedName.toLowerCase()] = game.bgg_id;  // ex. « dune imperium » -> 316554\n}\nfor (const list of citedLists) {\n  for (const game of synthese[list] || []) if (game.bgg_id) idByName[game.name.toLowerCase()] = game.bgg_id;\n}\nconst citedBy = {};\nconst unknownCited = [];                                                     // jeux cités introuvables dans la base : jamais proposés\nfor (const list of citedLists) {\n  for (const game of synthese[list] || []) {\n    const id = game.bgg_id || idByName[game.name.toLowerCase()];             // sans bgg_id (cité dans le texte) : on cherche le même nom déjà reconnu\n    if (!id) { unknownCited.push({ name: game.name, list, players: game.players }); continue; }\n    citedBy[id] = citedBy[id] || [];\n    for (const player of game.players) citedBy[id].push({ player, list });\n  }\n}\n\n// 3. Fusionner les candidats, sans doublon (clé = bgg_id)\nconst byId = {};\nfor (const game of searchCandidates) {                                       // jeux trouvés par la recherche 6b\n  const details = detailsById[game.bgg_id] || {};\n  byId[game.bgg_id] = {\n    ...game,\n    categories: details.categories || [],\n    mechanics: details.mechanics || [],\n    source: citedBy[game.bgg_id] ? 'search+cited' : 'search',\n    cited_by: citedBy[game.bgg_id] || [],\n  };\n}\nconst rejectedCited = [];                                                    // jeux cités mais bloqués par un filtre strict\nfor (const id of Object.keys(citedBy).map(Number)) {                         // jeux cités pas encore dans la liste\n  const details = detailsById[id];\n  if (byId[id] || !details) continue;\n  if (details.blocked_by.length > 0) {                                       // au moins un filtre violé : pas jouable ce soir\n    rejectedCited.push({ bgg_id: id, name: details.name, blocked_by: details.blocked_by, cited_by: citedBy[id] });\n    continue;\n  }\n  const { blocked_by, ...game } = details;                                   // blocked_by vide : inutile pour la suite\n  byId[id] = { ...game, source: 'cited', cited_by: citedBy[id] };\n}\n\n// 4. Profils allégés : seulement ce qui aide l'IA à noter\nconst players = synthese.players.map(player => ({\n  nickname: player.nickname,\n  age: player.age,\n  experience: player.experience,\n  preferred_mode: player.preferred_mode,\n  preferred_types: player.preferred_types,\n  preferred_themes: player.preferred_themes,\n  complexity: player.complexity,\n  luck: player.luck,\n  personal_note: player.personal_note,\n  games_to_avoid: (player.games_to_avoid || []).map(game => game.name),\n}));\n\n// 5. Un seul élément en sortie = le dossier de l'IA\nreturn [{ json: {\n  party_id: synthese.party.party_id,\n  organizer_note: synthese.party.organizer_note || null,\n  start_time: synthese.party.start_time,                                     // heure de début (« 21:00 »), pour le planning 6d\n  end_time: synthese.party.end_time,                                         // heure de fin (peut être après minuit)\n  total_duration_min: synthese.total_duration_min,\n  group_preferences: synthese.group_preferences,\n  players,\n  candidates: Object.values(byId),\n  candidate_ids: Object.keys(byId).map(Number),                              // servira au contrôle anti-invention (6c-5)\n  bgg_tags: [...new Set(Object.values(byId)                                  // toutes les catégories et mécaniques des candidats, sans doublon :\n    .flatMap(game => [...(game.categories || []), ...(game.mechanics || [])]))].sort(),  // la seule liste de mots que l'IA aura le droit d'utiliser\n  rejected_cited: rejectedCited,\n  unknown_cited: unknownCited,\n} }];\n"
+        "jsCode": "// Nœud « 4c. Préparation du dossier IA » (Code, JavaScript, Run Once for All Items)\n// But : réunir en UN seul élément tout ce que l'IA doit lire pour noter les jeux :\n//       les candidats (recherche 3c + jeux cités jouables) avec leurs catégories et mécaniques BGG, les profils des joueurs,\n//       les préférences du groupe, la note de l'organisateur, et les jeux cités refusés (avec la raison).\n\n// 1. Lire les nœuds précédents (plomberie n8n = JavaScript)\nconst synthese = $('3a. Synthèse des critères').first().json;              // sortie du nœud 3a\nconst searchCandidates = $('4a. Regroupement des candidats').first().json.candidates || []; // jeux trouvés par 3c\nconst detailRows = $input.all()                                              // lignes du nœud 4b (fiches des candidats et des jeux cités)\n  .map(item => item.json)\n  .filter(game => game.bgg_id);                                              // « Always Output Data » peut envoyer un élément vide : on l'ignore\nconst detailsById = {};                                                      // bgg_id -> fiche (avec categories, mechanics, blocked_by)\nfor (const game of detailRows) detailsById[game.bgg_id] = game;\n\n// 2. Qui a cité quel jeu, et dans quelle liste ? (bgg_id -> [{player, list}])\nconst citedLists = ['owned_games', 'games_to_replay', 'games_to_try'];\nconst idByName = {};                                                         // nom en minuscules -> bgg_id, pour les jeux reconnus\nfor (const game of [...searchCandidates, ...detailRows]) idByName[game.name.toLowerCase()] = game.bgg_id;\nfor (const game of detailRows) {                                             // noms écrits par les joueurs et retrouvés par ressemblance en 4b\n  for (const citedName of game.cited_names || []) idByName[citedName.toLowerCase()] = game.bgg_id;  // ex. « dune imperium » -> 316554\n}\nfor (const list of citedLists) {\n  for (const game of synthese[list] || []) if (game.bgg_id) idByName[game.name.toLowerCase()] = game.bgg_id;\n}\nconst citedBy = {};\nconst unknownCited = [];                                                     // jeux cités introuvables dans la base : jamais proposés\nfor (const list of citedLists) {\n  for (const game of synthese[list] || []) {\n    const id = game.bgg_id || idByName[game.name.toLowerCase()];             // sans bgg_id (cité dans le texte) : on cherche le même nom déjà reconnu\n    if (!id) { unknownCited.push({ name: game.name, list, players: game.players }); continue; }\n    citedBy[id] = citedBy[id] || [];\n    for (const player of game.players) citedBy[id].push({ player, list });\n  }\n}\n\n// 3. Fusionner les candidats, sans doublon (clé = bgg_id)\nconst byId = {};\nfor (const game of searchCandidates) {                                       // jeux trouvés par la recherche 3c\n  const details = detailsById[game.bgg_id] || {};\n  byId[game.bgg_id] = {\n    ...game,\n    categories: details.categories || [],\n    mechanics: details.mechanics || [],\n    source: citedBy[game.bgg_id] ? 'search+cited' : 'search',\n    cited_by: citedBy[game.bgg_id] || [],\n  };\n}\nconst rejectedCited = [];                                                    // jeux cités mais bloqués par un filtre strict\nfor (const id of Object.keys(citedBy).map(Number)) {                         // jeux cités pas encore dans la liste\n  const details = detailsById[id];\n  if (byId[id] || !details) continue;\n  if (details.blocked_by.length > 0) {                                       // au moins un filtre violé : pas jouable ce soir\n    rejectedCited.push({ bgg_id: id, name: details.name, blocked_by: details.blocked_by, cited_by: citedBy[id] });\n    continue;\n  }\n  const { blocked_by, ...game } = details;                                   // blocked_by vide : inutile pour la suite\n  byId[id] = { ...game, source: 'cited', cited_by: citedBy[id] };\n}\n\n// 4. Profils allégés : seulement ce qui aide l'IA à noter\nconst players = synthese.players.map(player => ({\n  nickname: player.nickname,\n  age: player.age,\n  experience: player.experience,\n  preferred_mode: player.preferred_mode,\n  preferred_types: player.preferred_types,\n  preferred_themes: player.preferred_themes,\n  complexity: player.complexity,\n  luck: player.luck,\n  personal_note: player.personal_note,\n  games_to_avoid: (player.games_to_avoid || []).map(game => game.name),\n}));\n\n// 5. Un seul élément en sortie = le dossier de l'IA\nreturn [{ json: {\n  party_id: synthese.party.party_id,\n  organizer_note: synthese.party.organizer_note || null,\n  start_time: synthese.party.start_time,                                     // heure de début (« 21:00 »), pour le planning 6b\n  end_time: synthese.party.end_time,                                         // heure de fin (peut être après minuit)\n  total_duration_min: synthese.total_duration_min,\n  group_preferences: synthese.group_preferences,\n  players,\n  candidates: Object.values(byId),\n  candidate_ids: Object.keys(byId).map(Number),                              // servira au contrôle anti-invention (5b)\n  bgg_tags: [...new Set(Object.values(byId)                                  // toutes les catégories et mécaniques des candidats, sans doublon :\n    .flatMap(game => [...(game.categories || []), ...(game.mechanics || [])]))].sort(),  // la seule liste de mots que l'IA aura le droit d'utiliser\n  rejected_cited: rejectedCited,\n  unknown_cited: unknownCited,\n} }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3888,
-        1552
+        5460,
+        3004
       ],
-      "id": "70680d3b-c87a-4024-8ed1-6e1b5ac931a2",
-      "name": "6c-3. Préparer dossier IA",
+      "id": "83606cda-972a-4907-a9fb-fc983f4d3809",
+      "name": "4c. Préparation du dossier IA",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Nœud « 6c-2. Détails des jeux » (Postgres, Execute a SQL query)\n-- But : lire la fiche des jeux candidats (recherche 6b) ET des jeux cités par les joueurs, grâce à leur bgg_id :\n--       catégories et mécaniques BGG (pour que l'IA sache ce qu'on fait dans le jeu),\n--       et, pour chacun, les filtres stricts qu'il ne respecte pas (blocked_by vide = jouable ce soir).\n-- n8n envoie UN paramètre ($1), un texte JSON :\n--   {\"ids\": [178900, ...], \"names\": [\"dune imperium\", ...], \"filters\": {les hard_filters du nœud 5}}\n--   ids = bgg_id déjà connus (candidats 6b + jeux du formulaire) ; names = jeux cités dans le texte libre, sans bgg_id.\n\nwith input as (                                                -- étape 1 : résultat intermédiaire nommé « input »\n  select $1::jsonb as params                                   -- $1 (texte envoyé par n8n) converti en JSON, rangé dans la colonne « params »\n),                                                             -- la virgule annonce un 2e résultat intermédiaire\nrules as (                                                     -- étape 2 : « rules » = les filtres, convertis une seule fois\n  select (params->'filters'->>'p_players')::int       as players,       -- nombre de joueurs, en entier\n         (params->'filters'->>'p_max_duration')::int  as max_duration,  -- durée max d'une partie (min), ou null\n         (params->'filters'->>'p_min_age')::int       as min_age,       -- âge du plus jeune joueur\n         case when jsonb_typeof(params->'filters'->'p_complexities') = 'array'          -- si la complexité est une liste JSON...\n              then array(select jsonb_array_elements_text(params->'filters'->'p_complexities'))  -- ...on la convertit en liste Postgres\n         end                                          as complexities,  -- sinon null (= pas de filtre)\n         params->'filters'->>'p_max_luck'             as max_luck,      -- plafond de hasard en texte ('low', 'medium', 'high') ou null\n         array(select jsonb_array_elements_text(coalesce(params->'filters'->'p_exclude_ids', '[]')))::int[]\n                                                      as exclude_ids,   -- bgg_id des jeux à éviter (liste vide si absente)\n         array(select jsonb_array_elements_text(coalesce(params->'ids', '[]')))::int[]\n                                                      as ids,           -- bgg_id des jeux demandés : candidats + cités (liste vide si absente)\n         array(select jsonb_array_elements_text(coalesce(params->'names', '[]')))\n                                                      as names          -- noms cités dans le texte libre, à retrouver (liste vide si absente)\n  from input                                                   -- on lit tout cela dans « input »\n),                                                             -- la virgule annonce un 3e résultat intermédiaire\nname_matches as (                                              -- étape 2 bis : pour chaque nom cité, le jeu de la base qui lui ressemble le plus\n  select cited.cited_name, best_game.bgg_id                    -- le nom tel qu'écrit par le joueur, et le bgg_id trouvé\n  from rules,                                                  -- on lit la liste « names » préparée dans « rules »\n       unnest(rules.names) as cited(cited_name)                -- une ligne par nom cité (comme « for cited_name in names »)\n  cross join lateral (                                         -- pour CHAQUE nom cité, on lance la sous-requête ci-dessous\n    select game.bgg_id,                                        -- identifiant du jeu comparé\n           greatest(                                           -- greatest = max() : la meilleure des deux ressemblances\n             similarity(game.name, cited.cited_name),          --   ressemblance avec le nom principal (0 à 1, ignore majuscules et ponctuation)\n             coalesce((select max(similarity(alt_name, cited.cited_name))  --   meilleure ressemblance parmi les titres alternatifs (français...)\n                       from unnest(game.alternate_names) as alt_name), 0)  --   un titre alternatif par ligne ; 0 si la liste est vide\n           ) as score                                          -- score final du jeu pour ce nom\n    from games as game                                         -- la table des jeux\n    order by score desc,                                       -- le plus ressemblant d'abord\n             game.users_rated desc nulls last                  -- à égalité, le plus connu : le jeu de base plutôt qu'une réédition\n    limit 1                                                    -- on ne garde que le meilleur\n  ) as best_game                                               -- « best_game » = le meilleur jeu pour ce nom\n  where best_game.score >= 0.5                                 -- en dessous de 0,5 : trop différent, on considère le jeu introuvable\n)                                                              -- fin des résultats intermédiaires\n\n-- étape 3 : la requête principale, une ligne par jeu demandé\nselect game.bgg_id, game.name,                                       -- identifiant BGG et nom du jeu\n       array(select name_match.cited_name from name_matches as name_match  -- les noms cités dans le texte qui ont mené à ce jeu...\n             where name_match.bgg_id = game.bgg_id) as cited_names,        -- ...(liste vide pour un jeu trouvé par son bgg_id), lue par 6c-3\n       game.min_players, game.max_players,                           -- nombre de joueurs min et max\n       game.min_duration_min, game.max_duration_min,                 -- durée min et max d'une partie (0 = inconnue)\n       game.complexity, game.mode, game.luck,                           -- complexité, mode (coop, compétitif...), part de hasard\n       game.themes, game.bgg_rating,                                 -- thèmes et note moyenne BGG\n       game.categories, game.mechanics,                              -- catégories BGG (ex. Music, Humor) et mécaniques (ex. Drawing, Team-Based Game)\n       array_remove(array[                                     -- on construit une liste, puis on en retire les null\n         case when rules.players is not null                       -- filtre « nombre de joueurs », seulement s'il est donné :\n               and not (rules.players = any(game.recommended_players)  --   le nombre n'est pas dans ceux recommandés par BGG...\n                        or (cardinality(game.recommended_players) = 0          --   ...et, si BGG n'a pas de recommandation,\n                            and rules.players between game.min_players and game.max_players))  --   il n'est pas non plus entre le min et le max\n              then 'players' end,                              --   => le jeu est bloqué par « players »\n         case when rules.max_duration is not null                  -- filtre « durée », seulement s'il est donné :\n               and game.max_duration_min > rules.max_duration         --   la partie dure plus que le maximum demandé\n              then 'duration' end,                             --   => bloqué par « duration »\n         case when rules.min_age is not null                       -- filtre « âge », seulement s'il est donné :\n               and (game.min_age is null                          --   âge du jeu inconnu (règle stricte du 8 déc. : exclu)...\n                    or game.min_age > rules.min_age)                  --   ...ou âge minimum du jeu supérieur à celui du plus jeune joueur\n              then 'age' end,                                  --   => bloqué par « age »\n         case when rules.complexities is not null                  -- filtre « complexité », seulement s'il est donné :\n               and not (game.complexity = any(rules.complexities))    --   la complexité du jeu n'est pas dans la liste acceptée\n              then 'complexity' end,                           --   => bloqué par « complexity »\n         case when rules.max_luck is not null                      -- filtre « hasard », seulement s'il est donné :\n               and (select sort_order from vocabulary where field = 'luck' and value = game.luck)        --   rang du hasard du jeu (1, 2, 3)...\n                 > (select sort_order from vocabulary where field = 'luck' and value = rules.max_luck)    --   ...supérieur au rang du plafond\n              then 'luck' end,                                 --   => bloqué par « luck »\n         case when game.bgg_id = any(rules.exclude_ids)               -- le jeu fait partie des jeux à éviter d'un joueur\n              then 'avoided' end                               --   => bloqué par « avoided »\n       ], null) as blocked_by                                  -- résultat : liste des filtres violés ({} = aucun, jouable)\nfrom rules                                                     -- la ligne des filtres préparée plus haut (« rules »)\njoin games as game                                             -- la table des jeux ; « game » = le jeu de la ligne en cours\n  on game.bgg_id = any(rules.ids)                                     -- on garde les jeux dont le bgg_id est dans la liste demandée...\n  or game.bgg_id in (select name_match.bgg_id from name_matches as name_match);  -- ...et ceux retrouvés par leur nom (étape 2 bis)\n",
+        "query": "-- Nœud « 4b. Détails des jeux » (Postgres, Execute a SQL query)\n-- But : lire la fiche des jeux candidats (recherche 3c) ET des jeux cités par les joueurs, grâce à leur bgg_id :\n--       catégories et mécaniques BGG (pour que l'IA sache ce qu'on fait dans le jeu),\n--       et, pour chacun, les filtres stricts qu'il ne respecte pas (blocked_by vide = jouable ce soir).\n-- n8n envoie UN paramètre ($1), un texte JSON :\n--   {\"ids\": [178900, ...], \"names\": [\"dune imperium\", ...], \"filters\": {les hard_filters du nœud 3a}}\n--   ids = bgg_id déjà connus (candidats 3c + jeux du formulaire) ; names = jeux cités dans le texte libre, sans bgg_id.\n\nwith input as (                                                -- étape 1 : résultat intermédiaire nommé « input »\n  select $1::jsonb as params                                   -- $1 (texte envoyé par n8n) converti en JSON, rangé dans la colonne « params »\n),                                                             -- la virgule annonce un 2e résultat intermédiaire\nrules as (                                                     -- étape 2 : « rules » = les filtres, convertis une seule fois\n  select (params->'filters'->>'p_players')::int       as players,       -- nombre de joueurs, en entier\n         (params->'filters'->>'p_max_duration')::int  as max_duration,  -- durée max d'une partie (min), ou null\n         (params->'filters'->>'p_min_age')::int       as min_age,       -- âge du plus jeune joueur\n         case when jsonb_typeof(params->'filters'->'p_complexities') = 'array'          -- si la complexité est une liste JSON...\n              then array(select jsonb_array_elements_text(params->'filters'->'p_complexities'))  -- ...on la convertit en liste Postgres\n         end                                          as complexities,  -- sinon null (= pas de filtre)\n         params->'filters'->>'p_max_luck'             as max_luck,      -- plafond de hasard en texte ('low', 'medium', 'high') ou null\n         array(select jsonb_array_elements_text(coalesce(params->'filters'->'p_exclude_ids', '[]')))::int[]\n                                                      as exclude_ids,   -- bgg_id des jeux à éviter (liste vide si absente)\n         array(select jsonb_array_elements_text(coalesce(params->'ids', '[]')))::int[]\n                                                      as ids,           -- bgg_id des jeux demandés : candidats + cités (liste vide si absente)\n         array(select jsonb_array_elements_text(coalesce(params->'names', '[]')))\n                                                      as names          -- noms cités dans le texte libre, à retrouver (liste vide si absente)\n  from input                                                   -- on lit tout cela dans « input »\n),                                                             -- la virgule annonce un 3e résultat intermédiaire\nname_matches as (                                              -- étape 2 bis : pour chaque nom cité, le jeu de la base qui lui ressemble le plus\n  select cited.cited_name, best_game.bgg_id                    -- le nom tel qu'écrit par le joueur, et le bgg_id trouvé\n  from rules,                                                  -- on lit la liste « names » préparée dans « rules »\n       unnest(rules.names) as cited(cited_name)                -- une ligne par nom cité (comme « for cited_name in names »)\n  cross join lateral (                                         -- pour CHAQUE nom cité, on lance la sous-requête ci-dessous\n    select game.bgg_id,                                        -- identifiant du jeu comparé\n           greatest(                                           -- greatest = max() : la meilleure des deux ressemblances\n             similarity(game.name, cited.cited_name),          --   ressemblance avec le nom principal (0 à 1, ignore majuscules et ponctuation)\n             coalesce((select max(similarity(alt_name, cited.cited_name))  --   meilleure ressemblance parmi les titres alternatifs (français...)\n                       from unnest(game.alternate_names) as alt_name), 0)  --   un titre alternatif par ligne ; 0 si la liste est vide\n           ) as score                                          -- score final du jeu pour ce nom\n    from games as game                                         -- la table des jeux\n    order by score desc,                                       -- le plus ressemblant d'abord\n             game.users_rated desc nulls last                  -- à égalité, le plus connu : le jeu de base plutôt qu'une réédition\n    limit 1                                                    -- on ne garde que le meilleur\n  ) as best_game                                               -- « best_game » = le meilleur jeu pour ce nom\n  where best_game.score >= 0.5                                 -- en dessous de 0,5 : trop différent, on considère le jeu introuvable\n)                                                              -- fin des résultats intermédiaires\n\n-- étape 3 : la requête principale, une ligne par jeu demandé\nselect game.bgg_id, game.name,                                       -- identifiant BGG et nom du jeu\n       array(select name_match.cited_name from name_matches as name_match  -- les noms cités dans le texte qui ont mené à ce jeu...\n             where name_match.bgg_id = game.bgg_id) as cited_names,        -- ...(liste vide pour un jeu trouvé par son bgg_id), lue par 4c\n       game.min_players, game.max_players,                           -- nombre de joueurs min et max\n       game.min_duration_min, game.max_duration_min,                 -- durée min et max d'une partie (0 = inconnue)\n       game.complexity, game.mode, game.luck,                           -- complexité, mode (coop, compétitif...), part de hasard\n       game.themes, game.bgg_rating,                                 -- thèmes et note moyenne BGG\n       game.categories, game.mechanics,                              -- catégories BGG (ex. Music, Humor) et mécaniques (ex. Drawing, Team-Based Game)\n       array_remove(array[                                     -- on construit une liste, puis on en retire les null\n         case when rules.players is not null                       -- filtre « nombre de joueurs », seulement s'il est donné :\n               and not (rules.players = any(game.recommended_players)  --   le nombre n'est pas dans ceux recommandés par BGG...\n                        or (cardinality(game.recommended_players) = 0          --   ...et, si BGG n'a pas de recommandation,\n                            and rules.players between game.min_players and game.max_players))  --   il n'est pas non plus entre le min et le max\n              then 'players' end,                              --   => le jeu est bloqué par « players »\n         case when rules.max_duration is not null                  -- filtre « durée », seulement s'il est donné :\n               and game.max_duration_min > rules.max_duration         --   la partie dure plus que le maximum demandé\n              then 'duration' end,                             --   => bloqué par « duration »\n         case when rules.min_age is not null                       -- filtre « âge », seulement s'il est donné :\n               and (game.min_age is null                          --   âge du jeu inconnu (règle stricte du 8 déc. : exclu)...\n                    or game.min_age > rules.min_age)                  --   ...ou âge minimum du jeu supérieur à celui du plus jeune joueur\n              then 'age' end,                                  --   => bloqué par « age »\n         case when rules.complexities is not null                  -- filtre « complexité », seulement s'il est donné :\n               and not (game.complexity = any(rules.complexities))    --   la complexité du jeu n'est pas dans la liste acceptée\n              then 'complexity' end,                           --   => bloqué par « complexity »\n         case when rules.max_luck is not null                      -- filtre « hasard », seulement s'il est donné :\n               and (select sort_order from vocabulary where field = 'luck' and value = game.luck)        --   rang du hasard du jeu (1, 2, 3)...\n                 > (select sort_order from vocabulary where field = 'luck' and value = rules.max_luck)    --   ...supérieur au rang du plafond\n              then 'luck' end,                                 --   => bloqué par « luck »\n         case when game.bgg_id = any(rules.exclude_ids)               -- le jeu fait partie des jeux à éviter d'un joueur\n              then 'avoided' end                               --   => bloqué par « avoided »\n       ], null) as blocked_by                                  -- résultat : liste des filtres violés ({} = aucun, jouable)\nfrom rules                                                     -- la ligne des filtres préparée plus haut (« rules »)\njoin games as game                                             -- la table des jeux ; « game » = le jeu de la ligne en cours\n  on game.bgg_id = any(rules.ids)                                     -- on garde les jeux dont le bgg_id est dans la liste demandée...\n  or game.bgg_id in (select name_match.bgg_id from name_matches as name_match);  -- ...et ceux retrouvés par leur nom (étape 2 bis)\n",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({\n  ids: [\n    ...$('6c-1. Regrouper candidats').first().json.candidates.map(game => game.bgg_id),\n    ...['owned_games','games_to_replay','games_to_try']\n      .flatMap(list => $('5. Synthèse Critères Soirée').first().json[list])\n      .map(game => game.bgg_id)\n      .filter(id => id)\n  ],\n  names: ['owned_games','games_to_replay','games_to_try']\n    .flatMap(list => $('5. Synthèse Critères Soirée').first().json[list])\n    .filter(game => !game.bgg_id)\n    .map(game => game.name),\n  filters: $('5. Synthèse Critères Soirée').first().json.hard_filters\n}) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({\n  ids: [\n    ...$('4a. Regroupement des candidats').first().json.candidates.map(game => game.bgg_id),\n    ...['owned_games','games_to_replay','games_to_try']\n      .flatMap(list => $('3a. Synthèse des critères').first().json[list])\n      .map(game => game.bgg_id)\n      .filter(id => id)\n  ],\n  names: ['owned_games','games_to_replay','games_to_try']\n    .flatMap(list => $('3a. Synthèse des critères').first().json[list])\n    .filter(game => !game.bgg_id)\n    .map(game => game.name),\n  filters: $('3a. Synthèse des critères').first().json.hard_filters\n}) ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        3584,
-        1552
+        5220,
+        3004
       ],
-      "id": "8701a858-5335-4720-b588-fb190db0987d",
-      "name": "6c-2. Détails des jeux",
+      "id": "a4647e01-be39-480c-b852-b1e12658c577",
+      "name": "4b. Détails des jeux",
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
@@ -328,6 +329,7 @@
             }
           ]
         },
+        "simplify": false,
         "builtInTools": {},
         "options": {
           "textFormat": {
@@ -341,11 +343,11 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        4128,
-        1552
+        5800,
+        3004
       ],
-      "id": "a94c8173-20d8-469d-80c1-646aa08a3e57",
-      "name": "6c-4. IA notes en tags",
+      "id": "f33909b7-7e6e-4dd9-b46c-d803e3369169",
+      "name": "5a. IA : notes en tags",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "credentials": {
@@ -358,52 +360,52 @@
     },
     {
       "parameters": {
-        "jsCode": "// Nœud « 6c-5. Contrôle anti-invention » (Code, JavaScript, Run Once for All Items)\n// But : lire la réponse de l'IA (6c-4) et ne garder que des tags qui existent vraiment chez les candidats,\n//       et des pseudos qui existent vraiment. L'IA ne peut donc rien ajouter : ni jeu, ni tag, ni joueur.\n\n// 1. Lire le dossier (plomberie n8n) et la réponse de l'IA\nconst dossier = $('6c-3. Préparer dossier IA').first().json;\nlet answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // objet si « JSON Object » est activé\nif (typeof answer === 'string') {                                           // sécurité : texte, avec ou sans balises ```json\n  try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }\n}\n\n// 2. Filtrer les tags : seulement ceux de la liste envoyée à l'IA\nconst allowedTags = new Set(dossier.bgg_tags);\nconst inventedTags = new Set();                                             // tags inventés par l'IA, jetés\nconst keepAllowed = (tags) => (Array.isArray(tags) ? tags : [])\n  .filter(tag => { if (allowedTags.has(tag)) return true; inventedTags.add(tag); return false; });\n\n// 3. Filtrer les joueurs : seulement ceux qui ont vraiment une note perso\nconst withNote = new Set(dossier.players.filter(player => player.personal_note).map(player => player.nickname));\nconst personalTags = {};\nfor (const [nickname, tags] of Object.entries(answer?.personal_note_tags || {})) {\n  if (withNote.has(nickname)) personalTags[nickname] = keepAllowed(tags);   // pseudo inventé ou sans note : ignoré\n}\n\n// 4. Sortie : le dossier complet + les tags validés + un rapport de contrôle\nreturn [{ json: {\n  ...dossier,\n  organizer_note_tags: keepAllowed(answer?.organizer_note_tags),\n  personal_note_tags: personalTags,\n  ai_check: {\n    ai_parse_ok: answer != null,\n    invented_tags: [...inventedTags],\n    invented_tags_count: inventedTags.size,                                 // métrique d'évaluation : nombre d'inventions jetées\n    players_without_answer: [...withNote].filter(nickname => !(nickname in personalTags)),\n  },\n} }];\n"
+        "jsCode": "// Nœud « 5b. Contrôle anti-invention » (Code, JavaScript, Run Once for All Items)\n// But : lire la réponse de l'IA (5a) et ne garder que des tags qui existent vraiment chez les candidats,\n//       et des pseudos qui existent vraiment. L'IA ne peut donc rien ajouter : ni jeu, ni tag, ni joueur.\n\n// 1. Lire le dossier (plomberie n8n) et la réponse de l'IA\nconst dossier = $('4c. Préparation du dossier IA').first().json;\nlet answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // objet si « JSON Object » est activé\nif (typeof answer === 'string') {                                           // sécurité : texte, avec ou sans balises ```json\n  try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }\n}\n\n// 2. Filtrer les tags : seulement ceux de la liste envoyée à l'IA\nconst allowedTags = new Set(dossier.bgg_tags);\nconst inventedTags = new Set();                                             // tags inventés par l'IA, jetés\nconst keepAllowed = (tags) => (Array.isArray(tags) ? tags : [])\n  .filter(tag => { if (allowedTags.has(tag)) return true; inventedTags.add(tag); return false; });\n\n// 3. Filtrer les joueurs : seulement ceux qui ont vraiment une note perso\nconst withNote = new Set(dossier.players.filter(player => player.personal_note).map(player => player.nickname));\nconst personalTags = {};\nfor (const [nickname, tags] of Object.entries(answer?.personal_note_tags || {})) {\n  if (withNote.has(nickname)) personalTags[nickname] = keepAllowed(tags);   // pseudo inventé ou sans note : ignoré\n}\n\n// 4. Sortie : le dossier complet + les tags validés + un rapport de contrôle\nreturn [{ json: {\n  ...dossier,\n  organizer_note_tags: keepAllowed(answer?.organizer_note_tags),\n  personal_note_tags: personalTags,\n  ai_check: {\n    ai_parse_ok: answer != null,\n    invented_tags: [...inventedTags],\n    invented_tags_count: inventedTags.size,                                 // métrique d'évaluation : nombre d'inventions jetées\n    players_without_answer: [...withNote].filter(nickname => !(nickname in personalTags)),\n  },\n} }];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4432,
-        1552
+        6040,
+        3004
       ],
-      "id": "23ca2937-e5b9-4a13-893d-d414ad9df647",
-      "name": "6c-5. Contrôle anti-invention",
+      "id": "4714ec68-74c7-4f71-b83a-3449e7a43834",
+      "name": "5b. Contrôle anti-invention",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "language": "pythonNative",
-        "pythonCode": "# Nœud « 6c-6. Calcul des scores » (Code, Python natif, Run Once for All Items)\n# But : retirer les doublons d'édition, appliquer la grille de notation à chaque jeu et chaque joueur, classer les jeux.\n# Aucun import (instance Jedha). Entrée : UN élément, le dossier contrôlé par 6c-5.\n\ndossier = dict(_items[0][\"json\"])\nplayers = dossier[\"players\"]\norganizer_tags = [tag.lower() for tag in dossier.get(\"organizer_note_tags\") or []]   # en minuscules : « Real-Time » = « Real-time »\npersonal_tags = {nickname: [tag.lower() for tag in tags]\n                 for nickname, tags in (dossier.get(\"personal_note_tags\") or {}).items()}\n\n# 1. Doublons d'édition : même nom avant « : » ou « ( » = même jeu\n#    ex. « Telestrations: 12 Player Party Pack » et « Telestrations » -> on n'en garde qu'un\ndef base_name(name):\n    return name.split(\":\")[0].split(\"(\")[0].strip().lower()\n\ndef keep_priority(game):                       # le plus petit gagne : cité d'abord, puis nom le plus court, puis meilleure note\n    return (0 if game[\"cited_by\"] else 1, len(game[\"name\"]), -(game.get(\"bgg_rating\") or 0))\n\nfamilies = {}                                  # nom de base -> jeux de la même famille\nfor game in dossier[\"candidates\"]:\n    families.setdefault(base_name(game[\"name\"]), []).append(game)\nunique_games = []\nduplicates_removed = []\nfor games in families.values():\n    games.sort(key=keep_priority)\n    kept = games[0]\n    unique_games.append(kept)\n    for other in games[1:]:\n        if other[\"cited_by\"]:                  # un jeu cité n'est jamais retiré\n            unique_games.append(other)\n        else:\n            duplicates_removed.append({\"bgg_id\": other[\"bgg_id\"], \"name\": other[\"name\"], \"kept_bgg_id\": kept[\"bgg_id\"]})\n\n# 2. La grille : on part de 5, on ajoute ou on retire, on borne entre 0 et 10\nowned_ids = {game[\"bgg_id\"] for game in unique_games\n             if any(cite[\"list\"] == \"owned_games\" for cite in game[\"cited_by\"])}\n\ndef game_tags(game):\n    return [tag.lower() for tag in (game.get(\"categories\") or []) + (game.get(\"mechanics\") or [])]\n\ndef matched(wanted_tags, tags):\n    \"\"\"Tags demandés trouvés dans le jeu. « drawing » trouve aussi « line drawing » (mot contenu dans le tag).\"\"\"\n    return [wanted for wanted in wanted_tags if any(wanted in tag for tag in tags)]\n\ndef player_score(player, game):\n    tags = game_tags(game)\n    score = 5\n    score += min(len(matched(organizer_tags, tags)), 2)                           # souhaits de l'organisateur trouvés dans le jeu : +1 chacun, au plus +2\n    wanted = player.get(\"preferred_mode\")\n    if wanted and wanted == game.get(\"mode\"):                             # mode identique\n        score += 2\n    elif wanted == \"cooperative\" and game.get(\"mode\") == \"mixed\":         # jeu en équipes pour un amateur de coop\n        score += 1\n    elif wanted in (\"cooperative\", \"competitive\") and game.get(\"mode\") in (\"cooperative\", \"competitive\") and wanted != game.get(\"mode\"):\n        score -= 1                                                        # modes opposés\n    common_themes = [theme for theme in player.get(\"preferred_themes\") or [] if theme in (game.get(\"themes\") or [])]\n    score += min(len(common_themes), 2)                                   # +1 par thème commun, au plus +2\n    if matched(personal_tags.get(player[\"nickname\"], []), tags):             # la note perso (traduite en tags par l'IA) colle au jeu\n        score += 2\n    if any(cite[\"player\"] == player[\"nickname\"] and cite[\"list\"] in (\"games_to_replay\", \"games_to_try\")\n           for cite in game[\"cited_by\"]):\n        score += 2\n    if game[\"bgg_id\"] in owned_ids:                                       # quelqu'un l'a ce soir\n        score += 1\n    return max(0, min(10, score))\n\n# 3. Score de groupe = moyenne ; le joueur le moins content sert à départager\nscored = []\nfor game in unique_games:\n    scores = {player[\"nickname\"]: player_score(player, game) for player in players}\n    values = list(scores.values())\n    scored.append(dict(game,\n        player_scores=scores,\n        group_score=round(sum(values) / len(values), 2),\n        min_player_score=min(values),\n        organizer_matches=matched(organizer_tags, game_tags(game)),       # pour expliquer la note pendant la démo\n    ))\nscored.sort(key=lambda game: (-game[\"group_score\"], -game[\"min_player_score\"], -(game.get(\"bgg_rating\") or 0)))\n\ndossier[\"candidates\"] = scored\ndossier[\"duplicates_removed\"] = duplicates_removed\nreturn [{\"json\": dossier}]\n"
+        "pythonCode": "# Nœud « 6a. Calcul des scores » (Code, Python natif, Run Once for All Items)\n# But : retirer les doublons d'édition, appliquer la grille de notation à chaque jeu et chaque joueur, classer les jeux.\n# Aucun import (instance Jedha). Entrée : UN élément, le dossier contrôlé par 5b.\n\ndossier = dict(_items[0][\"json\"])\nplayers = dossier[\"players\"]\norganizer_tags = [tag.lower() for tag in dossier.get(\"organizer_note_tags\") or []]   # en minuscules : « Real-Time » = « Real-time »\npersonal_tags = {nickname: [tag.lower() for tag in tags]\n                 for nickname, tags in (dossier.get(\"personal_note_tags\") or {}).items()}\n\n# 1. Doublons d'édition : même nom avant « : » ou « ( » = même jeu\n#    ex. « Telestrations: 12 Player Party Pack » et « Telestrations » -> on n'en garde qu'un\ndef base_name(name):\n    return name.split(\":\")[0].split(\"(\")[0].strip().lower()\n\ndef keep_priority(game):                       # le plus petit gagne : cité d'abord, puis nom le plus court, puis meilleure note\n    return (0 if game[\"cited_by\"] else 1, len(game[\"name\"]), -(game.get(\"bgg_rating\") or 0))\n\nfamilies = {}                                  # nom de base -> jeux de la même famille\nfor game in dossier[\"candidates\"]:\n    families.setdefault(base_name(game[\"name\"]), []).append(game)\nunique_games = []\nduplicates_removed = []\nfor games in families.values():\n    games.sort(key=keep_priority)\n    kept = games[0]\n    unique_games.append(kept)\n    for other in games[1:]:\n        if other[\"cited_by\"]:                  # un jeu cité n'est jamais retiré\n            unique_games.append(other)\n        else:\n            duplicates_removed.append({\"bgg_id\": other[\"bgg_id\"], \"name\": other[\"name\"], \"kept_bgg_id\": kept[\"bgg_id\"]})\n\n# 2. La grille : on part de 5, on ajoute ou on retire, on borne entre 0 et 10\nowned_ids = {game[\"bgg_id\"] for game in unique_games\n             if any(cite[\"list\"] == \"owned_games\" for cite in game[\"cited_by\"])}\n\ndef game_tags(game):\n    return [tag.lower() for tag in (game.get(\"categories\") or []) + (game.get(\"mechanics\") or [])]\n\ndef matched(wanted_tags, tags):\n    \"\"\"Tags demandés trouvés dans le jeu. « drawing » trouve aussi « line drawing » (mot contenu dans le tag).\"\"\"\n    return [wanted for wanted in wanted_tags if any(wanted in tag for tag in tags)]\n\ndef player_score(player, game):\n    tags = game_tags(game)\n    score = 5\n    score += min(len(matched(organizer_tags, tags)), 2)                           # souhaits de l'organisateur trouvés dans le jeu : +1 chacun, au plus +2\n    wanted = player.get(\"preferred_mode\")\n    if wanted and wanted == game.get(\"mode\"):                             # mode identique\n        score += 2\n    elif wanted == \"cooperative\" and game.get(\"mode\") == \"mixed\":         # jeu en équipes pour un amateur de coop\n        score += 1\n    elif wanted in (\"cooperative\", \"competitive\") and game.get(\"mode\") in (\"cooperative\", \"competitive\") and wanted != game.get(\"mode\"):\n        score -= 1                                                        # modes opposés\n    common_themes = [theme for theme in player.get(\"preferred_themes\") or [] if theme in (game.get(\"themes\") or [])]\n    score += min(len(common_themes), 2)                                   # +1 par thème commun, au plus +2\n    if matched(personal_tags.get(player[\"nickname\"], []), tags):             # la note perso (traduite en tags par l'IA) colle au jeu\n        score += 2\n    if any(cite[\"player\"] == player[\"nickname\"] and cite[\"list\"] in (\"games_to_replay\", \"games_to_try\")\n           for cite in game[\"cited_by\"]):\n        score += 2\n    if game[\"bgg_id\"] in owned_ids:                                       # quelqu'un l'a ce soir\n        score += 1\n    return max(0, min(10, score))\n\n# 3. Score de groupe = moyenne ; le joueur le moins content sert à départager\nscored = []\nfor game in unique_games:\n    scores = {player[\"nickname\"]: player_score(player, game) for player in players}\n    values = list(scores.values())\n    scored.append(dict(game,\n        player_scores=scores,\n        group_score=round(sum(values) / len(values), 2),\n        min_player_score=min(values),\n        organizer_matches=matched(organizer_tags, game_tags(game)),       # pour expliquer la note pendant la démo\n    ))\nscored.sort(key=lambda game: (-game[\"group_score\"], -game[\"min_player_score\"], -(game.get(\"bgg_rating\") or 0)))\n\ndossier[\"candidates\"] = scored\ndossier[\"duplicates_removed\"] = duplicates_removed\nreturn [{\"json\": dossier}]\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4640,
-        1552
+        6620,
+        3004
       ],
-      "id": "5a0a03cc-f6ab-4b06-81a7-65ccd06a0614",
-      "name": "6c-6. Calcul des scores",
+      "id": "3184a2a8-f589-445c-abba-dd365c36ccbf",
+      "name": "6a. Calcul des scores",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "language": "pythonNative",
-        "pythonCode": "# Nœud « 6d. Planning soirée » (Code, Python natif, Run Once for All Items)\n# But : construire 3 propositions de soirée (jeux + horaires) à partir des jeux classés par 6c-6,\n#       et préparer les messages pour les jeux cités refusés (rejected_requests).\n# Aucun import (instance Jedha). Entrée : UN élément, le dossier classé par 6c-6.\n# Sortie : le format attendu par le site (README : proposals, rejected_requests).\n\ndossier = dict(_items[0][\"json\"])\ngames = dossier[\"candidates\"]                      # déjà triés du meilleur au moins bon (6c-6)\nplayers = dossier[\"players\"]\ntotal_min = dossier[\"total_duration_min\"]          # durée de la soirée en minutes (calculée au nœud 5)\n\n# --- Réglages (modifiables en un seul endroit) ---\nDEFAULT_GAME_MIN = 30        # durée retenue quand BGG ne donne pas de durée (0)\nRULES_NEW_MIN = 10           # explication des règles d'un jeu que personne n'a cité\nRULES_KNOWN_MIN = 5          # explication rapide si un joueur possède ou connaît le jeu\nTRANSITION_MIN = 5           # ranger un jeu, sortir le suivant\nPAUSE_MIN = 15               # pause au milieu des soirées longues\nPAUSE_IF_LONGER_THAN = 150   # pas de pause pour une soirée courte\nSATISFIED_FROM = 7           # un joueur est « content » d'un jeu à partir de cette note\n\n\n# 1. Heures : « 21:00 » <-> minutes depuis minuit\ndef to_minutes(hhmm):\n    hours, minutes = hhmm.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef to_hhmm(total):\n    total = total % (24 * 60)                       # après minuit : 24:30 -> 00:30\n    return str(total // 60).zfill(2) + \":\" + str(total % 60).zfill(2)\n\nstart = to_minutes(dossier.get(\"start_time\") or \"20:00\")\n\n\n# 2. Durées d'un jeu\ndef play_min(game):\n    \"\"\"Durée d'une partie : la durée max BGG, sinon la min, sinon la valeur par défaut.\"\"\"\n    return game.get(\"max_duration_min\") or game.get(\"min_duration_min\") or DEFAULT_GAME_MIN\n\ndef rules_min(game):\n    return RULES_KNOWN_MIN if game[\"cited_by\"] else RULES_NEW_MIN\n\ndef slot_min(game):\n    return rules_min(game) + play_min(game) + TRANSITION_MIN\n\nbudget = total_min - (PAUSE_MIN if total_min > PAUSE_IF_LONGER_THAN else 0)\n\n\n# 3. Remplir une soirée : on prend les jeux dans l'ordre donné tant qu'il reste du temps\ndef fill(ordered_games, already=None):\n    chosen = list(already or [])\n    used = sum(slot_min(game) for game in chosen)\n    for game in ordered_games:\n        if game in chosen:\n            continue\n        if used + slot_min(game) <= budget:\n            chosen.append(game)\n            used += slot_min(game)\n    return chosen\n\n\n# 4. Les 3 propositions\n# 4a. Le meilleur pour le groupe : ordre du classement\nbest_for_group = fill(games)\n\n# 4b. Chacun son coup de cœur : chaque joueur reçoit d'abord son jeu préféré (pas encore choisi)\nfavorites = []\nfor player in players:\n    nickname = player[\"nickname\"]\n    ranked_for_player = sorted(games, key=lambda game: -game[\"player_scores\"][nickname])  # tri stable : à égalité, ordre du groupe\n    for game in ranked_for_player:\n        if game not in favorites:\n            favorites.append(game)\n            break\nfavorites_evening = fill(games, fill(favorites))\n\n# 4c. Avec les jeux de la table : d'abord les jeux possédés par un joueur (disponibles ce soir)\nowned = [game for game in games if any(cite[\"list\"] == \"owned_games\" for cite in game[\"cited_by\"])]\nowned_evening = fill(games, fill(owned))\n\n\n# 5. Horaires : le jeu le plus court en premier (échauffement), puis l'ordre choisi ; pause au milieu\ndef schedule(chosen):\n    if not chosen:\n        return []\n    warm_up = min(chosen, key=play_min)\n    ordered = [warm_up] + [game for game in chosen if game is not warm_up]\n    lines = []\n    clock = start\n    pause_done = total_min <= PAUSE_IF_LONGER_THAN\n    for game in ordered:\n        if not pause_done and clock - start >= total_min / 2:\n            lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + PAUSE_MIN), \"label\": \"Pause\"})\n            clock += PAUSE_MIN\n            pause_done = True\n        lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + rules_min(game)),\n                      \"label\": \"Explication des règles : \" + game[\"name\"]})\n        clock += rules_min(game)\n        lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + play_min(game)),\n                      \"label\": \"Partie de \" + game[\"name\"]})\n        clock += play_min(game) + TRANSITION_MIN\n    return lines\n\ndef game_card(game):\n    return {\n        \"bgg_id\": game[\"bgg_id\"],\n        \"name\": game[\"name\"],\n        \"duration_min\": play_min(game),\n        \"duration_estimated\": not (game.get(\"max_duration_min\") or game.get(\"min_duration_min\")),\n        \"rules_explanation_min\": rules_min(game),\n        \"group_score\": game[\"group_score\"],\n        \"players_satisfied\": [name for name, score in game[\"player_scores\"].items() if score >= SATISFIED_FROM],\n        \"owned_by\": [cite[\"player\"] for cite in game[\"cited_by\"] if cite[\"list\"] == \"owned_games\"],\n        \"bgg_url\": \"https://boardgamegeek.com/boardgame/\" + str(game[\"bgg_id\"]),\n        \"buy_url\": None,\n    }\n\ndef proposal(rank, title, chosen):\n    happy = {name for game in chosen for name, score in game[\"player_scores\"].items() if score >= SATISFIED_FROM}\n    return {\n        \"rank\": rank,\n        \"title\": title,\n        \"reason\": None,                              # phrase écrite par le nœud « explications » (IA)\n        \"players_without_favorite\": [p[\"nickname\"] for p in players if p[\"nickname\"] not in happy],\n        \"games\": [game_card(game) for game in chosen],\n        \"schedule\": schedule(chosen),\n    }\n\noptions = [(\"Le meilleur pour tout le groupe\", best_for_group), (\"Chacun son coup de cœur\", favorites_evening)]\nif owned:                                            # seulement si un joueur a apporté un jeu\n    options.append((\"Avec les jeux de la table\", owned_evening))\n# Plan B : la même méthode, mais sans les jeux de la proposition 1 (utile quand les propositions se ressemblent)\noptions.append((\"Plan B : d'autres jeux\", fill([game for game in games if game not in best_for_group])))\n\nproposals = []\nseen = []                                            # listes de bgg_id déjà proposées\nfor title, chosen in options:\n    ids = sorted(game[\"bgg_id\"] for game in chosen)\n    if not chosen or ids in seen:                    # proposition vide ou identique à une précédente : on la saute\n        continue\n    seen.append(ids)\n    proposals.append(proposal(len(proposals) + 1, title, chosen))\n    if len(proposals) == 3:                          # 3 propositions au maximum\n        break\n\n\n# 6. Jeux cités refusés : un message en français par joueur\nREASONS_FR = {\n    \"players\": \"il ne se joue pas bien à \" + str(len(players)) + \" joueurs\",\n    \"duration\": \"une partie est trop longue pour ce soir\",\n    \"age\": \"il n'est pas adapté à l'âge du plus jeune joueur\",\n    \"complexity\": \"il est plus complexe que le niveau demandé\",\n    \"luck\": \"il a plus de hasard que le niveau demandé\",\n    \"avoided\": \"un joueur a demandé à l'éviter\",\n}\nrejected_requests = []\nfor game in dossier.get(\"rejected_cited\", []):\n    why = \", \".join(REASONS_FR.get(code, code) for code in game[\"blocked_by\"])\n    for nickname in sorted({cite[\"player\"] for cite in game[\"cited_by\"]}):\n        rejected_requests.append({\"nickname\": nickname, \"message\": \"Pas de \" + game[\"name\"] + \" ce soir : \" + why + \".\"})\nfor game in dossier.get(\"unknown_cited\", []):\n    for nickname in game[\"players\"]:\n        rejected_requests.append({\"nickname\": nickname,\n                                  \"message\": game[\"name\"] + \" est introuvable dans notre base de jeux : il n'a pas pu être proposé.\"})\n\nreturn [{\"json\": {\n    \"party_id\": dossier[\"party_id\"],\n    \"status\": \"ok\",\n    \"proposals\": proposals,\n    \"rejected_requests\": rejected_requests,\n    \"duplicates_removed\": dossier.get(\"duplicates_removed\", []),\n    \"ai_check\": dossier.get(\"ai_check\"),\n    \"organizer_note\": dossier.get(\"organizer_note\"),\n}}]\n"
+        "pythonCode": "# Nœud « 6b. Planning de la soirée » (Code, Python natif, Run Once for All Items)\n# But : construire 3 propositions de soirée (jeux + horaires) à partir des jeux classés par 6a,\n#       et préparer les messages pour les jeux cités refusés (rejected_requests).\n# Aucun import (instance Jedha). Entrée : UN élément, le dossier classé par 6a.\n# Sortie : le format attendu par le site (README : proposals, rejected_requests).\n\ndossier = dict(_items[0][\"json\"])\ngames = dossier[\"candidates\"]                      # déjà triés du meilleur au moins bon (6a)\nplayers = dossier[\"players\"]\ntotal_min = dossier[\"total_duration_min\"]          # durée de la soirée en minutes (calculée au nœud 3a)\n\n# --- Réglages (modifiables en un seul endroit) ---\nDEFAULT_GAME_MIN = 30        # durée retenue quand BGG ne donne pas de durée (0)\nRULES_NEW_MIN = 10           # explication des règles d'un jeu que personne n'a cité\nRULES_KNOWN_MIN = 5          # explication rapide si un joueur possède ou connaît le jeu\nTRANSITION_MIN = 5           # ranger un jeu, sortir le suivant\nPAUSE_MIN = 15               # pause au milieu des soirées longues\nPAUSE_IF_LONGER_THAN = 150   # pas de pause pour une soirée courte\nSATISFIED_FROM = 7           # un joueur est « content » d'un jeu à partir de cette note\n\n\n# 1. Heures : « 21:00 » <-> minutes depuis minuit\ndef to_minutes(hhmm):\n    hours, minutes = hhmm.split(\":\")\n    return int(hours) * 60 + int(minutes)\n\ndef to_hhmm(total):\n    total = total % (24 * 60)                       # après minuit : 24:30 -> 00:30\n    return str(total // 60).zfill(2) + \":\" + str(total % 60).zfill(2)\n\nstart = to_minutes(dossier.get(\"start_time\") or \"20:00\")\n\n\n# 2. Durées d'un jeu\ndef play_min(game):\n    \"\"\"Durée d'une partie : la durée max BGG, sinon la min, sinon la valeur par défaut.\"\"\"\n    return game.get(\"max_duration_min\") or game.get(\"min_duration_min\") or DEFAULT_GAME_MIN\n\ndef rules_min(game):\n    return RULES_KNOWN_MIN if game[\"cited_by\"] else RULES_NEW_MIN\n\ndef slot_min(game):\n    return rules_min(game) + play_min(game) + TRANSITION_MIN\n\nbudget = total_min - (PAUSE_MIN if total_min > PAUSE_IF_LONGER_THAN else 0)\n\n\n# 3. Remplir une soirée : on prend les jeux dans l'ordre donné tant qu'il reste du temps\ndef fill(ordered_games, already=None):\n    chosen = list(already or [])\n    used = sum(slot_min(game) for game in chosen)\n    for game in ordered_games:\n        if game in chosen:\n            continue\n        if used + slot_min(game) <= budget:\n            chosen.append(game)\n            used += slot_min(game)\n    return chosen\n\n\n# 4. Les 3 propositions\n# 4a. Le meilleur pour le groupe : ordre du classement\nbest_for_group = fill(games)\n\n# 4b. Chacun son coup de cœur : chaque joueur reçoit d'abord son jeu préféré (pas encore choisi)\nfavorites = []\nfor player in players:\n    nickname = player[\"nickname\"]\n    ranked_for_player = sorted(games, key=lambda game: -game[\"player_scores\"][nickname])  # tri stable : à égalité, ordre du groupe\n    for game in ranked_for_player:\n        if game not in favorites:\n            favorites.append(game)\n            break\nfavorites_evening = fill(games, fill(favorites))\n\n# 4c. Avec les jeux de la table : d'abord les jeux possédés par un joueur (disponibles ce soir)\nowned = [game for game in games if any(cite[\"list\"] == \"owned_games\" for cite in game[\"cited_by\"])]\nowned_evening = fill(games, fill(owned))\n\n\n# 5. Horaires : le jeu le plus court en premier (échauffement), puis l'ordre choisi ; pause au milieu\ndef schedule(chosen):\n    if not chosen:\n        return []\n    warm_up = min(chosen, key=play_min)\n    ordered = [warm_up] + [game for game in chosen if game is not warm_up]\n    lines = []\n    clock = start\n    pause_done = total_min <= PAUSE_IF_LONGER_THAN\n    for game in ordered:\n        if not pause_done and clock - start >= total_min / 2:\n            lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + PAUSE_MIN), \"label\": \"Pause\"})\n            clock += PAUSE_MIN\n            pause_done = True\n        lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + rules_min(game)),\n                      \"label\": \"Explication des règles : \" + game[\"name\"]})\n        clock += rules_min(game)\n        lines.append({\"start\": to_hhmm(clock), \"end\": to_hhmm(clock + play_min(game)),\n                      \"label\": \"Partie de \" + game[\"name\"]})\n        clock += play_min(game) + TRANSITION_MIN\n    return lines\n\ndef game_card(game):\n    return {\n        \"bgg_id\": game[\"bgg_id\"],\n        \"name\": game[\"name\"],\n        \"duration_min\": play_min(game),\n        \"duration_estimated\": not (game.get(\"max_duration_min\") or game.get(\"min_duration_min\")),\n        \"rules_explanation_min\": rules_min(game),\n        \"group_score\": game[\"group_score\"],\n        \"players_satisfied\": [name for name, score in game[\"player_scores\"].items() if score >= SATISFIED_FROM],\n        \"owned_by\": [cite[\"player\"] for cite in game[\"cited_by\"] if cite[\"list\"] == \"owned_games\"],\n        \"bgg_url\": \"https://boardgamegeek.com/boardgame/\" + str(game[\"bgg_id\"]),\n        \"buy_url\": None,\n    }\n\ndef proposal(rank, title, chosen):\n    happy = {name for game in chosen for name, score in game[\"player_scores\"].items() if score >= SATISFIED_FROM}\n    return {\n        \"rank\": rank,\n        \"title\": title,\n        \"reason\": None,                              # phrase écrite par le nœud « explications » (IA)\n        \"players_without_favorite\": [p[\"nickname\"] for p in players if p[\"nickname\"] not in happy],\n        \"games\": [game_card(game) for game in chosen],\n        \"schedule\": schedule(chosen),\n    }\n\noptions = [(\"Le meilleur pour tout le groupe\", best_for_group), (\"Chacun son coup de cœur\", favorites_evening)]\nif owned:                                            # seulement si un joueur a apporté un jeu\n    options.append((\"Avec les jeux de la table\", owned_evening))\n# Plan B : la même méthode, mais sans les jeux de la proposition 1 (utile quand les propositions se ressemblent)\noptions.append((\"Plan B : d'autres jeux\", fill([game for game in games if game not in best_for_group])))\n\nproposals = []\nseen = []                                            # listes de bgg_id déjà proposées\nfor title, chosen in options:\n    ids = sorted(game[\"bgg_id\"] for game in chosen)\n    if not chosen or ids in seen:                    # proposition vide ou identique à une précédente : on la saute\n        continue\n    seen.append(ids)\n    proposals.append(proposal(len(proposals) + 1, title, chosen))\n    if len(proposals) == 3:                          # 3 propositions au maximum\n        break\n\n\n# 6. Jeux cités refusés : un message en français par joueur\nREASONS_FR = {\n    \"players\": \"il ne se joue pas bien à \" + str(len(players)) + \" joueurs\",\n    \"duration\": \"une partie est trop longue pour ce soir\",\n    \"age\": \"il n'est pas adapté à l'âge du plus jeune joueur\",\n    \"complexity\": \"il est plus complexe que le niveau demandé\",\n    \"luck\": \"il a plus de hasard que le niveau demandé\",\n    \"avoided\": \"un joueur a demandé à l'éviter\",\n}\nrejected_requests = []\nfor game in dossier.get(\"rejected_cited\", []):\n    why = \", \".join(REASONS_FR.get(code, code) for code in game[\"blocked_by\"])\n    for nickname in sorted({cite[\"player\"] for cite in game[\"cited_by\"]}):\n        rejected_requests.append({\"nickname\": nickname, \"message\": \"Pas de \" + game[\"name\"] + \" ce soir : \" + why + \".\"})\nfor game in dossier.get(\"unknown_cited\", []):\n    for nickname in game[\"players\"]:\n        rejected_requests.append({\"nickname\": nickname,\n                                  \"message\": game[\"name\"] + \" est introuvable dans notre base de jeux : il n'a pas pu être proposé.\"})\n\nreturn [{\"json\": {\n    \"party_id\": dossier[\"party_id\"],\n    \"status\": \"ok\",\n    \"proposals\": proposals,\n    \"rejected_requests\": rejected_requests,\n    \"duplicates_removed\": dossier.get(\"duplicates_removed\", []),\n    \"ai_check\": dossier.get(\"ai_check\"),\n    \"organizer_note\": dossier.get(\"organizer_note\"),\n}}]\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        4848,
-        1552
+        6860,
+        3004
       ],
-      "id": "82b404f0-62f5-419c-98c2-594d42e1f35b",
-      "name": "6d. Planning soirée",
+      "id": "7e8a2ada-cce1-4cae-a6c5-f769d59c4445",
+      "name": "6b. Planning de la soirée",
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Nœud « 6e-1. Descriptions des jeux retenus » (Postgres, Execute a SQL query)\n-- But : lire la description BGG des jeux retenus par le planning (6d), pour que l'IA écrive ses phrases\n--       à partir de ce texte (les « documents retrouvés » du RAG) et pas de sa mémoire.\n-- n8n envoie UN paramètre ($1), un texte JSON : la liste des bgg_id, par exemple [366067, 178900, 302876]\n-- Résultat : UNE seule ligne (donc un seul élément n8n), avec la colonne « games » = liste JSON des jeux.\n\nselect json_agg(                                             -- json_agg rassemble toutes les lignes en UNE liste JSON (comme [ ... for game in games ])\n         json_build_object(                                  -- json_build_object fabrique un objet JSON (comme un dict Python)\n           'bgg_id', game.bgg_id,                            -- clé « bgg_id » : identifiant BGG du jeu\n           'name', game.name,                                -- clé « name » : nom du jeu\n           'description', left(game.description, 700),       -- clé « description » : les 700 premiers caractères (left = texte[:700])\n           'mode', game.mode,                                -- clé « mode » : 'competitive', 'cooperative', 'mixed' (ou null si inconnu)\n           'types', game.types,                              -- clé « types » : liste de types, ex. [\"strategy\", \"family\"]\n           'themes', game.themes,                             -- clé « themes » : liste d'univers, ex. [\"fantasy\", \"adventure\"]       \n           'thumbnail', game.thumbnail -- adresse de la vignette BGG (ou null)\n  )\n       ) as games                                            -- la liste obtenue s'appelle « games »\nfrom games as game                                           -- la table des jeux ; « game » = le jeu de la ligne en cours\nwhere game.bgg_id in (                                       -- on garde les jeux dont le bgg_id est dans la liste envoyée par n8n :\n  select jsonb_array_elements_text($1::jsonb)::int           --   $1 converti en JSON, déplié en lignes (une par bgg_id), puis converti en entier\n);\n",
+        "query": "-- Nœud « 7a. Descriptions des jeux retenus » (Postgres, Execute a SQL query)\n-- But : lire la description BGG des jeux retenus par le planning (6b), pour que l'IA écrive ses phrases\n--       à partir de ce texte (les « documents retrouvés » du RAG) et pas de sa mémoire.\n-- n8n envoie UN paramètre ($1), un texte JSON : la liste des bgg_id, par exemple [366067, 178900, 302876]\n-- Résultat : UNE seule ligne (donc un seul élément n8n), avec la colonne « games » = liste JSON des jeux.\n\nselect json_agg(                                             -- json_agg rassemble toutes les lignes en UNE liste JSON (comme [ ... for game in games ])\n         json_build_object(                                  -- json_build_object fabrique un objet JSON (comme un dict Python)\n           'bgg_id', game.bgg_id,                            -- clé « bgg_id » : identifiant BGG du jeu\n           'name', game.name,                                -- clé « name » : nom du jeu\n           'description', left(game.description, 700),       -- clé « description » : les 700 premiers caractères (left = texte[:700])\n           'mode', game.mode,                                -- clé « mode » : 'competitive', 'cooperative', 'mixed' (ou null si inconnu)\n           'types', game.types,                              -- clé « types » : liste de types, ex. [\"strategy\", \"family\"]\n           'themes', game.themes,                             -- clé « themes » : liste d'univers, ex. [\"fantasy\", \"adventure\"]       \n           'thumbnail', game.thumbnail -- adresse de la vignette BGG (ou null)\n  )\n       ) as games                                            -- la liste obtenue s'appelle « games »\nfrom games as game                                           -- la table des jeux ; « game » = le jeu de la ligne en cours\nwhere game.bgg_id in (                                       -- on garde les jeux dont le bgg_id est dans la liste envoyée par n8n :\n  select jsonb_array_elements_text($1::jsonb)::int           --   $1 converti en JSON, déplié en lignes (une par bgg_id), puis converti en entier\n);\n",
         "options": {
           "queryReplacement": "={{ [ JSON.stringify([...new Set($json.proposals.flatMap(proposal => proposal.games.map(game => game.bgg_id)))]) ] }}"
         }
@@ -411,11 +413,11 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        3296,
-        1888
+        5030,
+        3380
       ],
-      "id": "6b30b11f-644f-4316-bcc2-fe9665a8afd4",
-      "name": "6e-1. Descriptions des jeux retenus",
+      "id": "8b6ebca4-3734-48cd-93dd-8404e4b6ae24",
+      "name": "7a. Descriptions des jeux retenus",
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
@@ -426,16 +428,16 @@
     },
     {
       "parameters": {
-        "jsCode": "// Nœud « 6e-3. Assembler la réponse » (Code, JavaScript, Run Once for All Items)\n// But : fabriquer la réponse finale pour le site, au format du README :\n//       {party_id, status, proposals, rejected_requests, player_profiles} + metrics (pour l'évaluation).\n//       Les textes de l'IA (6e-2) sont recopiés SEULEMENT pour des jeux et propositions qui existent :\n//       l'IA ne peut ni ajouter ni retirer un jeu.\n\n// 1. Lire les nœuds précédents\nconst planning = $('6d. Planning soirée').first().json;                     // propositions calculées en Python\nconst synthese = $('5. Synthèse Critères Soirée').first().json;             // profils des joueurs\nconst descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)\nconst traitsById = {};                                                      // bgg_id -> {mode, types, themes, thumbnail}\nfor (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [], thumbnail: row.thumbnail ?? null };\nlet answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // réponse de l'IA (objet si JSON Object)\nif (typeof answer === 'string') {\n  try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }\n}\n\n// 2. Ranger les textes de l'IA en ne gardant que les bgg_id et rangs connus\nconst knownIds = new Set(planning.proposals.flatMap(proposal => proposal.games.map(game => game.bgg_id)));\nconst knownRanks = new Set(planning.proposals.map(proposal => proposal.rank));\nlet inventedCount = 0;                                                      // métrique : réponses de l'IA jetées\nconst pitches = {};\nfor (const entry of answer?.game_pitches || []) {\n  const id = Number(entry.bgg_id);\n  if (knownIds.has(id)) pitches[id] = entry.pitch_fr; else inventedCount += 1;\n}\nconst reasons = {};\nfor (const entry of answer?.proposal_reasons || []) {\n  const rank = Number(entry.rank);\n  if (knownRanks.has(rank)) reasons[rank] = entry.reason_fr; else inventedCount += 1;\n}\n\n// 3. Recopier les textes dans les propositions (texte de secours si l'IA n'a rien écrit)\nconst proposals = planning.proposals.map(proposal => ({\n  ...proposal,\n  reason: reasons[proposal.rank] || proposal.title + '.',\n  games: proposal.games.map(game => ({\n    ...game,\n    ...(traitsById[game.bgg_id] || { mode: null, types: [], themes: [], thumbnail: null }),  // caractéristiques + vignette BGG\n    pitch: pitches[game.bgg_id] || null,\n  })),\n}));\n\n// 4. La réponse complète\nreturn [{ json: {\n  party_id: planning.party_id,\n  status: 'ok',\n  proposals,\n  rejected_requests: planning.rejected_requests,\n  player_profiles: synthese.players,                                        // profils compris par l'IA, affichés repliés sur le site\n  metrics: {                                                                // compteurs pour l'évaluation (enregistrés en base ensuite)\n    invented_tags_count: planning.ai_check?.invented_tags_count ?? null,\n    invented_texts_count: inventedCount,\n    ai_parse_ok: Boolean(planning.ai_check?.ai_parse_ok) && answer != null,   // != : faux pour null ET pour undefined (IA en erreur)\n    duplicates_removed_count: planning.duplicates_removed.length,\n    games_without_pitch: [...knownIds].filter(id => !pitches[id]),\n  },\n} }];\n"
+        "jsCode": "// Nœud « 8d. Assemblage de la réponse » (Code, JavaScript, Run Once for All Items)\n// But : fabriquer la réponse finale pour le site, au format du README :\n//       {party_id, status, proposals, rejected_requests, player_profiles} + metrics (pour l'évaluation).\n//       Les textes de l'IA (8a) sont recopiés SEULEMENT pour des jeux et propositions qui existent :\n//       l'IA ne peut ni ajouter ni retirer un jeu.\n\n// 1. Lire les nœuds précédents\nconst planning = $('6b. Planning de la soirée').first().json;                     // propositions calculées en Python\nconst synthese = $('3a. Synthèse des critères').first().json;             // profils des joueurs\nconst descriptions = $('7a. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)\nconst traitsById = {};                                                      // bgg_id -> {mode, types, themes, thumbnail}\nfor (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [], thumbnail: row.thumbnail ?? null };\nlet answer = $('8a. IA : explications').first().json.output?.[0]?.content?.[0]?.text; // réponse de l'IA, lue par son nom (8b et 8c sont intercalés)\nconst aiCost = $input.first().json.ai_cost ?? null;                        // coût IA calculé en Python par 8c\nif (typeof answer === 'string') {\n  try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }\n}\n\n// 2. Ranger les textes de l'IA en ne gardant que les bgg_id et rangs connus\nconst knownIds = new Set(planning.proposals.flatMap(proposal => proposal.games.map(game => game.bgg_id)));\nconst knownRanks = new Set(planning.proposals.map(proposal => proposal.rank));\nlet inventedCount = 0;                                                      // métrique : réponses de l'IA jetées\nconst pitches = {};\nfor (const entry of answer?.game_pitches || []) {\n  const id = Number(entry.bgg_id);\n  if (knownIds.has(id)) pitches[id] = entry.pitch_fr; else inventedCount += 1;\n}\nconst reasons = {};\nfor (const entry of answer?.proposal_reasons || []) {\n  const rank = Number(entry.rank);\n  if (knownRanks.has(rank)) reasons[rank] = entry.reason_fr; else inventedCount += 1;\n}\n\n// 3. Recopier les textes dans les propositions (texte de secours si l'IA n'a rien écrit)\nconst proposals = planning.proposals.map(proposal => ({\n  ...proposal,\n  reason: reasons[proposal.rank] || proposal.title + '.',\n  games: proposal.games.map(game => ({\n    ...game,\n    ...(traitsById[game.bgg_id] || { mode: null, types: [], themes: [], thumbnail: null }),  // caractéristiques + vignette BGG\n    pitch: pitches[game.bgg_id] || null,\n  })),\n}));\n\n// 4. La réponse complète\nreturn [{ json: {\n  party_id: planning.party_id,\n  status: 'ok',\n  proposals,\n  rejected_requests: planning.rejected_requests,\n  player_profiles: synthese.players,                                        // profils compris par l'IA, affichés repliés sur le site\n  metrics: {                                                                // compteurs pour l'évaluation (enregistrés en base ensuite)\n    invented_tags_count: planning.ai_check?.invented_tags_count ?? null,\n    invented_texts_count: inventedCount,\n    ai_parse_ok: Boolean(planning.ai_check?.ai_parse_ok) && answer != null,   // != : faux pour null ET pour undefined (IA en erreur)\n    duplicates_removed_count: planning.duplicates_removed.length,\n    games_without_pitch: [...knownIds].filter(id => !pitches[id]),\n    ai_cost: aiCost,                                                        // coût IA de la préparation (tokens + dollars), affiché dans l'archive du site\n  },\n} }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3856,
-        1888
+        6140,
+        3380
       ],
-      "id": "37583279-c7ba-4770-85e5-ce05c9ee0233",
-      "name": "6e-3. Assembler la réponse",
+      "id": "453ab5ed-0793-432a-a2b7-610bb3e488a3",
+      "name": "8d. Assemblage de la réponse",
       "onError": "continueErrorOutput"
     },
     {
@@ -445,28 +447,28 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        4048,
-        1888
+        6380,
+        3380
       ],
-      "id": "6e18528f-100f-497b-b938-cffe389a1c60",
-      "name": "6e-4. Réponse au site"
+      "id": "0bc82473-7fd8-4456-921d-30c6139d2137",
+      "name": "8e. Réponse au site"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Nœud « 6f. Enregistrer la soirée » (Postgres, Execute a SQL query), placé APRÈS « 6e-4. Réponse au site »\n-- But : écrire une ligne dans game_nights avec la requête du site, la réponse et les compteurs.\n-- n8n envoie UN paramètre ($1), un texte JSON : {\"party_id\": ..., \"execution_id\": ..., \"request\": {...}, \"response\": {...}}\n\nwith input as (                                                -- étape 1 : résultat intermédiaire nommé « input »\n  select $1::jsonb as params                                   -- $1 (texte envoyé par n8n) converti en JSON, rangé dans la colonne « params »\n)\ninsert into game_nights (                                      -- étape 2 : on ajoute une ligne dans la table, colonnes dans cet ordre :\n  party_id, execution_id, party_date, players_count,\n  request, player_profiles, response, metrics,\n  invented_tags_count, invented_texts_count, proposed_games\n)\nselect\n  params->>'party_id',                                         -- party_id en texte (->> = lire une clé et la rendre en texte)\n  params->>'execution_id',                                     -- numéro d'exécution n8n\n  (params->'request'->'party'->>'date')::date,                 -- date de la soirée : request.party.date, convertie en date (:: = conversion)\n  jsonb_array_length(params->'request'->'players'),            -- nombre de joueurs = longueur de la liste request.players (comme len())\n  params->'request',                                           -- requête complète, gardée en JSON (-> = lire une clé et la garder en JSON)\n  params->'response'->'player_profiles',                       -- profils des joueurs\n  (params->'response') - 'player_profiles',                    -- réponse SANS les profils (« - 'clé' » retire une clé, comme dict.pop) ; parenthèses obligatoires : « - » passe avant « -> »\n  params->'response'->'metrics',                               -- compteurs d'évaluation\n  (params->'response'->'metrics'->>'invented_tags_count')::int,   -- tags inventés, en entier\n  (params->'response'->'metrics'->>'invented_texts_count')::int,  -- textes inventés, en entier\n  array(                                                       -- liste des noms de jeux proposés, sans doublon :\n    select distinct game.item->>'name'                         --   le nom de chaque jeu, distinct = sans doublon (comme set())\n    from jsonb_array_elements(params->'response'->'proposals') as proposal(item),  --   une ligne par proposition (« item » = la proposition)\n         jsonb_array_elements(proposal.item->'games') as game(item)                --   puis une ligne par jeu de cette proposition\n  )\nfrom input                                                     -- on lit tout cela dans « input »\nreturning id, party_id, created_at;                            -- on renvoie à n8n la ligne créée (pour vérifier dans le nœud)\n",
+        "query": "-- Nœud « 9a. Enregistrement de la soirée » (Postgres, Execute a SQL query), placé APRÈS « 8e. Réponse au site »\n-- But : écrire une ligne dans game_nights avec la requête du site, la réponse et les compteurs.\n-- n8n envoie UN paramètre ($1), un texte JSON : {\"party_id\": ..., \"execution_id\": ..., \"request\": {...}, \"response\": {...}}\n\nwith input as (                                                -- étape 1 : résultat intermédiaire nommé « input »\n  select $1::jsonb as params                                   -- $1 (texte envoyé par n8n) converti en JSON, rangé dans la colonne « params »\n)\ninsert into game_nights (                                      -- étape 2 : on ajoute une ligne dans la table, colonnes dans cet ordre :\n  party_id, execution_id, party_date, players_count,\n  request, player_profiles, response, metrics,\n  invented_tags_count, invented_texts_count, proposed_games\n)\nselect\n  params->>'party_id',                                         -- party_id en texte (->> = lire une clé et la rendre en texte)\n  params->>'execution_id',                                     -- numéro d'exécution n8n\n  (params->'request'->'party'->>'date')::date,                 -- date de la soirée : request.party.date, convertie en date (:: = conversion)\n  jsonb_array_length(params->'request'->'players'),            -- nombre de joueurs = longueur de la liste request.players (comme len())\n  params->'request',                                           -- requête complète, gardée en JSON (-> = lire une clé et la garder en JSON)\n  params->'response'->'player_profiles',                       -- profils des joueurs\n  (params->'response') - 'player_profiles',                    -- réponse SANS les profils (« - 'clé' » retire une clé, comme dict.pop) ; parenthèses obligatoires : « - » passe avant « -> »\n  params->'response'->'metrics',                               -- compteurs d'évaluation\n  (params->'response'->'metrics'->>'invented_tags_count')::int,   -- tags inventés, en entier\n  (params->'response'->'metrics'->>'invented_texts_count')::int,  -- textes inventés, en entier\n  array(                                                       -- liste des noms de jeux proposés, sans doublon :\n    select distinct game.item->>'name'                         --   le nom de chaque jeu, distinct = sans doublon (comme set())\n    from jsonb_array_elements(params->'response'->'proposals') as proposal(item),  --   une ligne par proposition (« item » = la proposition)\n         jsonb_array_elements(proposal.item->'games') as game(item)                --   puis une ligne par jeu de cette proposition\n  )\nfrom input                                                     -- on lit tout cela dans « input »\nreturning id, party_id, created_at;                            -- on renvoie à n8n la ligne créée (pour vérifier dans le nœud)\n",
         "options": {
-          "queryReplacement": "={{ [ JSON.stringify({ party_id: $json.party_id, execution_id: $execution.id, request: $('1. Réception Profils Joueurs').first().json.body, response: $json }) ] }}"
+          "queryReplacement": "={{ [ JSON.stringify({ party_id: $json.party_id, execution_id: $execution.id, request: $('1a. Réception de la soirée').first().json.body, response: $json }) ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        4272,
-        1888
+        6910,
+        3380
       ],
-      "id": "aa6fe7c5-2bd0-4042-a461-248ebb95db89",
-      "name": "6f. Enregistrer la soirée",
+      "id": "1770dab3-9866-4370-ad04-3282da8a51a1",
+      "name": "9a. Enregistrement de la soirée",
       "credentials": {
         "postgres": {
           "id": "nxolt7hyYcPVzfgo",
@@ -490,10 +492,11 @@
               "content": "You write the texts shown to the players of a board game night recommender. Write in French, in a warm and simple tone.\nYou receive: the organizer note, the evening proposals already chosen by code (games, players satisfied, games owned by a player),\nand the BoardGameGeek description of each game (in English).\nWrite:\n1. \ngame_pitches: for EACH game of the descriptions list, one or two short sentences in French saying what players do in this game.\n   \nUse ONLY facts written in its description. If the description is empty or unclear, write a short neutral sentence from the game name only, without inventing rules.\n2. \nproposal_reasons: for EACH proposal, one or two sentences in French saying why this evening suits the group.\n   \nUse only the data given: the organizer note, the proposal title, which players are satisfied by which games, which games a player owns.\n   \nYou may name players. Say that a game is already owned / \"sur la table\" ONLY if its owned_by list is not empty, and name exactly those owners.\n   \nLink a game to a player's personal note only if the game's description clearly matches it (e.g. a music game for a player who likes music).\nStrict rules:\n- \nNever add, remove or rename a game. Never change the order or the schedule. Use only bgg_id and rank values that you received.\n- \nNo numbers in your texts (no durations, scores, player counts, times): code already displays them.\n- \nReturn ONLY this JSON object (raw JSON, no markdown), with these exact keys:\n{\"game_pitches\": [{\"bgg_id\": 0, \"pitch_fr\": \"\"}], \"proposal_reasons\": [{\"rank\": 0, \"reason_fr\": \"\"}]}"
             },
             {
-              "content": "=Organizer note: {{ $('6d. Planning soirée').first().json.organizer_note || '(none)' }}\nPersonal notes: {{ JSON.stringify($('6c-3. Préparer dossier IA').first().json.players.filter(player => player.personal_note).map(player => ({ nickname: player.nickname, personal_note: player.personal_note }))) }}\nProposals: {{ JSON.stringify($('6d. Planning soirée').first().json.proposals.map(proposal => ({ rank: proposal.rank, title: proposal.title, games: proposal.games.map(game => ({ bgg_id: game.bgg_id, name: game.name, players_satisfied: game.players_satisfied, owned_by: game.owned_by })) }))) }}\nGame descriptions: {{ JSON.stringify($json.games) }}\n"
+              "content": "=Organizer note: {{ $('6b. Planning de la soirée').first().json.organizer_note || '(none)' }}\nPersonal notes: {{ JSON.stringify($('4c. Préparation du dossier IA').first().json.players.filter(player => player.personal_note).map(player => ({ nickname: player.nickname, personal_note: player.personal_note }))) }}\nProposals: {{ JSON.stringify($('6b. Planning de la soirée').first().json.proposals.map(proposal => ({ rank: proposal.rank, title: proposal.title, games: proposal.games.map(game => ({ bgg_id: game.bgg_id, name: game.name, players_satisfied: game.players_satisfied, owned_by: game.owned_by })) }))) }}\nGame descriptions: {{ JSON.stringify($json.games) }}\n"
             }
           ]
         },
+        "simplify": false,
         "builtInTools": {},
         "options": {
           "textFormat": {
@@ -507,11 +510,11 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        3584,
-        1888
+        5420,
+        3380
       ],
-      "id": "eb9f38d3-509c-48a1-bc3c-a0fde7030c2c",
-      "name": "6e-2. IA explications",
+      "id": "cacccf42-fc0f-4d8f-ae96-d25eef741716",
+      "name": "8a. IA : explications",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "credentials": {
@@ -526,159 +529,159 @@
       "parameters": {
         "content": "## 0 · Vue d'ensemble\nLe site envoie les joueurs → l'IA comprend chaque joueur → la base de jeux (RAG) propose des candidats → Python note et planifie → l'IA rédige les présentations → réponse au site + enregistrement en base.\n**Règle d'or : l'IA ne calcule rien et n'invente aucun jeu.**",
         "height": 200,
-        "width": 1840
+        "width": 2420
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3264,
-        624
+        4880,
+        1984
       ],
-      "id": "bd672b76-2141-456e-8d51-8e23459fd336",
+      "id": "cc7b9599-ab9b-4954-8af2-76d13ca93128",
       "name": "Note 0"
     },
     {
       "parameters": {
-        "content": "## ① Réception et découpage\nLe site Django envoie la soirée en JSON. On lit la liste des valeurs autorisées (table `vocabulary`), puis on crée **un élément par joueur** et on lui colle ce vocabulaire (Merge).",
-        "height": 475,
+        "content": "## ① Réception : un élément par joueur\nLe site Django envoie la soirée en JSON. On lit la liste des valeurs autorisées (table `vocabulary`), puis on crée **un élément par joueur** et on lui colle ce vocabulaire (Merge, nœud 1d).",
+        "height": 540,
         "width": 780,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3264,
-        864
+        4880,
+        2224
       ],
-      "id": "db1f18ff-7b26-4f3f-b279-97d9df09fd39",
+      "id": "8b6ae1c6-5696-40e4-b177-774154d72d8d",
       "name": "Note ①"
     },
     {
       "parameters": {
-        "content": "## ② Profil de chaque joueur\n**IA** : lit le texte libre et en extrait des valeurs autorisées (thèmes, mode, durée…).\n**Code** : fusionne avec le formulaire selon les règles d'équipe (le formulaire prime, la contrainte la plus stricte gagne).",
-        "height": 475,
-        "width": 500,
+        "content": "## ② Profil de chaque joueur : IA + règles\n**IA** : lit le texte libre et en extrait des valeurs autorisées (thèmes, mode, durée…).\n**Code** : fusionne avec le formulaire selon les règles d'équipe (le formulaire prime, la contrainte la plus stricte gagne).",
+        "height": 540,
+        "width": 540,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4064,
-        864
+        5700,
+        2224
       ],
-      "id": "c76b2b7b-e400-4eb6-ba53-bfa9d886065c",
+      "id": "8ef2f06e-f0d1-4d5e-9610-309d91cd1b94",
       "name": "Note ②"
     },
     {
       "parameters": {
-        "content": "## ③ Recherche des jeux (RAG)\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 6b-2 aiguille vers 6b-3, qui répond tout de suite au site avec les filtres à assouplir.",
-        "height": 475,
-        "width": 720,
+        "content": "## ③ Critères du groupe et recherche RAG\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 3d aiguille vers 3e, qui répond tout de suite au site avec les filtres à assouplir.",
+        "height": 540,
+        "width": 1020,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4592,
-        864
+        6280,
+        2224
       ],
-      "id": "d22f2325-e73d-493c-b78e-cd9b2f101ebc",
+      "id": "bdc5de68-bee2-486f-a547-39375db77684",
       "name": "Note ③"
     },
     {
       "parameters": {
-        "content": "## ④ Candidats et dossier\nOn réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, à essayer, possédés). SQL : catégories, mécaniques et raison d'un éventuel refus. JS : prépare un dossier compact pour l'IA.",
-        "height": 320,
+        "content": "## ④ Candidats : jeux trouvés + jeux cités\nOn réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, à essayer, possédés). SQL : catégories, mécaniques et raison d'un éventuel refus. JS : prépare un dossier compact pour l'IA.",
+        "height": 380,
         "width": 780,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3264,
-        1392
+        4880,
+        2804
       ],
-      "id": "fbecefe1-4860-4a87-895a-fa807a22cdc1",
+      "id": "8cf6650c-bcac-4c09-b01b-e759dd6b4c50",
       "name": "Note ④"
     },
     {
       "parameters": {
-        "content": "## ⑤ IA encadrée + contrôle\n**IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.\n**Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).",
-        "height": 320,
-        "width": 500,
+        "content": "## ⑤ Notes traduites en tags + anti-invention\n**IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.\n**Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).",
+        "height": 380,
+        "width": 540,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4064,
-        1392
+        5700,
+        2804
       ],
-      "id": "41f582a0-5e25-4272-bd21-85de814e9865",
+      "id": "7493e1c1-3cfb-4924-9960-7e6b8a519666",
       "name": "Note ⑤"
     },
     {
       "parameters": {
-        "content": "## ⑥ Notes et planning en Python\nGrille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).",
-        "height": 320,
-        "width": 370,
+        "content": "## ⑥ Scores et planning en Python\nGrille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).",
+        "height": 380,
+        "width": 1020,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4592,
-        1392
+        6280,
+        2804
       ],
-      "id": "e2977d3c-eccb-4528-a17b-e99ba1eba308",
+      "id": "9ef76e27-bd2f-43bd-a551-d21c2be8ecf1",
       "name": "Note ⑥"
     },
     {
       "parameters": {
-        "content": "## ⑦ Descriptions\nLit dans la base la description des jeux retenus, en **un seul** élément (json_agg).",
-        "height": 300,
-        "width": 260,
+        "content": "## ⑦ Descriptions des jeux retenus\nLit dans la base la description des jeux retenus, en **un seul** élément (json_agg).",
+        "height": 336,
+        "width": 400,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3264,
-        1744
+        4880,
+        3224
       ],
-      "id": "612a44d9-776f-4ff8-84d2-9fb888072a79",
+      "id": "7f7d9039-589c-4723-b49b-372c0a5f6f89",
       "name": "Note ⑦"
     },
     {
       "parameters": {
-        "content": "## ⑧ Rédaction et réponse\n**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. Réponse renvoyée au site.",
-        "height": 300,
-        "width": 640,
+        "content": "## ⑧ Textes IA, coût IA et réponse au site\n**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. **Coût** : JS relève les tokens de chaque appel IA, Python applique la grille de prix (`metrics.ai_cost`). Réponse renvoyée au site.",
+        "height": 336,
+        "width": 1260,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3552,
-        1744
+        5320,
+        3224
       ],
-      "id": "d12543f5-86a2-46c3-833f-bef943f3aa96",
+      "id": "7303aa46-175f-46df-8d53-68378c34ec6a",
       "name": "Note ⑧"
     },
     {
       "parameters": {
-        "content": "## ⑨ Enregistrement\nInsère la soirée dans `game_nights` (demande, profils, réponse, compteurs). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.",
-        "height": 300,
-        "width": 360,
+        "content": "## ⑨ Enregistrement en base\nInsère la soirée dans `game_nights` (demande, profils, réponse, compteurs dont le coût IA). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.",
+        "height": 336,
+        "width": 680,
         "color": 2
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4208,
-        1744
+        6620,
+        3224
       ],
-      "id": "a474628b-f4e7-4fce-9e29-050167c4d80c",
+      "id": "e49904d2-94bd-4b3e-beba-ce71735526b1",
       "name": "Note ⑨"
     },
     {
@@ -692,36 +695,65 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        5168,
-        1552
+        7420,
+        2862
       ],
-      "id": "7c977d40-9443-47cf-9169-e7546a5d8b3b",
+      "id": "4d5b0dfd-d221-423f-888d-71c98afb78e0",
       "name": "E. Réponse erreur au site"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "# 8c. Calcul du coût IA : grille de prix appliquée aux tokens de 8b, puis total\nPRICES_CHECKED_ON = \"2026-12-14\"\nPRICES = {  # dollars par MILLION de tokens (tarifs publics OpenAI)\n    \"gpt-4o-mini\": {\"input\": 0.15, \"cached_input\": 0.075, \"output\": 0.60},\n    \"text-embedding-3-small\": {\"input\": 0.02, \"cached_input\": 0.02, \"output\": 0.0},\n}\n\ncalls = _items[0][\"json\"][\"calls\"]\npriced_calls = []\nunknown_models = []                                    # modèle absent de la grille : coût non calculé\n\nfor call in calls:\n    short_model = (call[\"model\"] or \"\").split(\"/\")[-1] # « openai/gpt-4o-mini » -> « gpt-4o-mini »\n    price = PRICES.get(short_model)\n    cached = call[\"cached_tokens\"] or 0                # tokens en cache (moitié prix)\n    fresh = (call[\"input_tokens\"] or 0) - cached       # tokens d'entrée plein tarif\n    if price is None:\n        cost = None\n        if short_model not in unknown_models:\n            unknown_models.append(short_model)\n    else:\n        cost = round((fresh * price[\"input\"] + cached * price[\"cached_input\"]\n                      + (call[\"output_tokens\"] or 0) * price[\"output\"]) / 1_000_000, 8)\n    line = dict(call)\n    line[\"model\"] = short_model\n    line[\"cost_usd\"] = cost\n    priced_calls.append(line)\n\ntotal = sum(line[\"cost_usd\"] for line in priced_calls if line[\"cost_usd\"] is not None)\n\nreturn [{\"json\": {\"ai_cost\": {\n    \"currency\": \"USD\",\n    \"prices_checked_on\": PRICES_CHECKED_ON,\n    \"total_usd\": round(total, 6),\n    \"input_tokens\": sum(line[\"input_tokens\"] or 0 for line in priced_calls),\n    \"output_tokens\": sum(line[\"output_tokens\"] or 0 for line in priced_calls),\n    \"unknown_models\": unknown_models,\n    \"calls\": priced_calls,\n}}}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5900,
+        3380
+      ],
+      "id": "608f3084-79af-439c-98c4-87b010f093fe",
+      "name": "8c. Calcul du coût IA",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 8b. Relevé des tokens : une ligne par appel IA de la soirée (le prix est calculé ensuite en Python)\nfunction readUsage(step, item, player) {\n  const usage = item.json.usage || {};                                   // bloc renvoyé par LiteLLM\n  return {\n    step,                                                                // nom du nœud\n    player,                                                              // pseudo (nœud 2a seulement)\n    model: item.json.model || null,                                      // modèle réellement utilisé\n    input_tokens: usage.input_tokens ?? usage.prompt_tokens ?? 0,        // embeddings : prompt_tokens\n    cached_tokens: usage.input_tokens_details?.cached_tokens ?? 0,       // tokens en cache (moitié prix)\n    output_tokens: usage.output_tokens ?? 0,                             // embeddings : pas de sortie\n  };\n}\nconst players = $('1d. Ajout du vocabulaire').all();                                        // même ordre que les sorties du nœud 2a\nconst calls = $('2a. IA : profil depuis le texte').all()\n  .map((item, index) => readUsage('2a. IA : profil depuis le texte', item, players[index]?.json.nickname ?? null));\ncalls.push(readUsage('3b. Embedding des envies', $('3b. Embedding des envies').first(), null));\ncalls.push(readUsage('5a. IA : notes en tags', $('5a. IA : notes en tags').first(), null));\ncalls.push(readUsage('8a. IA : explications', $input.first(), null));    // l'entrée directe = réponse de 8a\nreturn [{ json: { calls } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5660,
+        3380
+      ],
+      "id": "655eae3c-8d2c-4525-95de-49b18a28b1cc",
+      "name": "8b. Relevé des tokens",
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
   "connections": {
-    "1. Réception Profils Joueurs": {
+    "1a. Réception de la soirée": {
       "main": [
         [
           {
-            "node": "Vocabulaire",
+            "node": "1b. Lecture du vocabulaire",
             "type": "main",
             "index": 0
           },
           {
-            "node": "2. Découpage par Joueur",
+            "node": "1c. Découpage par joueur",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Vocabulaire": {
+    "1b. Lecture du vocabulaire": {
       "main": [
         [
           {
-            "node": "Merge",
+            "node": "1d. Ajout du vocabulaire",
             "type": "main",
             "index": 1
           }
@@ -735,22 +767,22 @@
         ]
       ]
     },
-    "Merge": {
+    "1d. Ajout du vocabulaire": {
       "main": [
         [
           {
-            "node": "3. Texte -> Profil IA",
+            "node": "2a. IA : profil depuis le texte",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "5. Synthèse Critères Soirée": {
+    "3a. Synthèse des critères": {
       "main": [
         [
           {
-            "node": "6a. Embedding requête",
+            "node": "3b. Embedding des envies",
             "type": "main",
             "index": 0
           }
@@ -764,22 +796,22 @@
         ]
       ]
     },
-    "2. Découpage par Joueur": {
+    "1c. Découpage par joueur": {
       "main": [
         [
           {
-            "node": "Merge",
+            "node": "1d. Ajout du vocabulaire",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "3. Texte -> Profil IA": {
+    "2a. IA : profil depuis le texte": {
       "main": [
         [
           {
-            "node": "4. Fusion Profil Joueur",
+            "node": "2b. Fusion du profil joueur",
             "type": "main",
             "index": 0
           }
@@ -793,11 +825,11 @@
         ]
       ]
     },
-    "4. Fusion Profil Joueur": {
+    "2b. Fusion du profil joueur": {
       "main": [
         [
           {
-            "node": "5. Synthèse Critères Soirée",
+            "node": "3a. Synthèse des critères",
             "type": "main",
             "index": 0
           }
@@ -811,11 +843,11 @@
         ]
       ]
     },
-    "6a. Embedding requête": {
+    "3b. Embedding des envies": {
       "main": [
         [
           {
-            "node": "6b. Recherche jeux",
+            "node": "3c. Recherche des jeux",
             "type": "main",
             "index": 0
           }
@@ -829,11 +861,11 @@
         ]
       ]
     },
-    "6b. Recherche jeux": {
+    "3c. Recherche des jeux": {
       "main": [
         [
           {
-            "node": "6b-2. Jeux trouvés ?",
+            "node": "3d. Jeux trouvés ?",
             "type": "main",
             "index": 0
           }
@@ -847,22 +879,22 @@
         ]
       ]
     },
-    "6c-1. Regrouper candidats": {
+    "4a. Regroupement des candidats": {
       "main": [
         [
           {
-            "node": "6c-2. Détails des jeux",
+            "node": "4b. Détails des jeux",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "6c-3. Préparer dossier IA": {
+    "4c. Préparation du dossier IA": {
       "main": [
         [
           {
-            "node": "6c-4. IA notes en tags",
+            "node": "5a. IA : notes en tags",
             "type": "main",
             "index": 0
           }
@@ -876,11 +908,11 @@
         ]
       ]
     },
-    "6c-2. Détails des jeux": {
+    "4b. Détails des jeux": {
       "main": [
         [
           {
-            "node": "6c-3. Préparer dossier IA",
+            "node": "4c. Préparation du dossier IA",
             "type": "main",
             "index": 0
           }
@@ -894,22 +926,22 @@
         ]
       ]
     },
-    "6c-4. IA notes en tags": {
+    "5a. IA : notes en tags": {
       "main": [
         [
           {
-            "node": "6c-5. Contrôle anti-invention",
+            "node": "5b. Contrôle anti-invention",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "6c-5. Contrôle anti-invention": {
+    "5b. Contrôle anti-invention": {
       "main": [
         [
           {
-            "node": "6c-6. Calcul des scores",
+            "node": "6a. Calcul des scores",
             "type": "main",
             "index": 0
           }
@@ -923,11 +955,11 @@
         ]
       ]
     },
-    "6c-6. Calcul des scores": {
+    "6a. Calcul des scores": {
       "main": [
         [
           {
-            "node": "6d. Planning soirée",
+            "node": "6b. Planning de la soirée",
             "type": "main",
             "index": 0
           }
@@ -941,11 +973,11 @@
         ]
       ]
     },
-    "6d. Planning soirée": {
+    "6b. Planning de la soirée": {
       "main": [
         [
           {
-            "node": "6e-1. Descriptions des jeux retenus",
+            "node": "7a. Descriptions des jeux retenus",
             "type": "main",
             "index": 0
           }
@@ -959,11 +991,11 @@
         ]
       ]
     },
-    "6e-1. Descriptions des jeux retenus": {
+    "7a. Descriptions des jeux retenus": {
       "main": [
         [
           {
-            "node": "6e-2. IA explications",
+            "node": "8a. IA : explications",
             "type": "main",
             "index": 0
           }
@@ -977,11 +1009,11 @@
         ]
       ]
     },
-    "6e-3. Assembler la réponse": {
+    "8d. Assemblage de la réponse": {
       "main": [
         [
           {
-            "node": "6e-4. Réponse au site",
+            "node": "8e. Réponse au site",
             "type": "main",
             "index": 0
           }
@@ -995,51 +1027,51 @@
         ]
       ]
     },
-    "6e-4. Réponse au site": {
+    "8e. Réponse au site": {
       "main": [
         [
           {
-            "node": "6f. Enregistrer la soirée",
+            "node": "9a. Enregistrement de la soirée",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "6e-2. IA explications": {
+    "8a. IA : explications": {
       "main": [
         [
           {
-            "node": "6e-3. Assembler la réponse",
+            "node": "8b. Relevé des tokens",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "6b-2. Jeux trouvés ?": {
+    "3d. Jeux trouvés ?": {
       "main": [
         [
           {
-            "node": "6c-1. Regrouper candidats",
+            "node": "4a. Regroupement des candidats",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "6b-3. Réponse aucun jeu",
+            "node": "3e. Réponse aucun jeu",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "6b-3. Réponse aucun jeu": {
+    "3e. Réponse aucun jeu": {
       "main": [
         [
           {
-            "node": "6e-4. Réponse au site",
+            "node": "8e. Réponse au site",
             "type": "main",
             "index": 0
           }
@@ -1047,6 +1079,28 @@
         [
           {
             "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8c. Calcul du coût IA": {
+      "main": [
+        [
+          {
+            "node": "8d. Assemblage de la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "8b. Relevé des tokens": {
+      "main": [
+        [
+          {
+            "node": "8c. Calcul du coût IA",
             "type": "main",
             "index": 0
           }
@@ -1054,12 +1108,12 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "bf59c794-6b7a-4a98-aacb-f6261a19bd7b",
+  "versionId": "19fb28eb-0678-48ae-98ae-abfe78e74482",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "644cb2fadaf799142cabedc804be74ca15a60aa2cb7fb443c746a73e415e7dbe"

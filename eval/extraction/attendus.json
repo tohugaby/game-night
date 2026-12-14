@@ -1,5 +1,5 @@
 {
- "_readme": "Profils attendus pour l'évaluation de l'extraction (nœud 3). Pré-remplis par Claude le 11 déc. 2026 : à relire et corriger par l'équipe, surtout les lignes où « to_check » n'est pas null. N'étiqueter que ce que le TEXTE dit (le formulaire est fusionné après, par du code).",
+ "_readme": "Profils attendus pour l'évaluation de l'extraction (nœud 2a). Pré-remplis par Claude le 11 déc. 2026 : à relire et corriger par l'équipe, surtout les lignes où « to_check » n'est pas null. N'étiqueter que ce que le TEXTE dit (le formulaire est fusionné après, par du code).",
  "players": [
   {
    "scenario": "famille",

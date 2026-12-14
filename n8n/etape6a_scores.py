@@ -1,6 +1,6 @@
-# Nœud « 6c-6. Calcul des scores » (Code, Python natif, Run Once for All Items)
+# Nœud « 6a. Calcul des scores » (Code, Python natif, Run Once for All Items)
 # But : retirer les doublons d'édition, appliquer la grille de notation à chaque jeu et chaque joueur, classer les jeux.
-# Aucun import (instance Jedha). Entrée : UN élément, le dossier contrôlé par 6c-5.
+# Aucun import (instance Jedha). Entrée : UN élément, le dossier contrôlé par 5b.
 
 dossier = dict(_items[0]["json"])
 players = dossier["players"]

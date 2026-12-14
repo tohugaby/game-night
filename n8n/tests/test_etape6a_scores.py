@@ -1,11 +1,11 @@
-"""Nœud « 6c-6. Calcul des scores » : doublons d'édition, grille de notation, classement."""
+"""Nœud « 6a. Calcul des scores » : doublons d'édition, grille de notation, classement."""
 import unittest
 
 from n8n_runner import run_node
 
 
 def game(bgg_id, name, **fields):
-    """Candidat tel que 6c-3 / 6c-5 le préparent."""
+    """Candidat tel que 4c / 5b le préparent."""
     candidate = {"bgg_id": bgg_id, "name": name, "mode": None, "themes": [], "categories": [], "mechanics": [],
                  "bgg_rating": 7.0, "cited_by": []}
     candidate.update(fields)
@@ -21,7 +21,7 @@ def player(nickname, **fields):
 def scores(candidates, players, organizer_tags=None, personal_tags=None):
     dossier = {"party_id": "soiree-test", "players": players, "candidates": candidates,
                "organizer_note_tags": organizer_tags or [], "personal_note_tags": personal_tags or {}}
-    [result] = run_node("etape6c6_scores.py", [dossier])
+    [result] = run_node("etape6a_scores.py", [dossier])
     return result
 
 

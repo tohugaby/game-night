@@ -2,13 +2,13 @@
 
 Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It looks good is not evaluation »).
 
-## E1 : extraction des profils (nœud 3 « Texte -> Profil IA »)
+## E1 : extraction des profils (nœud « 2a. IA : profil depuis le texte »)
 
 **Ce qu'on mesure** : à partir du texte libre d'un joueur, l'IA remplit-elle les bons champs, sans rien deviner ?
 
 - Jeu de test : les 66 textes libres des 15 scénarios de démo (`organizer/demo_scenarios.py`), dont 13 vides.
 - Vérité terrain : `extraction/attendus.json`, un profil attendu par joueur, écrit à la main à partir du **texte seul** (le formulaire est fusionné ensuite par du code, il n'est pas évalué ici).
-- Le script envoie à gpt-4o-mini exactement le prompt du nœud 3, lu dans `n8n/workflow_game_night.json`. Si le prompt change dans n8n, réexporter le workflow suffit.
+- Le script envoie à gpt-4o-mini exactement le prompt du nœud 2a, lu dans `n8n/workflow_game_night.json`. Si le prompt change dans n8n, réexporter le workflow suffit.
 
 **Vérité terrain relue par l'équipe le 11 déc.** Un jeu noté à la fois dans `cited_games_to_replay` et `cited_games_to_try` (ex. « Avalon ! Avalon ! Avalon ! ») veut dire « l'une ou l'autre liste » : le script compte juste si l'IA le met dans l'une des deux.
 
@@ -16,7 +16,7 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 
 ```bash
 python eval/extraction/evaluer_extraction.py --self-test         # vérifie le calcul, sans appel IA
-python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 3
+python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 2a
 python eval/extraction/evaluer_extraction.py --temperature 0     # avant/après
 python eval/extraction/evaluer_extraction.py --schema            # Structured Outputs (json_schema strict)
 python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 passages (stabilité)

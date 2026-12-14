@@ -5,9 +5,10 @@ from n8n_runner import imports_in, read_node_code, run_node, workflow_python_nod
 
 # Nom du nœud dans n8n -> fichier de référence dans n8n/
 PYTHON_NODES = {
-    "5. Synthèse Critères Soirée": "etape5_synthese.py",
-    "6c-6. Calcul des scores": "etape6c6_scores.py",
-    "6d. Planning soirée": "etape6d_planning.py",
+    "3a. Synthèse des critères": "etape3a_synthese.py",
+    "6a. Calcul des scores": "etape6a_scores.py",
+    "6b. Planning de la soirée": "etape6b_planning.py",
+    "8c. Calcul du coût IA": "etape8c_cout_ia.py",
 }
 
 

@@ -92,15 +92,15 @@ def mock_response(request: dict) -> dict:
 
 def _mock_ai_cost(names):
     """Coût IA d'exemple : un appel d'extraction par joueur + embedding + tags + explications."""
-    calls = [{"step": "3. Texte -> Profil IA", "player": name, "model": "gpt-4o-mini",
+    calls = [{"step": "2a. IA : profil depuis le texte", "player": name, "model": "gpt-4o-mini",
               "input_tokens": 2400, "cached_tokens": 0, "output_tokens": 300, "cost_usd": 0.00054}
              for name in names]
     calls += [
-        {"step": "6a. Embedding requête", "player": None, "model": "text-embedding-3-small",
+        {"step": "3b. Embedding des envies", "player": None, "model": "text-embedding-3-small",
          "input_tokens": 100, "cached_tokens": 0, "output_tokens": 0, "cost_usd": 0.000002},
-        {"step": "6c-4. IA notes en tags", "player": None, "model": "gpt-4o-mini",
+        {"step": "5a. IA : notes en tags", "player": None, "model": "gpt-4o-mini",
          "input_tokens": 2000, "cached_tokens": 0, "output_tokens": 200, "cost_usd": 0.00042},
-        {"step": "6e-2. IA explications", "player": None, "model": "gpt-4o-mini",
+        {"step": "8a. IA : explications", "player": None, "model": "gpt-4o-mini",
          "input_tokens": 2000, "cached_tokens": 0, "output_tokens": 800, "cost_usd": 0.00078},
     ]
     return {
