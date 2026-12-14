@@ -28,8 +28,11 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 | 6e-3. Assembler la réponse | Code JS, All Items | `etape6e3_reponse.js` | Format du site + `metrics` |
 | 6e-4. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |
 | 6f. Enregistrer la soirée | Postgres, On Error = Continue | `etape6f_enregistrer_soiree.sql` | Une ligne par soirée dans `game_nights` |
+| E. Réponse erreur au site | Respond to Webhook, JSON, Response Code 500 | – | Renvoie au site l'étape et le message d'erreur |
 
 Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
+
+Gestion des erreurs : sur Vocabulaire, 3, 4, 5, 6a, 6b, 6c-2, 6c-3, 6c-5, 6c-6, 6d, 6e-1 et 6e-3, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 3 et 6a, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 6c-4, 6e-2 et 6f gardent *Continue* (regular output), car le workflow sait se passer d'eux.
 Credentials Postgres de l'export : `site_reader` pour « Vocabulaire », compte `postgres` pour 6b, 6c-2, 6e-1 et 6f.
 Notes du workflow (Sticky Notes 0 à ⑨) : textes dans `notes_workflow.md`.
 

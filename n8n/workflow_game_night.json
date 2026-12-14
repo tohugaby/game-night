@@ -44,7 +44,8 @@
           "id": "2jE0qynNr4pZ5Slz",
           "name": "Postgres account as site_reader"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -73,7 +74,8 @@
         1184
       ],
       "id": "4eab5448-5fd3-4ebf-ba56-50e6f2b51d86",
-      "name": "5. Synthèse Critères Soirée"
+      "name": "5. Synthèse Critères Soirée",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -133,7 +135,8 @@
           "id": "YvpX934AKgONLUiu",
           "name": "OpenAI account 52"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -147,7 +150,8 @@
         1184
       ],
       "id": "47e17fff-9e63-413d-a7ec-1f3c815091f2",
-      "name": "4. Fusion Profil Joueur"
+      "name": "4. Fusion Profil Joueur",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -175,7 +179,8 @@
           "id": "YvpX934AKgONLUiu",
           "name": "OpenAI account 52"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -198,7 +203,8 @@
           "id": "nxolt7hyYcPVzfgo",
           "name": "Postgres account as postrgres"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -226,7 +232,8 @@
         1552
       ],
       "id": "70680d3b-c87a-4024-8ed1-6e1b5ac931a2",
-      "name": "6c-3. Préparer dossier IA"
+      "name": "6c-3. Préparer dossier IA",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -249,7 +256,8 @@
           "id": "nxolt7hyYcPVzfgo",
           "name": "Postgres account as postrgres"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -309,7 +317,8 @@
         1552
       ],
       "id": "23ca2937-e5b9-4a13-893d-d414ad9df647",
-      "name": "6c-5. Contrôle anti-invention"
+      "name": "6c-5. Contrôle anti-invention",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -323,7 +332,8 @@
         1552
       ],
       "id": "5a0a03cc-f6ab-4b06-81a7-65ccd06a0614",
-      "name": "6c-6. Calcul des scores"
+      "name": "6c-6. Calcul des scores",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -337,7 +347,8 @@
         1552
       ],
       "id": "82b404f0-62f5-419c-98c2-594d42e1f35b",
-      "name": "6d. Planning soirée"
+      "name": "6d. Planning soirée",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -360,7 +371,8 @@
           "id": "nxolt7hyYcPVzfgo",
           "name": "Postgres account as postrgres"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -373,7 +385,8 @@
         1888
       ],
       "id": "37583279-c7ba-4770-85e5-ce05c9ee0233",
-      "name": "6e-3. Assembler la réponse"
+      "name": "6e-3. Assembler la réponse",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -617,6 +630,23 @@
       ],
       "id": "a474628b-f4e7-4fce-9e29-050167c4d80c",
       "name": "Note ⑨"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: \"error\", error: { step: $prevNode.name, message: typeof $json.error === \"string\" ? $json.error : ($json.error?.message || \"erreur sans détail\") } } }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        5168,
+        1552
+      ],
+      "id": "7c977d40-9443-47cf-9169-e7546a5d8b3b",
+      "name": "E. Réponse erreur au site"
     }
   ],
   "pinData": {},
@@ -645,6 +675,13 @@
             "type": "main",
             "index": 1
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -664,6 +701,13 @@
         [
           {
             "node": "6a. Embedding requête",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -689,6 +733,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -697,6 +748,13 @@
         [
           {
             "node": "5. Synthèse Critères Soirée",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -711,6 +769,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -719,6 +784,13 @@
         [
           {
             "node": "6c-1. Regrouper candidats",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -744,6 +816,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -752,6 +831,13 @@
         [
           {
             "node": "6c-3. Préparer dossier IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -777,6 +863,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -785,6 +878,13 @@
         [
           {
             "node": "6d. Planning soirée",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -799,6 +899,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -810,6 +917,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -818,6 +932,13 @@
         [
           {
             "node": "6e-4. Réponse au site",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
@@ -852,7 +973,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "5d1a4561-44e5-4f38-a099-ed545e477eb7",
+  "versionId": "bf59c794-6b7a-4a98-aacb-f6261a19bd7b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "644cb2fadaf799142cabedc804be74ca15a60aa2cb7fb443c746a73e415e7dbe"
