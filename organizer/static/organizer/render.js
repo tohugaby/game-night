@@ -115,7 +115,7 @@ window.SoireeRender = (function () {
     box.replaceChildren();
     const proposals = (data && Array.isArray(data.proposals)) ? data.proposals : [];
     if (!proposals.length) {
-      box.append(el("div", { class: "status error" }, (data && data.message) || "Aucune proposition reçue. Voir la réponse brute ci-dessous."));
+      box.append(el("div", { class: "status error" }, (data && data.message) || "Aucune proposition pour cette soirée : aucun jeu ne correspond à tous les critères. Assouplissez un critère (durée, complexité, hasard) puis relancez."));
     } else {
       box.append(el("h2", null, document.body.classList.contains("theme-jdr") ? "Les quêtes proposées" : "Nos propositions"));
       proposals.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99)).forEach((p) => box.append(renderProposal(p)));

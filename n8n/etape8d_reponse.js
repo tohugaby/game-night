@@ -45,8 +45,9 @@ const proposals = planning.proposals.map(proposal => ({
 // 4. La réponse complète
 return [{ json: {
   party_id: planning.party_id,
-  status: 'ok',
+  status: proposals.length ? 'ok' : 'no_result',                          // no_result : le site affiche « message »
   proposals,
+  message: planning.message ?? null,                                        // pourquoi aucune proposition (calculé en Python par 6b)
   rejected_requests: planning.rejected_requests,
   player_profiles: synthese.players,                                        // profils compris par l'IA, affichés repliés sur le site
   metrics: {                                                                // compteurs pour l'évaluation (enregistrés en base ensuite)
