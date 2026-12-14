@@ -1,0 +1,36 @@
+# CI GitHub Actions : PRÊTE MAIS PAS ACTIVÉE.
+# GitHub n'exécute que les fichiers placés dans .github/workflows/. Ce fichier est rangé dans ci/ exprès,
+# en attendant que l'équipe décide d'utiliser GitHub. Pour l'activer :
+#   mkdir -p .github/workflows && git mv ci/tests.yml .github/workflows/tests.yml
+# puis commit + push : les tests tourneront à chaque push et à chaque pull request.
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  noeuds-python-n8n:
+    name: Nœuds Python du workflow n8n
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Aucune dépendance : les nœuds n8n n'ont droit à aucun import, les tests n'utilisent que unittest
+      - run: python -m unittest discover -s n8n/tests -v
+
+  site-django:
+    name: Site Django
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Les tests du site tournent sur SQLite : aucune base ni secret nécessaire
+      - run: python manage.py test
