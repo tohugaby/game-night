@@ -153,9 +153,17 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
   "rejected_requests": [{"nickname": "…", "message": "…"}],
   "player_profiles": ["profil fusionné de chaque joueur, affiché replié"],
   "metrics": {"invented_tags_count": 0, "invented_texts_count": 0, "ai_parse_ok": true,
-              "duplicates_removed_count": 0, "games_without_pitch": []}
+              "duplicates_removed_count": 0, "games_without_pitch": [],
+              "ai_cost": {"currency": "USD", "prices_checked_on": "2026-12-14", "total_usd": 0.0034,
+                          "input_tokens": 13700, "output_tokens": 2200,
+                          "calls": [{"step": "3. Texte -> Profil IA", "player": "Giao", "model": "gpt-4o-mini",
+                                     "input_tokens": 2400, "cached_tokens": 0, "output_tokens": 300,
+                                     "cost_usd": 0.00054}]}}
 }
 ```
+- `metrics.ai_cost` (facultatif) : coût IA de la préparation, calculé en Python dans n8n à partir des tokens
+  renvoyés par chaque appel (un par joueur au nœud 3, puis embedding, tags, explications). Affiché dans le
+  détail d'une soirée archivée ; les anciennes soirées sans ce champ n'affichent rien.
 - Jusqu'à 3 propositions : « Le meilleur pour tout le groupe », « Chacun son coup de cœur »,
   « Avec les jeux de la table » (seulement si un joueur possède un jeu).
 - Le planning (heures, durées, pause) est calculé en Python dans le workflow ; la page ne fait qu'afficher.

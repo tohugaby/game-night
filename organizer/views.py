@@ -277,7 +277,21 @@ def archive_detail(request, pk):
         "game_labels": game_labels(vocab),
         "duration_label": _duration_label(record.total_duration_min) if record.total_duration_min else None,
         "players": [_player_summary(p, labels) for p in record.players],
+        "ai_cost": _ai_cost(record.response_payload),
     })
+
+
+def _ai_cost(response):
+    """Coût IA calculé par le workflow (metrics.ai_cost), ou None pour les anciennes soirées.
+
+    Le site ne recalcule rien : il affiche les montants et les tokens tels que n8n les a calculés.
+    """
+    metrics = (response or {}).get("metrics") if isinstance(response, dict) else None
+    cost = metrics.get("ai_cost") if isinstance(metrics, dict) else None
+    if not isinstance(cost, dict) or cost.get("total_usd") is None:
+        return None
+    calls = [call for call in cost.get("calls") or [] if isinstance(call, dict)]
+    return {**cost, "calls": calls}
 
 
 PLAYER_INFO_LABELS = [
