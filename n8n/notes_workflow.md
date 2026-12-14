@@ -29,11 +29,13 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ③ Recherche des jeux (RAG)
-*Position ≈ (1920, -880), taille 520 × 475*
+*Position ≈ (1920, -880), taille 720 × 475*
 
 ```
 ## ③ Recherche des jeux (RAG)
 **Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.
+
+**Aucun jeu trouvé ?** 6b-2 aiguille vers 6b-3, qui répond tout de suite au site avec les filtres à assouplir.
 ```
 
 ## ④ Candidats et dossier

@@ -204,6 +204,56 @@
           "name": "Postgres account as postrgres"
         }
       },
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6e4ad086-8781-47f8-9d09-a51cfa865ea4",
+              "leftValue": "={{ $json.bgg_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5168,
+        1088
+      ],
+      "id": "8c03a141-2417-429d-97f2-d46c23a77a6f",
+      "name": "6b-2. Jeux trouvés ?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nœud « 6b-3. Réponse aucun jeu » (Code, JavaScript, Run Once for All Items)\n// But : quand 6b ne trouve aucun jeu, répondre tout de suite au site avec un message clair.\n//       Sans cela, le workflow s'arrête sans répondre et le site attend le délai maximum.\n//       Le message rappelle les filtres stricts du groupe, pour savoir lequel assouplir.\n// Suite : 6e-4 renvoie cette réponse au site, puis 6f enregistre la soirée (sans jeu proposé).\n\n// 1. Lire les filtres stricts calculés en Python (nœud 5)\nconst synthese = $('5. Synthèse Critères Soirée').first().json;\nconst filters = synthese.hard_filters;\nconst COMPLEXITY_FR = { easy: 'facile', medium: 'moyenne', hard: 'difficile' };\nconst LUCK_FR = { low: 'faible', medium: 'moyen', high: 'fort' };\n\n// 2. Décrire chaque filtre en français (seulement ceux qui sont actifs)\nconst criteria = [`${filters.p_players} joueurs`, `à partir de ${filters.p_min_age} ans`];\nif (filters.p_max_duration) criteria.push(`${filters.p_max_duration} min maximum par partie`);\nif (filters.p_complexities?.length) {\n  criteria.push('complexité ' + filters.p_complexities.map(value => COMPLEXITY_FR[value] || value).join(' ou '));\n}\nif (filters.p_max_luck) criteria.push(`hasard ${LUCK_FR[filters.p_max_luck] || filters.p_max_luck} au plus`);\nif (filters.p_exclude_ids?.length) criteria.push(`${filters.p_exclude_ids.length} jeu(x) à éviter exclu(s)`);\n\n// 3. Même format que 6e-3, avec zéro proposition et un message lu par le site\nreturn [{ json: {\n  party_id: synthese.party.party_id,\n  status: 'no_result',\n  message: 'Aucun jeu de la base ne respecte tous les critères du groupe (' + criteria.join(', ')\n    + '). Assouplissez un critère, par exemple la durée ou la complexité, puis relancez.',\n  proposals: [],\n  rejected_requests: [],\n  player_profiles: synthese.players,                 // profils compris par l'IA, toujours affichés sur le site\n  metrics: {                                         // mêmes clés que 6e-3, pour l'enregistrement en base (6f)\n    invented_tags_count: 0,\n    invented_texts_count: 0,\n    ai_parse_ok: null,\n    duplicates_removed_count: 0,\n    games_without_pitch: [],\n  },\n} }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5168,
+        1248
+      ],
+      "id": "869caae9-65dd-4619-885b-1dc40bc20784",
+      "name": "6b-3. Réponse aucun jeu",
       "onError": "continueErrorOutput"
     },
     {
@@ -521,9 +571,9 @@
     },
     {
       "parameters": {
-        "content": "## ③ Recherche des jeux (RAG)\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.",
+        "content": "## ③ Recherche des jeux (RAG)\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 6b-2 aiguille vers 6b-3, qui répond tout de suite au site avec les filtres à assouplir.",
         "height": 475,
-        "width": 520,
+        "width": 720,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -783,7 +833,7 @@
       "main": [
         [
           {
-            "node": "6c-1. Regrouper candidats",
+            "node": "6b-2. Jeux trouvés ?",
             "type": "main",
             "index": 0
           }
@@ -961,6 +1011,42 @@
         [
           {
             "node": "6e-3. Assembler la réponse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6b-2. Jeux trouvés ?": {
+      "main": [
+        [
+          {
+            "node": "6c-1. Regrouper candidats",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "6b-3. Réponse aucun jeu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6b-3. Réponse aucun jeu": {
+      "main": [
+        [
+          {
+            "node": "6e-4. Réponse au site",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "E. Réponse erreur au site",
             "type": "main",
             "index": 0
           }
