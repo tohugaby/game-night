@@ -1,8 +1,4 @@
-# CI GitHub Actions : PRÊTE MAIS PAS ACTIVÉE.
-# GitHub n'exécute que les fichiers placés dans .github/workflows/. Ce fichier est rangé dans ci/ exprès,
-# en attendant que l'équipe décide d'utiliser GitHub. Pour l'activer :
-#   mkdir -p .github/workflows && git mv ci/tests.yml .github/workflows/tests.yml
-# puis commit + push : les tests tourneront à chaque push et à chaque pull request.
+# CI GitHub Actions : tests des nœuds Python n8n et du site, à chaque push et pull request.
 
 name: Tests
 

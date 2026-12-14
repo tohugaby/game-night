@@ -71,4 +71,4 @@ python -m unittest discover -s n8n\tests -v
 
 Après une modification d'un nœud Python dans n8n : recopier le code dans le fichier `.py` et réexporter le workflow (sinon `test_fichiers_identiques_au_workflow` échoue), relancer les tests, puis adapter le test concerné si la règle métier a changé volontairement.
 
-CI : un workflow GitHub Actions prêt à l'emploi est rangé dans `../ci/tests.yml` (nœuds n8n + tests du site). Il n'est **pas activé** : il suffit de le déplacer dans `.github/workflows/` quand l'équipe le décide.
+CI : GitHub Actions (`../.github/workflows/tests.yml`) lance ces tests et ceux du site à chaque push et à chaque pull request (onglet « Actions » du dépôt).
