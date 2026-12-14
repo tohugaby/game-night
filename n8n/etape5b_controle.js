@@ -1,9 +1,9 @@
-// Nœud « 6c-5. Contrôle anti-invention » (Code, JavaScript, Run Once for All Items)
-// But : lire la réponse de l'IA (6c-4) et ne garder que des tags qui existent vraiment chez les candidats,
+// Nœud « 5b. Contrôle anti-invention » (Code, JavaScript, Run Once for All Items)
+// But : lire la réponse de l'IA (5a) et ne garder que des tags qui existent vraiment chez les candidats,
 //       et des pseudos qui existent vraiment. L'IA ne peut donc rien ajouter : ni jeu, ni tag, ni joueur.
 
 // 1. Lire le dossier (plomberie n8n) et la réponse de l'IA
-const dossier = $('6c-3. Préparer dossier IA').first().json;
+const dossier = $('4c. Préparation du dossier IA').first().json;
 let answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // objet si « JSON Object » est activé
 if (typeof answer === 'string') {                                           // sécurité : texte, avec ou sans balises ```json
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }

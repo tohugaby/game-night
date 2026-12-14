@@ -6,14 +6,14 @@ select created_at,                                   -- date et heure d'enregist
        party_id,                                     -- identifiant de la soirée (le même que sur le site)
        players_count,                                -- nombre de joueurs
        proposed_games                                -- jeux proposés (liste)
-from game_nights                                     -- la table remplie par le nœud 6f
+from game_nights                                     -- la table remplie par le nœud 9a
 order by created_at desc                             -- les plus récentes d'abord
 limit 5;                                             -- seulement 5 lignes
 
 -- 2. Combien de soirées, et combien d'inventions de l'IA ont été bloquées par nos contrôles ?
 select count(*) as soirees,                                         -- nombre total de soirées (count(*) = len())
-       coalesce(sum(invented_tags_count), 0) as tags_inventes_jetes,   -- total des tags inventés puis jetés (6c-5) ; coalesce = 0 si rien
-       coalesce(sum(invented_texts_count), 0) as textes_inventes_jetes -- total des textes liés à un jeu inconnu puis jetés (6e-3)
+       coalesce(sum(invented_tags_count), 0) as tags_inventes_jetes,   -- total des tags inventés puis jetés (5b) ; coalesce = 0 si rien
+       coalesce(sum(invented_texts_count), 0) as textes_inventes_jetes -- total des textes liés à un jeu inconnu puis jetés (8d)
 from game_nights;                                                   -- sur toutes les soirées
 
 -- 3. Les jeux les plus souvent proposés
@@ -46,7 +46,7 @@ left join game_nights as night                       -- left join : on garde aus
 order by request.created_at desc                     -- les plus récentes d'abord
 limit 10;                                            -- les 10 dernières
 
--- 6. Coût IA par soirée (calculé en Python par le nœud 6e-2b, rangé dans metrics.ai_cost)
+-- 6. Coût IA par soirée (calculé en Python par le nœud 8c, rangé dans metrics.ai_cost)
 select night.party_id,                                                        -- identifiant de la soirée
        night.players_count,                                                   -- nombre de joueurs (un appel IA d'extraction par joueur)
        (night.metrics->'ai_cost'->>'total_usd')::numeric as cout_total_usd,   -- coût total en dollars (->> lit en texte, ::numeric convertit en nombre)

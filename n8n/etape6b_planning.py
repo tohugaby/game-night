@@ -1,13 +1,13 @@
-# Nœud « 6d. Planning soirée » (Code, Python natif, Run Once for All Items)
-# But : construire 3 propositions de soirée (jeux + horaires) à partir des jeux classés par 6c-6,
+# Nœud « 6b. Planning de la soirée » (Code, Python natif, Run Once for All Items)
+# But : construire 3 propositions de soirée (jeux + horaires) à partir des jeux classés par 6a,
 #       et préparer les messages pour les jeux cités refusés (rejected_requests).
-# Aucun import (instance Jedha). Entrée : UN élément, le dossier classé par 6c-6.
+# Aucun import (instance Jedha). Entrée : UN élément, le dossier classé par 6a.
 # Sortie : le format attendu par le site (README : proposals, rejected_requests).
 
 dossier = dict(_items[0]["json"])
-games = dossier["candidates"]                      # déjà triés du meilleur au moins bon (6c-6)
+games = dossier["candidates"]                      # déjà triés du meilleur au moins bon (6a)
 players = dossier["players"]
-total_min = dossier["total_duration_min"]          # durée de la soirée en minutes (calculée au nœud 5)
+total_min = dossier["total_duration_min"]          # durée de la soirée en minutes (calculée au nœud 3a)
 
 # --- Réglages (modifiables en un seul endroit) ---
 DEFAULT_GAME_MIN = 30        # durée retenue quand BGG ne donne pas de durée (0)

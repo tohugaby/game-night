@@ -1,4 +1,4 @@
-=== SYSTEM PROMPT (nœud « 6e-2. IA explications ») ===
+=== SYSTEM PROMPT (nœud « 8a. IA : explications ») ===
 You write the texts shown to the players of a board game night recommender. Write in French, in a warm and simple tone.
 You receive: the organizer note, the evening proposals already chosen by code (games, players satisfied, games owned by a player),
 and the BoardGameGeek description of each game (in English).
@@ -18,7 +18,7 @@ Strict rules:
 {"game_pitches": [{"bgg_id": 0, "pitch_fr": ""}], "proposal_reasons": [{"rank": 0, "reason_fr": ""}]}
 
 === USER MESSAGE (expression n8n) ===
-Organizer note: {{ $('6d. Planning soirée').first().json.organizer_note || '(none)' }}
-Personal notes: {{ JSON.stringify($('6c-3. Préparer dossier IA').first().json.players.filter(player => player.personal_note).map(player => ({ nickname: player.nickname, personal_note: player.personal_note }))) }}
-Proposals: {{ JSON.stringify($('6d. Planning soirée').first().json.proposals.map(proposal => ({ rank: proposal.rank, title: proposal.title, games: proposal.games.map(game => ({ bgg_id: game.bgg_id, name: game.name, players_satisfied: game.players_satisfied, owned_by: game.owned_by })) }))) }}
+Organizer note: {{ $('6b. Planning de la soirée').first().json.organizer_note || '(none)' }}
+Personal notes: {{ JSON.stringify($('4c. Préparation du dossier IA').first().json.players.filter(player => player.personal_note).map(player => ({ nickname: player.nickname, personal_note: player.personal_note }))) }}
+Proposals: {{ JSON.stringify($('6b. Planning de la soirée').first().json.proposals.map(proposal => ({ rank: proposal.rank, title: proposal.title, games: proposal.games.map(game => ({ bgg_id: game.bgg_id, name: game.name, players_satisfied: game.players_satisfied, owned_by: game.owned_by })) }))) }}
 Game descriptions: {{ JSON.stringify($json.games) }}

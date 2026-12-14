@@ -136,7 +136,7 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 - Les tests (`python manage.py test`) tournent toujours sur SQLite, même si `DATABASE_URL` est renseignée
   (le rôle `site_app` ne peut pas créer de base de test).
 
-## Réponse du workflow (nœud 6e-3, format actuel)
+## Réponse du workflow (nœud 8d, format actuel)
 ```json
 {
   "party_id": "soiree-2026-12-12-a1b2c3", "status": "ok",
@@ -156,13 +156,13 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
               "duplicates_removed_count": 0, "games_without_pitch": [],
               "ai_cost": {"currency": "USD", "prices_checked_on": "2026-12-14", "total_usd": 0.0034,
                           "input_tokens": 13700, "output_tokens": 2200,
-                          "calls": [{"step": "3. Texte -> Profil IA", "player": "Giao", "model": "gpt-4o-mini",
+                          "calls": [{"step": "2a. IA : profil depuis le texte", "player": "Giao", "model": "gpt-4o-mini",
                                      "input_tokens": 2400, "cached_tokens": 0, "output_tokens": 300,
                                      "cost_usd": 0.00054}]}}
 }
 ```
 - `metrics.ai_cost` (facultatif) : coût IA de la préparation, calculé en Python dans n8n à partir des tokens
-  renvoyés par chaque appel (un par joueur au nœud 3, puis embedding, tags, explications). Affiché dans le
+  renvoyés par chaque appel (un par joueur au nœud 2a, puis embedding, tags, explications). Affiché dans le
   détail d'une soirée archivée ; les anciennes soirées sans ce champ n'affichent rien.
 - Jusqu'à 3 propositions : « Le meilleur pour tout le groupe », « Chacun son coup de cœur »,
   « Avec les jeux de la table » (seulement si un joueur possède un jeu).
@@ -176,8 +176,8 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 Si un nœud plante, sa sortie d'erreur mène au nœud « Réponse erreur au site » (Respond to Webhook,
 code HTTP 500), qui renvoie :
 ```json
-{"status": "error", "error": {"step": "6b. Recherche jeux", "message": "texte de l'erreur n8n"}}
+{"status": "error", "error": {"step": "3c. Recherche des jeux", "message": "texte de l'erreur n8n"}}
 ```
 Le site passe la soirée « En erreur » tout de suite et affiche
-« Le workflow a échoué à l'étape « 6b. Recherche jeux » : … », au lieu d'attendre `N8N_TIMEOUT_SECONDS`.
+« Le workflow a échoué à l'étape « 3c. Recherche des jeux » : … », au lieu d'attendre `N8N_TIMEOUT_SECONDS`.
 Le même JSON avec un code 200 est aussi reconnu, ainsi que l'erreur générique de n8n (`{"message": "..."}`).

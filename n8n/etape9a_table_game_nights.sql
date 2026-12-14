@@ -10,7 +10,7 @@ create table if not exists game_nights (                       -- « if not exis
   party_date            date,                                  -- date de la soirée (champ party.date de la requête)
   players_count         int,                                   -- nombre de joueurs
   request               jsonb not null,                        -- requête complète envoyée par le site (jsonb = JSON stocké et interrogeable)
-  player_profiles       jsonb,                                 -- profils compris par l'IA (nœuds 3 et 4)
+  player_profiles       jsonb,                                 -- profils compris par l'IA (nœuds 2a et 2b)
   response              jsonb not null,                        -- réponse renvoyée au site (propositions, horaires, demandes écartées)
   metrics               jsonb,                                 -- compteurs d'évaluation (inventions jetées, doublons...)
   invented_tags_count   int,                                   -- copie de metrics : tags inventés par l'IA et jetés (colonne simple = requêtes faciles)

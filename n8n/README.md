@@ -8,45 +8,45 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 
 | Nœud | Type | Fichier | Rôle |
 |---|---|---|---|
-| 1. Réception Profils Joueurs | Webhook POST `game-night`, Header Auth `X-Webhook-Token`, Respond = *Using 'Respond to Webhook' Node* | – | Reçoit la requête du site |
-| Vocabulaire | Postgres (rôle `site_reader`) | – | Valeurs autorisées (table `vocabulary`) |
-| 2. Découpage par Joueur + Merge | Split Out + Merge (All Possible Combinations) | – | Un élément par joueur, avec le vocabulaire |
-| 3. Texte -> Profil IA | OpenAI, JSON Object | `etape3_prompt_extraction.txt` | L'IA extrait seulement le texte libre |
-| 4. Fusion Profil Joueur | Code JS, Each Item | `etape4_fusion.js` | Règles de fusion formulaire + texte (Discord, 8 déc.) |
-| 5. Synthèse Critères Soirée | Code Python natif, All Items | `etape5_synthese.py` | Filtres stricts, préférences, `rag_query_en` |
-| 6a. Embedding requête | HTTP POST `https://litellm.jedha.co/v1/embeddings` | – | Vecteur de `rag_query_en` (`openai/text-embedding-3-small`) |
-| 6b. Recherche jeux | Postgres, Always Output Data | `etape6b_search_games.sql` | `search_games` : filtres stricts + similarité |
-| 6b-2. Jeux trouvés ? | If (`bgg_id` existe) | – | Vrai : suite normale (6c-1) ; faux : 6b-3 |
-| 6b-3. Réponse aucun jeu | Code JS, All Items | `etape6b3_aucun_jeu.js` | Réponse sans proposition (`status: no_result`) + message avec les filtres à assouplir, envoyée par 6e-4 puis enregistrée par 6f |
-| 6c-1. Regrouper candidats | Aggregate (champ `candidates`) | – | Un seul élément avec tous les candidats |
-| 6c-2. Détails des jeux | Postgres | `etape6c2_details_jeux.sql` | Catégories, mécaniques et `blocked_by` des candidats et des jeux cités |
-| 6c-3. Préparer dossier IA | Code JS, All Items | `etape6c3_dossier_ia.js` | Candidats + jeux cités jouables, refusés, inconnus ; `bgg_tags` |
-| 6c-4. IA notes en tags | OpenAI, JSON Object, On Error = Continue | `etape6c4_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
-| 6c-5. Contrôle anti-invention | Code JS, All Items | `etape6c5_controle.js` | Jette les tags et pseudos inventés, les compte |
-| 6c-6. Calcul des scores | Code Python natif, All Items | `etape6c6_scores.py` | Doublons d'édition, grille de notation, classement |
-| 6d. Planning soirée | Code Python natif, All Items | `etape6d_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` |
-| 6e-1. Descriptions des jeux retenus | Postgres | `etape6e1_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes, thumbnail |
-| 6e-2. IA explications | OpenAI, JSON Object, On Error = Continue | `etape6e2_prompt_explications.txt` | Phrases en français à partir des descriptions |
-| 6e-2a. Relevé des tokens | Code JS, All Items | `etape6e2a_releve_tokens.js` | Tokens de chaque appel IA (3, 6a, 6c-4, 6e-2) |
-| 6e-2b. Calcul du coût IA | Code Python, All Items | `etape6e2b_cout_ia.py` | Grille de prix OpenAI, coût par appel et total |
-| 6e-3. Assembler la réponse | Code JS, All Items | `etape6e3_reponse.js` | Format du site + `metrics` (dont `ai_cost`) |
-| 6e-4. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |
-| 6f. Enregistrer la soirée | Postgres, On Error = Continue | `etape6f_enregistrer_soiree.sql` | Une ligne par soirée dans `game_nights` |
+| 1a. Réception de la soirée | Webhook POST `game-night`, Header Auth `X-Webhook-Token`, Respond = *Using 'Respond to Webhook' Node* | – | Reçoit la requête du site |
+| 1b. Lecture du vocabulaire | Postgres (rôle `site_reader`) | – | Valeurs autorisées (table `vocabulary`) |
+| 1c. Découpage par joueur + 1d. Ajout du vocabulaire | Split Out + Merge (All Possible Combinations) | – | Un élément par joueur, avec le vocabulaire |
+| 2a. IA : profil depuis le texte | OpenAI, JSON Object | `etape2a_prompt_extraction.txt` | L'IA extrait seulement le texte libre |
+| 2b. Fusion du profil joueur | Code JS, Each Item | `etape2b_fusion.js` | Règles de fusion formulaire + texte (Discord, 8 déc.) |
+| 3a. Synthèse des critères | Code Python natif, All Items | `etape3a_synthese.py` | Filtres stricts, préférences, `rag_query_en` |
+| 3b. Embedding des envies | HTTP POST `https://litellm.jedha.co/v1/embeddings` | – | Vecteur de `rag_query_en` (`openai/text-embedding-3-small`) |
+| 3c. Recherche des jeux | Postgres, Always Output Data | `etape3c_search_games.sql` | `search_games` : filtres stricts + similarité |
+| 3d. Jeux trouvés ? | If (`bgg_id` existe) | – | Vrai : suite normale (4a) ; faux : 3e |
+| 3e. Réponse aucun jeu | Code JS, All Items | `etape3e_aucun_jeu.js` | Réponse sans proposition (`status: no_result`) + message avec les filtres à assouplir, envoyée par 8e puis enregistrée par 9a |
+| 4a. Regroupement des candidats | Aggregate (champ `candidates`) | – | Un seul élément avec tous les candidats |
+| 4b. Détails des jeux | Postgres | `etape4b_details_jeux.sql` | Catégories, mécaniques et `blocked_by` des candidats et des jeux cités |
+| 4c. Préparation du dossier IA | Code JS, All Items | `etape4c_dossier_ia.js` | Candidats + jeux cités jouables, refusés, inconnus ; `bgg_tags` |
+| 5a. IA : notes en tags | OpenAI, JSON Object, On Error = Continue | `etape5a_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
+| 5b. Contrôle anti-invention | Code JS, All Items | `etape5b_controle.js` | Jette les tags et pseudos inventés, les compte |
+| 6a. Calcul des scores | Code Python natif, All Items | `etape6a_scores.py` | Doublons d'édition, grille de notation, classement |
+| 6b. Planning de la soirée | Code Python natif, All Items | `etape6b_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` |
+| 7a. Descriptions des jeux retenus | Postgres | `etape7a_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes, thumbnail |
+| 8a. IA : explications | OpenAI, JSON Object, On Error = Continue | `etape8a_prompt_explications.txt` | Phrases en français à partir des descriptions |
+| 8b. Relevé des tokens | Code JS, All Items, On Error = Continue | `etape8b_releve_tokens.js` | Tokens de chaque appel IA (2a, 3b, 5a, 8a) |
+| 8c. Calcul du coût IA | Code Python natif, All Items, On Error = Continue | `etape8c_cout_ia.py` | Grille de prix OpenAI, coût par appel et total |
+| 8d. Assemblage de la réponse | Code JS, All Items | `etape8d_reponse.js` | Format du site + `metrics` (dont `ai_cost`) |
+| 8e. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |
+| 9a. Enregistrement de la soirée | Postgres, On Error = Continue | `etape9a_enregistrer_soiree.sql` | Une ligne par soirée dans `game_nights` |
 | E. Réponse erreur au site | Respond to Webhook, JSON, Response Code 500 | – | Renvoie au site l'étape et le message d'erreur |
 
 Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
 
-Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 3, 6c-4 et 6e-2 pour que leur réponse contienne `usage` (le texte reste dans `output[0].content[0].text`). LiteLLM renvoie `cost: null`, d'où le calcul en Python dans 6e-2b ; les prix sont en haut du code.
+Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 2a, 5a et 8a pour que leur réponse contienne `usage` (le texte reste dans `output[0].content[0].text`). LiteLLM renvoie `cost: null`, d'où le calcul en Python dans 8c ; les prix sont en haut du code.
 
-Gestion des erreurs : sur Vocabulaire, 3, 4, 5, 6a, 6b, 6b-3, 6c-2, 6c-3, 6c-5, 6c-6, 6d, 6e-1 et 6e-3, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 3 et 6a, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 6c-4, 6e-2 et 6f gardent *Continue* (regular output), car le workflow sait se passer d'eux.
+Gestion des erreurs : sur 1b, 2a, 2b, 3a, 3b, 3c, 3e, 4b, 4c, 5b, 6a, 6b, 7a et 8d, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 2a et 3b, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 5a, 8a et 9a gardent *Continue* (regular output), car le workflow sait se passer d'eux.
 
-Aucun jeu trouvé : sans résultat, 6b ne renverrait aucun élément et le workflow s'arrêterait sans répondre (pas d'erreur, donc pas de sortie « error »). D'où *Always Output Data* sur 6b (un élément vide), puis l'aiguillage 6b-2 / 6b-3.
-Credentials Postgres de l'export : `site_reader` pour « Vocabulaire », compte `postgres` pour 6b, 6c-2, 6e-1 et 6f.
+Aucun jeu trouvé : sans résultat, 3c ne renverrait aucun élément et le workflow s'arrêterait sans répondre (pas d'erreur, donc pas de sortie « error »). D'où *Always Output Data* sur 3c (un élément vide), puis l'aiguillage 3d / 3e.
+Credentials Postgres de l'export : `site_reader` pour « 1b », compte `postgres` pour 3c, 4b, 7a et 9a.
 Notes du workflow (Sticky Notes 0 à ⑨) : textes dans `notes_workflow.md`.
 
 ## Base de données
 
-- `etape6f_table_game_nights.sql` : création de la table `game_nights`, à exécuter une fois dans Supabase (relançable).
+- `etape9a_table_game_nights.sql` : création de la table `game_nights`, à exécuter une fois dans Supabase (relançable).
 - `requetes_demo.sql` : requêtes commentées pour la démo (dernières soirées, inventions bloquées, jeux les plus proposés, demandes écartées, lien avec `site.organizer_partyrequest` par `party_id`).
 
 ## Règles
@@ -64,9 +64,9 @@ Les tests (`tests/`) exécutent le code des nœuds **tel quel**, hors de n8n : `
 | Fichier de test | Ce qu'il vérifie |
 |---|---|
 | `test_code_des_noeuds.py` | Chaque `.py` est identique au nœud de `workflow_game_night.json` (qui fait foi), aucun import, tous les nœuds Python sont testés |
-| `test_etape5_synthese.py` | Durée de la soirée (passage de minuit), filtres stricts (durée, âge, complexité, hasard, exclusions), préférences, jeux cités, `rag_query_en` |
-| `test_etape6c6_scores.py` | Grille de notation (base 5, mode, thèmes, tags organisateur et perso, jeux cités, bornes 0-10), doublons d'édition, classement et départage |
-| `test_etape6d_planning.py` | Remplissage du budget, pause, horaires (jeu court d'abord, minuit), durées par défaut, 3 propositions max sans doublon, messages des jeux refusés |
+| `test_etape3a_synthese.py` | Durée de la soirée (passage de minuit), filtres stricts (durée, âge, complexité, hasard, exclusions), préférences, jeux cités, `rag_query_en` |
+| `test_etape6a_scores.py` | Grille de notation (base 5, mode, thèmes, tags organisateur et perso, jeux cités, bornes 0-10), doublons d'édition, classement et départage |
+| `test_etape6b_planning.py` | Remplissage du budget, pause, horaires (jeu court d'abord, minuit), durées par défaut, 3 propositions max sans doublon, messages des jeux refusés |
 
 Depuis la racine du dépôt (environnement virtuel activé ou non) :
 

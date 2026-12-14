@@ -1,6 +1,6 @@
--- Nœud « 6b. Recherche jeux » (Postgres, Execute a SQL query)
+-- Nœud « 3c. Recherche des jeux » (Postgres, Execute a SQL query)
 -- n8n envoie UN seul paramètre ($1) : un texte JSON de la forme
---   {"embedding": [0.01, ...], "filters": {les hard_filters du nœud 5}, "themes": ["economy", ...]}
+--   {"embedding": [0.01, ...], "filters": {les hard_filters du nœud 3a}, "themes": ["economy", ...]}
 
 -- Étape 1 : on lit le paramètre une seule fois et on le range dans « input.params »
 with input as (                        -- « input » = petit résultat intermédiaire (une ligne)
@@ -11,7 +11,7 @@ with input as (                        -- « input » = petit résultat intermé
 select found_games.*                   -- toutes les colonnes renvoyées (bgg_id, name, durée, similarity...)
 from input,                            -- on rend « input » disponible pour la suite
      search_games(                     -- la fonction de schema.sql : filtres stricts puis tri par proximité de sens
-  -- Le vecteur des envies du groupe (nœud 6a).
+  -- Le vecteur des envies du groupe (nœud 3b).
   -- ->> lit la clé en texte "[0.01, ...]", ::vector le convertit au format pgvector.
   query_embedding => (input.params->>'embedding')::vector,
 

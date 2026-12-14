@@ -1,4 +1,4 @@
-"""Nœud « 6d. Planning soirée » : propositions, horaires, pause, messages des jeux refusés."""
+"""Nœud « 6b. Planning de la soirée » : propositions, horaires, pause, messages des jeux refusés."""
 import unittest
 
 from n8n_runner import run_node
@@ -7,7 +7,7 @@ PLAYERS = [{"nickname": "Tom"}, {"nickname": "Luc"}]
 
 
 def game(bgg_id, name, play_min=60, tom=5, luc=5, cited_by=None, min_duration=None):
-    """Jeu classé par 6c-6 (la liste des candidats arrive déjà triée du meilleur au moins bon)."""
+    """Jeu classé par 6a (la liste des candidats arrive déjà triée du meilleur au moins bon)."""
     return {"bgg_id": bgg_id, "name": name, "max_duration_min": play_min, "min_duration_min": min_duration,
             "cited_by": cited_by or [], "player_scores": {"Tom": tom, "Luc": luc},
             "group_score": (tom + luc) / 2}
@@ -18,7 +18,7 @@ def planning(candidates, start="20:00", total=210, players=None, rejected_cited=
                "players": players or PLAYERS, "candidates": candidates,
                "rejected_cited": rejected_cited or [], "unknown_cited": unknown_cited or [],
                "duplicates_removed": [], "ai_check": {"ai_parse_ok": True}, "organizer_note": "grande table"}
-    [result] = run_node("etape6d_planning.py", [dossier])
+    [result] = run_node("etape6b_planning.py", [dossier])
     return result
 
 
@@ -124,7 +124,7 @@ class SortieTest(unittest.TestCase):
         self.assertEqual(result["party_id"], "soiree-test")
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["organizer_note"], "grande table")
-        self.assertIsNone(result["proposals"][0]["reason"])       # écrite ensuite par l'IA (6e-2)
+        self.assertIsNone(result["proposals"][0]["reason"])       # écrite ensuite par l'IA (8a)
 
 
 if __name__ == "__main__":

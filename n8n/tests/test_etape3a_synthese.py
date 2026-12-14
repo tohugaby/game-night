@@ -1,4 +1,4 @@
-"""Nœud « 5. Synthèse Critères Soirée » : filtres stricts et préférences du groupe."""
+"""Nœud « 3a. Synthèse des critères » : filtres stricts et préférences du groupe."""
 import unittest
 
 from n8n_runner import run_node
@@ -12,7 +12,7 @@ PARTY = {"party_id": "soiree-test", "date": "2026-12-12", "start_time": "20:00",
 
 
 def player(nickname, **fields):
-    """Profil fusionné tel que le nœud 4 le produit (party et vocab recopiés dans chaque joueur)."""
+    """Profil fusionné tel que le nœud 2b le produit (party et vocab recopiés dans chaque joueur)."""
     profile = {
         "nickname": nickname, "age": 30, "experience": None, "preferred_mode": None,
         "complexity": None, "luck": None, "max_game_duration_min": None,
@@ -29,7 +29,7 @@ def synthese(*players, party=None):
     if party is not None:
         for p in players:
             p["party"] = party
-    [result] = run_node("etape5_synthese.py", list(players))
+    [result] = run_node("etape3a_synthese.py", list(players))
     return result
 
 

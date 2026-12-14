@@ -1,17 +1,17 @@
-// Nœud « 6e-3. Assembler la réponse » (Code, JavaScript, Run Once for All Items)
+// Nœud « 8d. Assemblage de la réponse » (Code, JavaScript, Run Once for All Items)
 // But : fabriquer la réponse finale pour le site, au format du README :
 //       {party_id, status, proposals, rejected_requests, player_profiles} + metrics (pour l'évaluation).
-//       Les textes de l'IA (6e-2) sont recopiés SEULEMENT pour des jeux et propositions qui existent :
+//       Les textes de l'IA (8a) sont recopiés SEULEMENT pour des jeux et propositions qui existent :
 //       l'IA ne peut ni ajouter ni retirer un jeu.
 
 // 1. Lire les nœuds précédents
-const planning = $('6d. Planning soirée').first().json;                     // propositions calculées en Python
-const synthese = $('5. Synthèse Critères Soirée').first().json;             // profils des joueurs
-const descriptions = $('6e-1. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)
+const planning = $('6b. Planning de la soirée').first().json;                     // propositions calculées en Python
+const synthese = $('3a. Synthèse des critères').first().json;             // profils des joueurs
+const descriptions = $('7a. Descriptions des jeux retenus').first().json.games || []; // fiches lues en base (mode, types, themes, thumbnail)
 const traitsById = {};                                                      // bgg_id -> {mode, types, themes, thumbnail}
 for (const row of descriptions) traitsById[row.bgg_id] = { mode: row.mode ?? null, types: row.types || [], themes: row.themes || [], thumbnail: row.thumbnail ?? null };
-let answer = $('6e-2. IA explications').first().json.output?.[0]?.content?.[0]?.text; // réponse de l'IA, lue par son nom (6e-2a et 6e-2b sont intercalés)
-const aiCost = $input.first().json.ai_cost ?? null;                        // coût IA calculé en Python par 6e-2b
+let answer = $('8a. IA : explications').first().json.output?.[0]?.content?.[0]?.text; // réponse de l'IA, lue par son nom (8b et 8c sont intercalés)
+const aiCost = $input.first().json.ai_cost ?? null;                        // coût IA calculé en Python par 8c
 if (typeof answer === 'string') {
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }
 }

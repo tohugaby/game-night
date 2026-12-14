@@ -1,4 +1,4 @@
--- Nœud « 6f. Enregistrer la soirée » (Postgres, Execute a SQL query), placé APRÈS « 6e-4. Réponse au site »
+-- Nœud « 9a. Enregistrement de la soirée » (Postgres, Execute a SQL query), placé APRÈS « 8e. Réponse au site »
 -- But : écrire une ligne dans game_nights avec la requête du site, la réponse et les compteurs.
 -- n8n envoie UN paramètre ($1), un texte JSON : {"party_id": ..., "execution_id": ..., "request": {...}, "response": {...}}
 

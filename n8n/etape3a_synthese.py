@@ -1,8 +1,8 @@
-# Mode : Run Once for All Items. Entrée : un élément par joueur (profil fusionné du nœud 4).
+# Mode : Run Once for All Items. Entrée : un élément par joueur (profil fusionné du nœud 2b).
 # Sortie : UN seul élément, la synthèse du groupe (paramètres de search_games + infos pour le score IA).
 # Aucun import : l'instance Jedha interdit tous les modules (même collections, datetime).
 
-# 1. Lecture des joueurs ; la soirée (party) est recopiée dans chaque joueur par le nœud 4
+# 1. Lecture des joueurs ; la soirée (party) est recopiée dans chaque joueur par le nœud 2b
 players = [dict(it["json"]) for it in _items]
 party = players[0].get("party") or {}
 vocab = players[0].get("vocab") or {}            # table vocabulary, triée par sort_order (du plus bas au plus haut)

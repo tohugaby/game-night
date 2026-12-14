@@ -1,4 +1,4 @@
-# 6e-2b. Calcul du coût IA : grille de prix appliquée aux tokens de 6e-2a, puis total
+# 8c. Calcul du coût IA : grille de prix appliquée aux tokens de 8b, puis total
 PRICES_CHECKED_ON = "2026-12-14"
 PRICES = {  # dollars par MILLION de tokens (tarifs publics OpenAI)
     "gpt-4o-mini": {"input": 0.15, "cached_input": 0.075, "output": 0.60},

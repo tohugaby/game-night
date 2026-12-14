@@ -255,26 +255,26 @@ class N8nCallTests(TestCase):
 
     @mock.patch("organizer.services.requests.post")
     def test_error_branch_message_shown(self, post):
-        body = {"status": "error", "error": {"step": "6b. Recherche jeux", "message": "relation games does not exist"}}
+        body = {"status": "error", "error": {"step": "3c. Recherche des jeux", "message": "relation games does not exist"}}
         post.return_value = mock.Mock(status_code=500, text=json.dumps(body), json=lambda: body)
         with self.assertLogs("organizer.services", level="ERROR"):
             resp = self.post()
         self.assertEqual(resp.status_code, 502)
         error = resp.json()["errors"][0]
-        self.assertIn("« 6b. Recherche jeux »", error)
+        self.assertIn("« 3c. Recherche des jeux »", error)
         self.assertIn("relation games does not exist", error)
         record = PartyRequest.objects.get()
         self.assertEqual(record.status, PartyRequest.Status.ERROR)
-        self.assertIn("6b. Recherche jeux", record.error_message)
+        self.assertIn("3c. Recherche des jeux", record.error_message)
 
     @mock.patch("organizer.services.requests.post")
     def test_error_branch_with_http_200(self, post):
-        body = [{"status": "error", "error": {"step": "6d. Planning soirée", "message": "division by zero"}}]
+        body = [{"status": "error", "error": {"step": "6b. Planning de la soirée", "message": "division by zero"}}]
         post.return_value = mock.Mock(status_code=200, json=lambda: body)
         with self.assertLogs("organizer.services", level="ERROR"):
             resp = self.post()
         self.assertEqual(resp.status_code, 502)
-        self.assertIn("« 6d. Planning soirée »", resp.json()["errors"][0])
+        self.assertIn("« 6b. Planning de la soirée »", resp.json()["errors"][0])
 
     @mock.patch("organizer.services.requests.post")
     def test_generic_n8n_error_message(self, post):
@@ -370,8 +370,8 @@ class ArchiveTests(TestCase):
         url = reverse("organizer:archive_detail", args=[record.pk])
         resp = self.client.get(url)
         self.assertContains(resp, "Coût IA de la préparation")
-        self.assertContains(resp, "6c-4. IA notes en tags")
-        self.assertContains(resp, "3. Texte -&gt; Profil IA · Giao")
+        self.assertContains(resp, "5a. IA : notes en tags")
+        self.assertContains(resp, "2a. IA : profil depuis le texte · Giao")
         record.response_payload.pop("metrics")
         record.save()
         self.assertNotContains(self.client.get(url), "Coût IA de la préparation")

@@ -1,6 +1,6 @@
 // Mode : Run Once for Each Item. Entrée : la réponse de l'IA pour UN joueur.
-// Le joueur d'origine (formulaire + vocab) est retrouvé par appariement avec le Merge.
-const player = $('Merge').item.json;
+// Le joueur d'origine (formulaire + vocab) est retrouvé par appariement avec le nœud 1d.
+const player = $('1d. Ajout du vocabulaire').item.json;
 const form = player.player_info || {};
 const vocab = player.vocab || {};
 
@@ -69,8 +69,8 @@ return {
       luck: luck.source,
       max_game_duration_min: source(formDuration, textDuration),
     },
-    party: $('1. Réception Profils Joueurs').first().json.body.party,
-    vocab: vocab,                                             // pour le nœud 5 (niveaux ordonnés)
+    party: $('1a. Réception de la soirée').first().json.body.party,
+    vocab: vocab,                                             // pour le nœud 3a (niveaux ordonnés)
     source_text: player.text || '',
     ai_parse_ok: aiOk,
   }

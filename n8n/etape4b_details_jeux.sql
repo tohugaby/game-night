@@ -1,10 +1,10 @@
--- Nœud « 6c-2. Détails des jeux » (Postgres, Execute a SQL query)
--- But : lire la fiche des jeux candidats (recherche 6b) ET des jeux cités par les joueurs, grâce à leur bgg_id :
+-- Nœud « 4b. Détails des jeux » (Postgres, Execute a SQL query)
+-- But : lire la fiche des jeux candidats (recherche 3c) ET des jeux cités par les joueurs, grâce à leur bgg_id :
 --       catégories et mécaniques BGG (pour que l'IA sache ce qu'on fait dans le jeu),
 --       et, pour chacun, les filtres stricts qu'il ne respecte pas (blocked_by vide = jouable ce soir).
 -- n8n envoie UN paramètre ($1), un texte JSON :
---   {"ids": [178900, ...], "names": ["dune imperium", ...], "filters": {les hard_filters du nœud 5}}
---   ids = bgg_id déjà connus (candidats 6b + jeux du formulaire) ; names = jeux cités dans le texte libre, sans bgg_id.
+--   {"ids": [178900, ...], "names": ["dune imperium", ...], "filters": {les hard_filters du nœud 3a}}
+--   ids = bgg_id déjà connus (candidats 3c + jeux du formulaire) ; names = jeux cités dans le texte libre, sans bgg_id.
 
 with input as (                                                -- étape 1 : résultat intermédiaire nommé « input »
   select $1::jsonb as params                                   -- $1 (texte envoyé par n8n) converti en JSON, rangé dans la colonne « params »
@@ -47,7 +47,7 @@ name_matches as (                                              -- étape 2 bis :
 -- étape 3 : la requête principale, une ligne par jeu demandé
 select game.bgg_id, game.name,                                       -- identifiant BGG et nom du jeu
        array(select name_match.cited_name from name_matches as name_match  -- les noms cités dans le texte qui ont mené à ce jeu...
-             where name_match.bgg_id = game.bgg_id) as cited_names,        -- ...(liste vide pour un jeu trouvé par son bgg_id), lue par 6c-3
+             where name_match.bgg_id = game.bgg_id) as cited_names,        -- ...(liste vide pour un jeu trouvé par son bgg_id), lue par 4c
        game.min_players, game.max_players,                           -- nombre de joueurs min et max
        game.min_duration_min, game.max_duration_min,                 -- durée min et max d'une partie (0 = inconnue)
        game.complexity, game.mode, game.luck,                           -- complexité, mode (coop, compétitif...), part de hasard

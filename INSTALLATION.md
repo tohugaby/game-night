@@ -132,7 +132,7 @@ qui doivent déjà exister.
 > 📋 **Récapitulatif des scripts SQL, dans l'ordre**
 > 1. `rag/schema.sql` : lancé automatiquement par `import_games.py` (étape 3).
 > 2. `rag/create_site_reader.sql` : à lancer à la main dans le SQL Editor (cette étape).
-> 3. `n8n/etape6f_table_game_nights.sql` : table où le workflow enregistre chaque soirée (étape 6).
+> 3. `n8n/etape9a_table_game_nights.sql` : table où le workflow enregistre chaque soirée (étape 6).
 > 4. `db/create_site_schema.sql` : seulement pour la version hébergée du site, pas en local.
 
 1. Supabase → **SQL Editor** → **New query**.
@@ -200,27 +200,27 @@ Pour arrêter le site : `Ctrl + C` dans le terminal. Pour le relancer plus tard,
 
 ## Étape 6 : importer le workflow n8n
 
-1. Supabase → **SQL Editor** : lancez le contenu de `n8n/etape6f_table_game_nights.sql` (table `game_nights`,
+1. Supabase → **SQL Editor** : lancez le contenu de `n8n/etape9a_table_game_nights.sql` (table `game_nights`,
    où le workflow enregistre chaque soirée). Relancer ce script ne casse rien.
 2. Dans n8n : **Create workflow**, puis menu `⋯` en haut à droite → **Import from File** → choisissez
    `n8n/workflow_game_night.json`.
-3. **Changez le chemin du webhook** : ouvrez le nœud « 1. Réception Profils Joueurs », champ *Path*, et mettez par exemple
+3. **Changez le chemin du webhook** : ouvrez le nœud « 1a. Réception de la soirée », champ *Path*, et mettez par exemple
    `game-night-votreprenom`. Deux workflows ne peuvent pas écouter la même adresse sur la même instance n8n.
 4. **Reconnectez les clés** (elles ne sont pas incluses dans l'export, c'est voulu) :
-   - **Jeton du webhook** : nœud « 1. Réception Profils Joueurs », *Authentication* = **Header Auth**,
+   - **Jeton du webhook** : nœud « 1a. Réception de la soirée », *Authentication* = **Header Auth**,
      *Credential* → *Create new* : Name `X-Webhook-Token`, Value = un jeton généré par
      `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Gardez-le : il ira dans `.env` à l'étape 7.
-   - **IA (OpenAI)** : dans le nœud « 3. Texte -> Profil IA », *Credential* → *Create new* : la clé fournie
+   - **IA (OpenAI)** : dans le nœud « 2a. IA : profil depuis le texte », *Credential* → *Create new* : la clé fournie
      par Jedha, et la *Base URL* du proxy LiteLLM (`https://litellm.jedha.co/v1`). Les modèles s'écrivent
      avec le préfixe `openai/` (`openai/gpt-4o-mini`, `openai/text-embedding-3-small`).
-     Réutilisez cette credential dans 6a, 6c-4 et 6e-2.
-   - **Postgres** : dans le nœud « Vocabulaire », *Credential* → *Create new* :
+     Réutilisez cette credential dans 3b, 5a et 8a.
+   - **Postgres** : dans le nœud « 1b. Lecture du vocabulaire », *Credential* → *Create new* :
      - Host : la partie de l'adresse de l'étape 2 entre `@` et `:5432` (ex. `aws-0-eu-west-3.pooler.supabase.com`)
      - Database : `postgres` · Port : `5432` · SSL : *Require*
      - User : `postgres.abcdefgh` (la partie avant `:` dans l'adresse) · Password : votre mot de passe de base
      - Cliquez sur **Test** : vous devez voir « Connection tested successfully ».
-     Réutilisez ensuite cette même connexion dans tous les nœuds Postgres (6b, 6c-2, 6e-1, 6f).
-     Le nœud « Vocabulaire » peut aussi utiliser le compte `site_reader` de l'étape 4 (lecture seule suffit).
+     Réutilisez ensuite cette même connexion dans tous les nœuds Postgres (3c, 4b, 7a, 9a).
+     Le nœud « 1b. Lecture du vocabulaire » peut aussi utiliser le compte `site_reader` de l'étape 4 (lecture seule suffit).
 5. **Save**.
 
 ✅ **Test** : cliquez sur **Execute workflow**. Les données de test épinglées sur le Webhook traversent les nœuds,
@@ -312,7 +312,7 @@ Pour le savoir : `git diff --stat ORIG_HEAD HEAD -- n8n/`.
 ### 3. La base de jeux Supabase (rare)
 
 Seulement si un script SQL a changé : `git diff --stat ORIG_HEAD HEAD -- rag/ db/ n8n/*.sql`.
-- `rag/maj_*.sql`, `n8n/etape6f_table_game_nights.sql`, `rag/create_site_reader.sql`, `db/create_site_schema.sql` :
+- `rag/maj_*.sql`, `n8n/etape9a_table_game_nights.sql`, `rag/create_site_reader.sql`, `db/create_site_schema.sql` :
   copiez le fichier dans Supabase → **SQL Editor** → **Run** (ces scripts peuvent être relancés).
 - Nouvel export `games_export.csv.gz` partagé sur Discord : rechargez toute la base, depuis `game-night` :
 

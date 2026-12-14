@@ -1,12 +1,12 @@
-// Nœud « 6c-3. Préparer dossier IA » (Code, JavaScript, Run Once for All Items)
+// Nœud « 4c. Préparation du dossier IA » (Code, JavaScript, Run Once for All Items)
 // But : réunir en UN seul élément tout ce que l'IA doit lire pour noter les jeux :
-//       les candidats (recherche 6b + jeux cités jouables) avec leurs catégories et mécaniques BGG, les profils des joueurs,
+//       les candidats (recherche 3c + jeux cités jouables) avec leurs catégories et mécaniques BGG, les profils des joueurs,
 //       les préférences du groupe, la note de l'organisateur, et les jeux cités refusés (avec la raison).
 
 // 1. Lire les nœuds précédents (plomberie n8n = JavaScript)
-const synthese = $('5. Synthèse Critères Soirée').first().json;              // sortie du nœud 5
-const searchCandidates = $('6c-1. Regrouper candidats').first().json.candidates || []; // jeux trouvés par 6b
-const detailRows = $input.all()                                              // lignes du nœud 6c-2 (fiches des candidats et des jeux cités)
+const synthese = $('3a. Synthèse des critères').first().json;              // sortie du nœud 3a
+const searchCandidates = $('4a. Regroupement des candidats').first().json.candidates || []; // jeux trouvés par 3c
+const detailRows = $input.all()                                              // lignes du nœud 4b (fiches des candidats et des jeux cités)
   .map(item => item.json)
   .filter(game => game.bgg_id);                                              // « Always Output Data » peut envoyer un élément vide : on l'ignore
 const detailsById = {};                                                      // bgg_id -> fiche (avec categories, mechanics, blocked_by)
@@ -16,7 +16,7 @@ for (const game of detailRows) detailsById[game.bgg_id] = game;
 const citedLists = ['owned_games', 'games_to_replay', 'games_to_try'];
 const idByName = {};                                                         // nom en minuscules -> bgg_id, pour les jeux reconnus
 for (const game of [...searchCandidates, ...detailRows]) idByName[game.name.toLowerCase()] = game.bgg_id;
-for (const game of detailRows) {                                             // noms écrits par les joueurs et retrouvés par ressemblance en 6c-2
+for (const game of detailRows) {                                             // noms écrits par les joueurs et retrouvés par ressemblance en 4b
   for (const citedName of game.cited_names || []) idByName[citedName.toLowerCase()] = game.bgg_id;  // ex. « dune imperium » -> 316554
 }
 for (const list of citedLists) {
@@ -35,7 +35,7 @@ for (const list of citedLists) {
 
 // 3. Fusionner les candidats, sans doublon (clé = bgg_id)
 const byId = {};
-for (const game of searchCandidates) {                                       // jeux trouvés par la recherche 6b
+for (const game of searchCandidates) {                                       // jeux trouvés par la recherche 3c
   const details = detailsById[game.bgg_id] || {};
   byId[game.bgg_id] = {
     ...game,
@@ -75,13 +75,13 @@ const players = synthese.players.map(player => ({
 return [{ json: {
   party_id: synthese.party.party_id,
   organizer_note: synthese.party.organizer_note || null,
-  start_time: synthese.party.start_time,                                     // heure de début (« 21:00 »), pour le planning 6d
+  start_time: synthese.party.start_time,                                     // heure de début (« 21:00 »), pour le planning 6b
   end_time: synthese.party.end_time,                                         // heure de fin (peut être après minuit)
   total_duration_min: synthese.total_duration_min,
   group_preferences: synthese.group_preferences,
   players,
   candidates: Object.values(byId),
-  candidate_ids: Object.keys(byId).map(Number),                              // servira au contrôle anti-invention (6c-5)
+  candidate_ids: Object.keys(byId).map(Number),                              // servira au contrôle anti-invention (5b)
   bgg_tags: [...new Set(Object.values(byId)                                  // toutes les catégories et mécaniques des candidats, sans doublon :
     .flatMap(game => [...(game.categories || []), ...(game.mechanics || [])]))].sort(),  // la seule liste de mots que l'IA aura le droit d'utiliser
   rejected_cited: rejectedCited,

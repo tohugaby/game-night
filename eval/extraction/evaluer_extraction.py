@@ -1,7 +1,7 @@
-"""Évaluation de l'extraction des profils (nœud n8n « 3. Texte -> Profil IA »).
+"""Évaluation de l'extraction des profils (nœud n8n « 2a. IA : profil depuis le texte »).
 
 Principe : on envoie à gpt-4o-mini, via le proxy LiteLLM de Jedha, exactement le même prompt que
-le nœud 3 (lu dans n8n/workflow_game_night.json, donc toujours à jour), pour chaque texte libre des
+le nœud 2a (lu dans n8n/workflow_game_night.json, donc toujours à jour), pour chaque texte libre des
 15 scénarios de démo. On compare la réponse au profil attendu écrit à la main (attendus.json).
 
 Métriques (voir eval/README.md) :
@@ -11,7 +11,7 @@ Métriques (voir eval/README.md) :
 - profils entièrement justes, et réponses JSON invalides.
 
 Usage (depuis la racine du dépôt) :
-    python eval/extraction/evaluer_extraction.py                    # 1 passage, réglages du nœud 3
+    python eval/extraction/evaluer_extraction.py                    # 1 passage, réglages du nœud 2a
     python eval/extraction/evaluer_extraction.py --temperature 0    # pour un avant/après
     python eval/extraction/evaluer_extraction.py --runs 3           # stabilité sur 3 passages
     python eval/extraction/evaluer_extraction.py --schema           # Structured Outputs (json_schema strict)
@@ -36,7 +36,7 @@ import requests
 ROOT = Path(__file__).resolve().parents[2]  # racine du dépôt
 HERE = Path(__file__).resolve().parent
 WORKFLOW = ROOT / "n8n" / "workflow_game_night.json"
-NODE_NAME = "3. Texte -> Profil IA"
+NODE_NAME = "2a. IA : profil depuis le texte"
 
 SINGLE_FIELDS = ["preferred_mode", "complexity", "luck", "max_game_duration_min"]
 LIST_FIELDS = ["preferred_types", "preferred_themes"]
@@ -58,7 +58,7 @@ DEFAULT_VOCAB = {
 
 
 # ---------------------------------------------------------------------------
-# 1. Prompt du nœud 3, lu dans l'export du workflow
+# 1. Prompt du nœud 2a, lu dans l'export du workflow
 # ---------------------------------------------------------------------------
 def load_node():
     workflow = json.loads(WORKFLOW.read_text(encoding="utf-8"))
@@ -81,7 +81,7 @@ def render(node, vocab, text):
                                     json.dumps(vocab, ensure_ascii=False, separators=(",", ":")))
     user = re.sub(r"\{\{.*?\}\}", lambda _m: text if text else "(empty)", node["user"])
     if "{{" in system or "{{" in user:
-        sys.exit("Le prompt du nœud 3 contient une expression n8n inconnue : adapter render().")
+        sys.exit("Le prompt du nœud 2a contient une expression n8n inconnue : adapter render().")
     return system, user
 
 
@@ -251,11 +251,11 @@ def mean_stats(all_stats):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Évalue l'extraction des profils (nœud 3).")
-    parser.add_argument("--temperature", type=float, help="par défaut : celle du nœud 3")
+    parser = argparse.ArgumentParser(description="Évalue l'extraction des profils (nœud 2a).")
+    parser.add_argument("--temperature", type=float, help="par défaut : celle du nœud 2a")
     parser.add_argument("--runs", type=int, default=1, help="nombre de passages (stabilité)")
     parser.add_argument("--schema", action="store_true", help="Structured Outputs (json_schema strict)")
-    parser.add_argument("--vocab", type=Path, help="JSON {champ: [valeurs]} exporté du nœud Vocabulaire")
+    parser.add_argument("--vocab", type=Path, help="JSON {champ: [valeurs]} exporté du nœud 1b")
     parser.add_argument("--self-test", action="store_true", help="vérifie le calcul sans appeler l'IA")
     args = parser.parse_args()
 
