@@ -45,3 +45,30 @@ Notes du workflow (Sticky Notes 0 à ⑨) : textes dans `notes_workflow.md`.
 - L'IA ne choisit ni ne note les jeux : elle extrait, traduit en tags et rédige. Chaque sortie de l'IA est contrôlée par du code (valeurs, tags et bgg_id connus seulement).
 - Toute requête SQL est commentée en français ligne par ligne.
 - Paramètres Postgres : un seul paramètre `$1`, un texte JSON (`{{ [ JSON.stringify({...}) ] }}`), car n8n coupe les paramètres aux virgules.
+
+## Tests des nœuds Python
+
+Les tests (`tests/`) exécutent le code des nœuds **tel quel**, hors de n8n : `tests/n8n_runner.py` lit le fichier `.py`, le place dans une fonction comme le fait n8n (le `return` final reste valide), fournit `_items` et refuse tout import, comme l'instance Jedha. Aucune modification du code collé dans n8n, aucune dépendance à installer (bibliothèque `unittest` de Python).
+
+| Fichier de test | Ce qu'il vérifie |
+|---|---|
+| `test_code_des_noeuds.py` | Chaque `.py` est identique au nœud de `workflow_game_night.json` (qui fait foi), aucun import, tous les nœuds Python sont testés |
+| `test_etape5_synthese.py` | Durée de la soirée (passage de minuit), filtres stricts (durée, âge, complexité, hasard, exclusions), préférences, jeux cités, `rag_query_en` |
+| `test_etape6c6_scores.py` | Grille de notation (base 5, mode, thèmes, tags organisateur et perso, jeux cités, bornes 0-10), doublons d'édition, classement et départage |
+| `test_etape6d_planning.py` | Remplissage du budget, pause, horaires (jeu court d'abord, minuit), durées par défaut, 3 propositions max sans doublon, messages des jeux refusés |
+
+Depuis la racine du dépôt (environnement virtuel activé ou non) :
+
+**🍎🐧 Mac / Linux**
+```bash
+python3 -m unittest discover -s n8n/tests -v
+```
+
+**🪟 Windows (PowerShell)**
+```powershell
+python -m unittest discover -s n8n\tests -v
+```
+
+Après une modification d'un nœud Python dans n8n : recopier le code dans le fichier `.py` et réexporter le workflow (sinon `test_fichiers_identiques_au_workflow` échoue), relancer les tests, puis adapter le test concerné si la règle métier a changé volontairement.
+
+CI : GitHub Actions (`../.github/workflows/tests.yml`) lance ces tests et ceux du site à chaque push et à chaque pull request (onglet « Actions » du dépôt).

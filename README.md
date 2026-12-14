@@ -74,7 +74,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/vocabulary.py` : lecture de la table `vocabulary`, autocomplétion des jeux, valeurs par défaut.
 - `config/settings.py` : base de données (`DATABASE_URL`), délai max, nombre max de joueurs et de jeux par liste.
   Toutes les variables réglables sont listées et commentées dans `.env.example`.
-- Tests : `organizer/tests/test_views.py` (`python manage.py test`).
+- Tests : `organizer/tests/test_views.py` (`python manage.py test`). Tests des nœuds Python du workflow n8n : `python -m unittest discover -s n8n/tests -v` (voir `n8n/README.md`, « Tests des nœuds Python »).
 
 ## Contrat JSON envoyé à n8n (V1, arrêté le 8 déc. 2026)
 Valeurs en anglais, libellés affichés en français. Seuls `nickname` et `age` sont obligatoires ;

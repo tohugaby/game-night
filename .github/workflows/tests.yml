@@ -1,0 +1,32 @@
+# CI GitHub Actions : tests des nœuds Python n8n et du site, à chaque push et pull request.
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  noeuds-python-n8n:
+    name: Nœuds Python du workflow n8n
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Aucune dépendance : les nœuds n8n n'ont droit à aucun import, les tests n'utilisent que unittest
+      - run: python -m unittest discover -s n8n/tests -v
+
+  site-django:
+    name: Site Django
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Les tests du site tournent sur SQLite : aucune base ni secret nécessaire
+      - run: python manage.py test
