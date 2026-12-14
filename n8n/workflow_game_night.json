@@ -12,12 +12,12 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        4980,
-        2504
+        5204,
+        3614
       ],
-      "id": "bdda69b0-2f5b-431a-ade4-4b7459908d2a",
+      "id": "3dc0c9bb-159b-43a9-897f-fe1c75e0e905",
       "name": "1a. Réception de la soirée",
-      "webhookId": "1522ca17-a299-44ef-9fb8-ed7dc68b6480",
+      "webhookId": "00f39011-27b0-4e49-ad53-b03afda93732",
       "credentials": {
         "httpHeaderAuth": {
           "id": "E5NN66xUuAUZTfrt",
@@ -34,10 +34,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        5220,
-        2424
+        5444,
+        3454
       ],
-      "id": "6a97c95e-13e0-49c3-80c2-c958d33af259",
+      "id": "b99a03f2-820e-4a13-85fe-e1b3adc5fb68",
       "name": "1b. Lecture du vocabulaire",
       "credentials": {
         "postgres": {
@@ -56,10 +56,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        5460,
-        2504
+        5684,
+        3614
       ],
-      "id": "fa69b5d9-185b-40a3-a685-18f77170454b",
+      "id": "d7b455d8-90af-4ac3-987f-45e50fb56238",
       "name": "1d. Ajout du vocabulaire"
     },
     {
@@ -70,10 +70,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6380,
-        2504
+        6604,
+        3614
       ],
-      "id": "4eff8625-b88e-4b40-b876-7c9630df74c8",
+      "id": "8650b82a-606e-4f7e-9ed5-ad86a12116cc",
       "name": "3a. Synthèse des critères",
       "onError": "continueErrorOutput"
     },
@@ -85,10 +85,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        5220,
-        2584
+        5444,
+        3614
       ],
-      "id": "1f971232-dcb5-4456-acd1-18d94ab76b6c",
+      "id": "2967b7a9-7e88-48ad-a1c4-e30e29839379",
       "name": "1c. Découpage par joueur"
     },
     {
@@ -124,10 +124,10 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        5800,
-        2504
+        6024,
+        3614
       ],
-      "id": "6c08a78d-9adf-4bb9-a02f-ee382d7cd35f",
+      "id": "cf00ba06-0b5e-4b62-84db-3a54c7cd55e3",
       "name": "2a. IA : profil depuis le texte",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
@@ -147,10 +147,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6040,
-        2504
+        6264,
+        3614
       ],
-      "id": "b8d67fd6-fa53-4a36-8c0c-a17a89496326",
+      "id": "1ff3e0c6-643d-4020-851e-b3a94d65b9aa",
       "name": "2b. Fusion du profil joueur",
       "onError": "continueErrorOutput"
     },
@@ -168,10 +168,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        6620,
-        2504
+        6844,
+        3614
       ],
-      "id": "ee52b61b-241c-4029-9728-d011ba14d3d8",
+      "id": "ac4af565-7133-4164-9d15-599fc49ea136",
       "name": "3b. Embedding des envies",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
@@ -194,10 +194,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.7,
       "position": [
-        6860,
-        2504
+        7084,
+        3614
       ],
-      "id": "07dbfc09-0fa6-47dc-8a1e-d85db9f07803",
+      "id": "307720f6-80cf-4db4-8965-fc4e395354fa",
       "name": "3c. Recherche des jeux",
       "alwaysOutputData": true,
       "credentials": {
@@ -237,10 +237,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        7100,
-        2424
+        7324,
+        3614
       ],
-      "id": "0234407f-6df4-4eec-9372-edf4223b4732",
+      "id": "a21175ac-70a1-4b0d-b6ad-8fac7852f66e",
       "name": "3d. Jeux trouvés ?"
     },
     {
@@ -250,10 +250,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        7100,
-        2584
+        7564,
+        3614
       ],
-      "id": "b977c1ff-372a-41a9-ba39-4a89df62e774",
+      "id": "69692f14-45b0-40de-8570-25fda746457a",
       "name": "3e. Réponse aucun jeu",
       "onError": "continueErrorOutput"
     },
@@ -266,10 +266,10 @@
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        4980,
-        3004
+        5204,
+        4052
       ],
-      "id": "588b0146-663b-4a26-80e8-bd18d09217fd",
+      "id": "bc7c0a04-84be-4cdb-aeec-98ad8597c693",
       "name": "4a. Regroupement des candidats"
     },
     {
@@ -279,10 +279,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5460,
-        3004
+        5684,
+        4052
       ],
-      "id": "83606cda-972a-4907-a9fb-fc983f4d3809",
+      "id": "f759b874-6764-4353-8b5a-0d4fabcd41ca",
       "name": "4c. Préparation du dossier IA",
       "onError": "continueErrorOutput"
     },
@@ -297,10 +297,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        5220,
-        3004
+        5444,
+        4052
       ],
-      "id": "a4647e01-be39-480c-b852-b1e12658c577",
+      "id": "4422c481-9a32-481a-b96e-8a6f9a5ffccb",
       "name": "4b. Détails des jeux",
       "credentials": {
         "postgres": {
@@ -343,10 +343,10 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        5800,
-        3004
+        6024,
+        4052
       ],
-      "id": "f33909b7-7e6e-4dd9-b46c-d803e3369169",
+      "id": "cdbec1f6-3891-4a64-8317-913dae81bd36",
       "name": "5a. IA : notes en tags",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
@@ -365,10 +365,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6040,
-        3004
+        6264,
+        4052
       ],
-      "id": "4714ec68-74c7-4f71-b83a-3449e7a43834",
+      "id": "c8760c38-cb45-4b49-803d-09f544535c89",
       "name": "5b. Contrôle anti-invention",
       "onError": "continueErrorOutput"
     },
@@ -380,10 +380,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6620,
-        3004
+        6964,
+        4052
       ],
-      "id": "3184a2a8-f589-445c-abba-dd365c36ccbf",
+      "id": "2863fce7-208f-4aaf-bbfc-364d97b841b0",
       "name": "6a. Calcul des scores",
       "onError": "continueErrorOutput"
     },
@@ -395,10 +395,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6860,
-        3004
+        7204,
+        4052
       ],
-      "id": "7e8a2ada-cce1-4cae-a6c5-f769d59c4445",
+      "id": "d8b7c229-8c40-4160-983e-ade26f4d3450",
       "name": "6b. Planning de la soirée",
       "onError": "continueErrorOutput"
     },
@@ -413,10 +413,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        5030,
-        3380
+        5254,
+        4446
       ],
-      "id": "8b6ebca4-3734-48cd-93dd-8404e4b6ae24",
+      "id": "36aed843-5769-45d3-a9f9-76bbfc5f6adf",
       "name": "7a. Descriptions des jeux retenus",
       "credentials": {
         "postgres": {
@@ -433,10 +433,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6140,
-        3380
+        6364,
+        4446
       ],
-      "id": "453ab5ed-0793-432a-a2b7-610bb3e488a3",
+      "id": "85f1fefc-e990-410c-a150-83e0c724a588",
       "name": "8d. Assemblage de la réponse",
       "onError": "continueErrorOutput"
     },
@@ -447,10 +447,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        6380,
-        3380
+        6604,
+        4446
       ],
-      "id": "0bc82473-7fd8-4456-921d-30c6139d2137",
+      "id": "4e962831-9415-4c88-b097-57a5b06e2cfd",
       "name": "8e. Réponse au site"
     },
     {
@@ -464,10 +464,10 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        6910,
-        3380
+        7254,
+        4446
       ],
-      "id": "1770dab3-9866-4370-ad04-3282da8a51a1",
+      "id": "f1bb2972-65ec-4670-979b-056b81273e22",
       "name": "9a. Enregistrement de la soirée",
       "credentials": {
         "postgres": {
@@ -510,10 +510,10 @@
       "type": "@n8n/n8n-nodes-langchain.openAi",
       "typeVersion": 2.3,
       "position": [
-        5420,
-        3380
+        5644,
+        4446
       ],
-      "id": "cacccf42-fc0f-4d8f-ae96-d25eef741716",
+      "id": "ba03d0d0-dd75-44b8-99dd-a2180230942a",
       "name": "8a. IA : explications",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
@@ -529,159 +529,159 @@
       "parameters": {
         "content": "## 0 · Vue d'ensemble\nLe site envoie les joueurs → l'IA comprend chaque joueur → la base de jeux (RAG) propose des candidats → Python note et planifie → l'IA rédige les présentations → réponse au site + enregistrement en base.\n**Règle d'or : l'IA ne calcule rien et n'invente aucun jeu.**",
         "height": 200,
-        "width": 2420
+        "width": 2660
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4880,
-        1984
+        5104,
+        3024
       ],
-      "id": "cc7b9599-ab9b-4954-8af2-76d13ca93128",
+      "id": "6ac2ebf0-672b-4b4d-be66-35e3c4475e17",
       "name": "Note 0"
     },
     {
       "parameters": {
         "content": "## ① Réception : un élément par joueur\nLe site Django envoie la soirée en JSON. On lit la liste des valeurs autorisées (table `vocabulary`), puis on crée **un élément par joueur** et on lui colle ce vocabulaire (Merge, nœud 1d).",
-        "height": 540,
+        "height": 498,
         "width": 780,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4880,
-        2224
+        5104,
+        3264
       ],
-      "id": "8b6ae1c6-5696-40e4-b177-774154d72d8d",
+      "id": "f88b796b-fd5e-44d4-9cfa-20ecf74815c9",
       "name": "Note ①"
     },
     {
       "parameters": {
         "content": "## ② Profil de chaque joueur : IA + règles\n**IA** : lit le texte libre et en extrait des valeurs autorisées (thèmes, mode, durée…).\n**Code** : fusionne avec le formulaire selon les règles d'équipe (le formulaire prime, la contrainte la plus stricte gagne).",
-        "height": 540,
+        "height": 498,
         "width": 540,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5700,
-        2224
+        5924,
+        3264
       ],
-      "id": "8ef2f06e-f0d1-4d5e-9610-309d91cd1b94",
+      "id": "bfac983b-9883-403a-a2d0-935c0929dfca",
       "name": "Note ②"
     },
     {
       "parameters": {
         "content": "## ③ Critères du groupe et recherche RAG\n**Python** fixe les filtres du groupe (âge du plus jeune, durée max, complexité…). Le texte des envies devient un **vecteur** (embedding), puis `search_games` cherche les jeux les plus proches **parmi ceux qui passent les filtres SQL**.\n\n**Aucun jeu trouvé ?** 3d aiguille vers 3e, qui répond tout de suite au site avec les filtres à assouplir.",
-        "height": 540,
-        "width": 1020,
+        "height": 498,
+        "width": 1260,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        6280,
-        2224
+        6504,
+        3264
       ],
-      "id": "bdc5de68-bee2-486f-a547-39375db77684",
+      "id": "2d969ed0-93a4-4f18-81b7-7b945b9aa564",
       "name": "Note ③"
     },
     {
       "parameters": {
         "content": "## ④ Candidats : jeux trouvés + jeux cités\nOn réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, à essayer, possédés). SQL : catégories, mécaniques et raison d'un éventuel refus. JS : prépare un dossier compact pour l'IA.",
-        "height": 380,
+        "height": 338,
         "width": 780,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4880,
-        2804
+        5104,
+        3862
       ],
-      "id": "8cf6650c-bcac-4c09-b01b-e759dd6b4c50",
+      "id": "31b48f55-f168-4b8c-9dd8-f8e53c281cdb",
       "name": "Note ④"
     },
     {
       "parameters": {
         "content": "## ⑤ Notes traduites en tags + anti-invention\n**IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.\n**Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).",
-        "height": 380,
+        "height": 338,
         "width": 540,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5700,
-        2804
+        5924,
+        3862
       ],
-      "id": "7493e1c1-3cfb-4924-9960-7e6b8a519666",
+      "id": "07cb1376-a243-4f1f-a852-321f920a9291",
       "name": "Note ⑤"
     },
     {
       "parameters": {
         "content": "## ⑥ Scores et planning en Python\nGrille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).",
-        "height": 380,
-        "width": 1020,
+        "height": 338,
+        "width": 1260,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        6280,
-        2804
+        6504,
+        3862
       ],
-      "id": "9ef76e27-bd2f-43bd-a551-d21c2be8ecf1",
+      "id": "a50b97cc-6e54-4a52-9b04-2004d72f6ca0",
       "name": "Note ⑥"
     },
     {
       "parameters": {
         "content": "## ⑦ Descriptions des jeux retenus\nLit dans la base la description des jeux retenus, en **un seul** élément (json_agg).",
-        "height": 336,
+        "height": 294,
         "width": 400,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        4880,
-        3224
+        5104,
+        4300
       ],
-      "id": "7f7d9039-589c-4723-b49b-372c0a5f6f89",
+      "id": "569ea271-2414-45b4-b6e5-4eba4b9023b3",
       "name": "Note ⑦"
     },
     {
       "parameters": {
         "content": "## ⑧ Textes IA, coût IA et réponse au site\n**IA** : une phrase par jeu et par proposition, **uniquement** à partir des descriptions. **JS** : garde seulement les textes des jeux connus, ajoute profils et compteurs. **Coût** : JS relève les tokens de chaque appel IA, Python applique la grille de prix (`metrics.ai_cost`). Réponse renvoyée au site.",
-        "height": 336,
+        "height": 294,
         "width": 1260,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        5320,
-        3224
+        5544,
+        4300
       ],
-      "id": "7303aa46-175f-46df-8d53-68378c34ec6a",
+      "id": "ce95f35a-ef29-47c6-b554-9f4bfc542a91",
       "name": "Note ⑧"
     },
     {
       "parameters": {
         "content": "## ⑨ Enregistrement en base\nInsère la soirée dans `game_nights` (demande, profils, réponse, compteurs dont le coût IA). Placé **après** la réponse et en *Continue* : une panne de base ne bloque pas le site.",
-        "height": 336,
-        "width": 680,
+        "height": 294,
+        "width": 920,
         "color": 2
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        6620,
-        3224
+        6844,
+        4300
       ],
-      "id": "e49904d2-94bd-4b3e-beba-ce71735526b1",
+      "id": "b1f31c18-8f8b-420b-9de3-c6e4b552e221",
       "name": "Note ⑨"
     },
     {
@@ -695,10 +695,10 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        7420,
-        2862
+        7884,
+        3929
       ],
-      "id": "4d5b0dfd-d221-423f-888d-71c98afb78e0",
+      "id": "b2d4d207-5dce-438f-875c-d59e8137297b",
       "name": "E. Réponse erreur au site"
     },
     {
@@ -709,10 +709,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5900,
-        3380
+        6124,
+        4446
       ],
-      "id": "608f3084-79af-439c-98c4-87b010f093fe",
+      "id": "44062e06-493d-4170-a528-4a13e1ed92e3",
       "name": "8c. Calcul du coût IA",
       "onError": "continueRegularOutput"
     },
@@ -723,10 +723,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5660,
-        3380
+        5884,
+        4446
       ],
-      "id": "655eae3c-8d2c-4525-95de-49b18a28b1cc",
+      "id": "c753c3f4-15aa-418f-85db-194018ce0de1",
       "name": "8b. Relevé des tokens",
       "onError": "continueRegularOutput"
     }
@@ -1108,12 +1108,12 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "19fb28eb-0678-48ae-98ae-abfe78e74482",
+  "versionId": "e8082463-8538-4dce-bcdf-b3186a2c4992",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "644cb2fadaf799142cabedc804be74ca15a60aa2cb7fb443c746a73e415e7dbe"
