@@ -45,3 +45,23 @@ left join game_nights as night                       -- left join : on garde aus
   on night.party_id = request.party_id               -- le lien : même party_id des deux côtés
 order by request.created_at desc                     -- les plus récentes d'abord
 limit 10;                                            -- les 10 dernières
+
+-- 6. Coût IA par soirée (calculé en Python par le nœud 6e-2b, rangé dans metrics.ai_cost)
+select night.party_id,                                                        -- identifiant de la soirée
+       night.players_count,                                                   -- nombre de joueurs (un appel IA d'extraction par joueur)
+       (night.metrics->'ai_cost'->>'total_usd')::numeric as cout_total_usd,   -- coût total en dollars (->> lit en texte, ::numeric convertit en nombre)
+       (night.metrics->'ai_cost'->>'input_tokens')::int as tokens_entree,     -- tokens envoyés à l'IA, tous appels confondus
+       (night.metrics->'ai_cost'->>'output_tokens')::int as tokens_sortie     -- tokens écrits par l'IA, tous appels confondus
+from game_nights as night                                                     -- « night » = la soirée de la ligne en cours
+where night.metrics ? 'ai_cost'                                               -- ? = la clé existe : on ignore les soirées d'avant le calcul du coût
+order by night.created_at desc                                                -- les plus récentes d'abord
+limit 10;                                                                     -- les 10 dernières
+
+-- 7. Coût moyen d'une soirée et coût par joueur (le chiffre à montrer en démo)
+select count(*) as nb_soirees,                                                                          -- nombre de soirées qui ont un coût
+       round(avg((night.metrics->'ai_cost'->>'total_usd')::numeric), 6) as cout_moyen_usd,              -- coût moyen d'une soirée, arrondi à 6 décimales
+       round(avg((night.metrics->'ai_cost'->>'total_usd')::numeric / night.players_count), 6) as cout_moyen_par_joueur_usd,  -- coût moyen ramené au nombre de joueurs
+       round(1000 * avg((night.metrics->'ai_cost'->>'total_usd')::numeric), 2) as cout_1000_soirees_usd -- projection : coût de 1 000 soirées
+from game_nights as night                                                                               -- « night » = la soirée de la ligne en cours
+where night.metrics ? 'ai_cost'                                                                         -- seulement les soirées qui ont un coût
+  and night.players_count > 0;                                                                          -- évite une division par zéro
