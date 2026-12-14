@@ -28,13 +28,13 @@ Derrière, un seul workflow n8n, en neuf blocs.
 
 **[① Réception]** Le site envoie la soirée, et le workflow crée un élément par joueur.
 
-**[② Profil de chaque joueur]** L'IA range chaque texte dans des catégories, puis le code le fusionne avec le formulaire.
+**[② Profil de chaque joueur]** Pour trouver des jeux, l'IA range le texte de chaque joueur dans nos catégories, puis le code le fusionne avec le formulaire.
 
 **[③ Critères du groupe et recherche RAG]** Python fixe les critères du groupe, et la base cherche les jeux proches de nos envies, parmi ceux qui passent les filtres.
 
 **[④ Candidats]** Les jeux cités par les joueurs sont ajoutés, avec la raison d'un éventuel refus.
 
-**[⑤ Tags et anti-invention]** L'IA traduit nos remarques en étiquettes, et tout ce qu'elle invente est jeté.
+**[⑤ Tags et anti-invention]** Pour noter les jeux trouvés, l'IA traduit les nuances de nos remarques en étiquettes, et tout ce qu'elle invente est jeté.
 
 **[⑥ Scores et planning]** Python note chaque jeu pour chaque joueur et calcule les horaires.
 
