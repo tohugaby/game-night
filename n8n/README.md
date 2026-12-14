@@ -1,6 +1,6 @@
 # Workflow n8n principal : code des nœuds
 
-Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres, OpenAI (proxy LiteLLM Jedha) et Header Auth du webhook `X-Webhook-Token`). Pas à pas : `../INSTALLATION.md`, étape 6 ; nouvelle version du workflow : « Mettre à jour une installation existante », partie 2.
+Copies de référence du code collé dans les nœuds du workflow, et export complet du workflow (`workflow_game_night.json`, à importer dans n8n : menu ⋯ → Import from File ; il faut ensuite choisir ses propres credentials Postgres, OpenAI (proxy LiteLLM Jedha) et Header Auth du webhook `X-Webhook-Token`). Pas à pas : `../INSTALLATION.md`, étape 6 ; recréer le compte n8n de Tom à l'identique (credentials, réglages) : `RECREER_N8N.md` ; nouvelle version du workflow : « Mettre à jour une installation existante », partie 2.
 
 Après une modification dans n8n : réexporter (⋯ → Download), remplacer `workflow_game_night.json`, et recopier ici le code des nœuds modifiés (les fichiers ci-dessous doivent rester identiques au contenu des nœuds). L'export contient des notes (Sticky Notes) qui expliquent chaque étape ; leurs textes sont aussi dans `notes_workflow.md`.
 
