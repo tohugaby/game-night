@@ -129,3 +129,20 @@ class SortieTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AucunePropositionTest(unittest.TestCase):
+    def test_aucun_candidat(self):
+        result = planning([])
+        self.assertEqual(result["proposals"], [])
+        self.assertIn("Assouplissez un critère", result["message"])
+
+    def test_jeux_trop_longs_pour_la_soiree(self):
+        # Soirée de 60 min, jeu de 90 min : 10 + 90 + 5 = 105 min > 60
+        result = planning([game(1, "Fleuve", play_min=90)], total=60)
+        self.assertEqual(result["proposals"], [])
+        self.assertIn("Fleuve, demande 105 min", result["message"])
+        self.assertIn("60 min de jeu disponibles", result["message"])
+
+    def test_pas_de_message_quand_il_y_a_des_propositions(self):
+        self.assertIsNone(planning([game(1, "A")])["message"])

@@ -24,7 +24,7 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 | 5a. IA : notes en tags | OpenAI, JSON Object, On Error = Continue | `etape5a_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
 | 5b. Contrôle anti-invention | Code JS, All Items | `etape5b_controle.js` | Jette les tags et pseudos inventés, les compte |
 | 6a. Calcul des scores | Code Python natif, All Items | `etape6a_scores.py` | Doublons d'édition, grille de notation, classement |
-| 6b. Planning de la soirée | Code Python natif, All Items | `etape6b_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` |
+| 6b. Planning de la soirée | Code Python natif, All Items | `etape6b_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` ; si aucune proposition, `message` (quoi assouplir) |
 | 7a. Descriptions des jeux retenus | Postgres | `etape7a_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes, thumbnail |
 | 8a. IA : explications | OpenAI, JSON Object, On Error = Continue | `etape8a_prompt_explications.txt` | Phrases en français à partir des descriptions |
 | 8b. Relevé des tokens | Code JS, All Items, On Error = Continue | `etape8b_releve_tokens.js` | Tokens de chaque appel IA (2a, 3b, 5a, 8a) |
@@ -41,6 +41,7 @@ Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 2a, 5a et
 Gestion des erreurs : sur 1b, 2a, 2b, 3a, 3b, 3c, 3e, 4b, 4c, 5b, 6a, 6b, 7a et 8d, *On Error* = **Continue (using error output)**. Leur sortie « error » mène toutes au nœud « E. Réponse erreur au site ». Ce nœud répond en HTTP 500 avec `{"status": "error", "error": {"step": $prevNode.name, "message": ...}}`, et le site affiche tout de suite « Le workflow a échoué à l'étape « … » : … ». Pour 2a et 3b, la sortie d'erreur ne sert qu'une fois les 3 essais épuisés. 5a, 8a et 9a gardent *Continue* (regular output), car le workflow sait se passer d'eux.
 
 Aucun jeu trouvé : sans résultat, 3c ne renverrait aucun élément et le workflow s'arrêterait sans répondre (pas d'erreur, donc pas de sortie « error »). D'où *Always Output Data* sur 3c (un élément vide), puis l'aiguillage 3d / 3e.
+Des jeux trouvés mais aucun ne tient dans la soirée : 6b renvoie zéro proposition et un `message` (jeu le plus court, temps disponible), que 8d recopie avec `status: no_result`.
 Credentials Postgres de l'export : `site_reader` pour « 1b », compte `postgres` pour 3c, 4b, 7a et 9a.
 Notes du workflow (Sticky Notes 0 à ⑨) : textes dans `notes_workflow.md`.
 

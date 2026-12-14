@@ -143,6 +143,20 @@ for title, chosen in options:
         break
 
 
+# 5b. Aucune proposition : un message qui dit quoi assouplir (affiché par le site à la place des propositions)
+message = None
+if not proposals:
+    if not games:
+        message = ("Aucun jeu ne respecte tous les critères du groupe. "
+                   "Assouplissez un critère (durée, complexité, hasard) puis relancez.")
+    else:
+        shortest = min(games, key=slot_min)
+        message = ("Les jeux trouvés sont trop longs pour cette soirée : le plus court, " + shortest["name"]
+                   + ", demande " + str(slot_min(shortest)) + " min avec l'explication des règles, pour "
+                   + str(max(budget, 0)) + " min de jeu disponibles. "
+                   "Allongez la soirée ou assouplissez un critère (durée, complexité), puis relancez.")
+
+
 # 6. Jeux cités refusés : un message en français par joueur
 REASONS_FR = {
     "players": "il ne se joue pas bien à " + str(len(players)) + " joueurs",
@@ -166,6 +180,7 @@ return [{"json": {
     "party_id": dossier["party_id"],
     "status": "ok",
     "proposals": proposals,
+    "message": message,                              # None quand il y a au moins une proposition
     "rejected_requests": rejected_requests,
     "duplicates_removed": dossier.get("duplicates_removed", []),
     "ai_check": dossier.get("ai_check"),
