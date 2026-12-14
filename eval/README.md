@@ -10,7 +10,9 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 - Vérité terrain : `extraction/attendus.json`, un profil attendu par joueur, écrit à la main à partir du **texte seul** (le formulaire est fusionné ensuite par du code, il n'est pas évalué ici).
 - Le script envoie à gpt-4o-mini exactement le prompt du nœud 2a, lu dans `n8n/workflow_game_night.json`. Si le prompt change dans n8n, réexporter le workflow suffit.
 
-**Vérité terrain relue par l'équipe le 11 déc.** Un jeu noté à la fois dans `cited_games_to_replay` et `cited_games_to_try` (ex. « Avalon ! Avalon ! Avalon ! ») veut dire « l'une ou l'autre liste » : le script compte juste si l'IA le met dans l'une des deux.
+**Vérité terrain fusionnée le 14 déc.** Trois membres de l'équipe ont annoté les 66 textes (`extraction/annotations/`). `python eval/extraction/fusionner_annotations.py` les fusionne par vote majoritaire (2 sur 3, champ par champ et élément par élément), retire les valeurs absentes de la table vocabulary, réécrit `attendus.json` et produit `extraction/fusion_rapport.md` : accord entre annotateurs (le plafond réaliste pour l'IA), désaccords complets à trancher (`to_check` non null), valeurs hors vocabulaire.
+
+**Convention relue le 11 déc.** Un jeu noté à la fois dans `cited_games_to_replay` et `cited_games_to_try` (ex. « Avalon ! Avalon ! Avalon ! ») veut dire « l'une ou l'autre liste » : le script compte juste si l'IA le met dans l'une des deux.
 
 **Lancer** (depuis la racine du dépôt, environnement virtuel du site activé, avec `LITELLM_API_KEY` dans `.env`, voir `.env.example`) :
 

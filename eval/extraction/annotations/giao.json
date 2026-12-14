@@ -1,0 +1,1303 @@
+{
+ "_readme": "Profils attendus pour l'évaluation de l'extraction (nœud 3). Pré-remplis par Claude le 11 déc. 2026 : à relire et corriger par l'équipe, surtout les lignes où « to_check » n'est pas null. N'étiqueter que ce que le TEXTE dit (le formulaire est fusionné après, par du code).",
+ "players": [
+  {
+   "scenario": "famille",
+   "nickname": "Sophie",
+   "text": "J'aime les jeux où tout le monde joue en même temps, et pas trop longs pour que Léa ne décroche pas.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 60,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "famille",
+   "nickname": "Marc",
+   "text": "Moi je suis partant pour un peu de stratégie, mais ce soir c'est la soirée de Léa. Pas Catan, on y a trop joué.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [
+     "strategy"
+    ],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Catan"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": "ok"
+  },
+  {
+   "scenario": "famille",
+   "nickname": "Léa",
+   "text": "J'adore les animaux et les jolies cartes avec des dessins. Je veux gagner !",
+   "expected": {
+    "preferred_mode": "mixed",
+    "preferred_types": [],
+    "preferred_themes": [
+     "nature"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "j'aurai mis mixed"
+  },
+  {
+   "scenario": "experts",
+   "nickname": "Bastien",
+   "text": "Je veux un vrai jeu de gestion où on optimise tout, zéro hasard si possible. Ça fait longtemps que je veux essayer Agricola.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [
+     "strategy"
+    ],
+    "preferred_themes": [],
+    "complexity": "hard",
+    "luck": "low",
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Agricola"
+    ],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "la mecanique est economique mais pas le theme; a voir si on cree un autre critere?. Et puis j'aurai mix complexité a hard"
+  },
+  {
+   "scenario": "experts",
+   "nickname": "Mathilde",
+   "text": "Partant pour du lourd, mais pas plus de 2 heures par partie sinon je fatigue. J'ai adoré Terraforming Mars.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": "hard",
+    "luck": null,
+    "max_game_duration_min": 120,
+    "cited_games_to_replay": [
+     "Terraforming Mars"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok"
+  },
+  {
+   "scenario": "experts",
+   "nickname": "Nadia",
+   "text": "Je joue souvent à Dominion et 7 Wonders. Les jeux de deck building me plaisent beaucoup.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "«une fois de plus on parle de mecanique et on donne des exemples. c'est dans aucune liste et on doit peut etre créer un parametre mecanique"
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Karim",
+   "text": "C'est mon anniv, je veux qu'on rigole ! Des jeux rapides, en équipes.",
+   "expected": {
+    "preferred_mode": "cooperative",
+    "preferred_types": [],
+    "preferred_themes": [
+     "humor"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 30,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "j'aurai mis communautaire"
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Julie",
+   "text": "Je ne connais pas grand-chose, il faut que les règles s'expliquent en 5 minutes.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": "easy",
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Antoine",
+   "text": "Codenames, toujours partant. Dixit aussi.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Codenames",
+     "Dixit"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Paul",
+   "text": "Un truc avec de la musique ou des dessins, ce serait top. Pas de jeu de guerre.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok, c plutot raisonable de la part de l'ia de ne rien remplir pour remplir. et ce sera une recherche sur le sens"
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Inès",
+   "text": "Je suis plutôt jeux coopératifs, je n'aime pas trop quand on se tape dessus.",
+   "expected": {
+    "preferred_mode": "cooperative",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Hugo",
+   "text": "Quelque chose de rapide, pas plus d'une demi-heure par partie.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 30,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "ambiance",
+   "nickname": "Camille",
+   "text": "M'en fous, j'aime tout !",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "horreur",
+   "nickname": "Régis",
+   "text": "Je veux bien refaire un Cthulhu, sinon un jeu de plateau pas linéaire avec une histoire.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [
+     "thematic","ambiance"
+    ],
+    "preferred_themes": ["horror"],
+    "complexity": "medium",
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Cthulhu"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ambiance dans type, horreur dans thematique, et aussi complexity a medium"
+  },
+  {
+   "scenario": "horreur",
+   "nickname": "Emma",
+   "text": "J'ai peur facilement mais j'adore ça. Par contre, pas plus d'une heure et demie par jeu.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [
+     "horror"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 90,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "horreur",
+   "nickname": "Yanis",
+   "text": "Gloomhaven me tente depuis longtemps mais c'est peut-être trop long pour un soir. Pandemic, j'y ai trop joué.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Gloomhaven"
+    ],
+    "cited_games_to_avoid": [
+     "Pandemic"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "horreur",
+   "nickname": "Chloé",
+   "text": "Je veux un jeu avec des dés et des monstres. Pas trop compliqué s'il vous plaît.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": ["wargame"],
+    "preferred_themes": [
+     "horror","fantasy","science fiction"
+    ],
+    "complexity": "easy",
+    "luck": "high",
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "wargame dans types et fantasy et science fiction en plus dans theme"
+  },
+  {
+   "scenario": "duo",
+   "nickname": "Aurélie",
+   "text": "Des jeux jolis et rapides, pas trop de hasard. J'aimerais découvrir Wingspan.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": "low",
+    "max_game_duration_min": 30,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Wingspan"
+    ],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "duo",
+   "nickname": "Samir",
+   "text": "Un peu de confrontation à deux, ça me va. Jaipur, je ne m'en lasse pas !",
+   "expected": {
+    "preferred_mode": "competitive",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Jaipur"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "enfants",
+   "nickname": "Noé",
+   "text": "Je veux le jeu du renard ! Et des jeux où on construit des tours.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": ["wargame","civilization"],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": ["nom d'un renard"],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "mettre le jeu dans games to replay. des jeux ou on construit des tours = civilisation, guerre?"
+  },
+  {
+   "scenario": "enfants",
+   "nickname": "Jade",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "enfants",
+   "nickname": "Malo",
+   "text": "Il adore les animaux et il est très mauvais perdant.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [
+     "nature"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "competitif justement car il y joue souvent et deteste perdre"
+  },
+  {
+   "scenario": "enfants",
+   "nickname": "Ambre",
+   "text": "Je suis trop forte au Dobble, personne ne me bat.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Dobble"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "enfants",
+   "nickname": "Valérie",
+   "text": "Je suis la maman de Noé. On a déjà Rhino Hero et Animal Upon Animal à la maison.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": [
+     "Rhino Hero",
+     "Animal Upon Animal"
+    ]
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "jdr",
+   "nickname": "Gaspard",
+   "text": "MJ de D&D depuis 15 ans. Un dungeon crawler avec une campagne, c'est mon rêve. J'ai Descent mais on n'y a jamais joué.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [
+     "thematic"
+    ],
+    "preferred_themes": [
+     "fantasy",
+     "adventure"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": [
+     "Descent"
+    ]
+   },
+   "to_check": "ok"
+  },
+  {
+   "scenario": "jdr",
+   "nickname": "Lou",
+   "text": "J'aime incarner un personnage et prendre des décisions pour l'histoire. Gloomhaven en entier, c'est trop long pour moi.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Gloomhaven"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": "j'aurai rajouté un max duration aussi.."
+  },
+  {
+   "scenario": "jdr",
+   "nickname": "Thibault",
+   "text": "Clank! m'a beaucoup plu, j'aimerais y rejouer.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Clank!"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "jdr",
+   "nickname": "Maëlys",
+   "text": "C'est ma première soirée avec les grands. J'aime les souris et les histoires.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": ["nature","adventure"],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "oui pour nature et aventure"
+  },
+  {
+   "scenario": "decouverte",
+   "nickname": "Clément",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "decouverte",
+   "nickname": "Sarah",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "decouverte",
+   "nickname": "Bilal",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "decouverte",
+   "nickname": "Océane",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "pause_dej",
+   "nickname": "Damien",
+   "text": "Un truc rapide, on doit être revenus à 13 h 15 pétantes.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 30,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "pause_dej",
+   "nickname": "Fatou",
+   "text": "J'adore bluffer. Love Letter, quand vous voulez.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Love Letter"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "pause_dej",
+   "nickname": "Kevin",
+   "text": "Pas de jeu où il faut parler fort, il y a des gens qui travaillent à côté.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "pause_dej",
+   "nickname": "Pauline",
+   "text": "Hanabi, j'ai essayé une fois, je n'ai rien compris. Plus jamais.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Hanabi"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "pause_dej",
+   "nickname": "Romain",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Quentin",
+   "text": "Avalon ! Avalon ! Avalon !",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Avalon"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok"
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Lucie",
+   "text": "Le Loup-Garou classique, j'en ai fait une overdose en colo.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Loup-Garou"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Mehdi",
+   "text": "Moi je joue surtout à Magic, mais je veux bien tester un jeu de traître.",
+   "expected": {
+    "preferred_mode": "competitive",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Magic"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "« mode competitif plutot que mixed et rajouter des games to try mais la..."
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Elsa",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Victor",
+   "text": "Je mens très mal, je préfère les jeux d'équipe classiques.",
+   "expected": {
+    "preferred_mode": "cooperative",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "non justement, cooperative"
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Manon",
+   "text": "Pas trop long, on est nombreux et ça traîne vite.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 60,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Arthur",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Zoé",
+   "text": "Codenames ou Skull, je suis partante.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Codenames",
+     "Skull"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Florian",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "bluff",
+   "nickname": "Laura",
+   "text": "Je ramène Coup et Skull.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": [
+     "Coup",
+     "Skull"
+    ]
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "enquete",
+   "nickname": "Margaux",
+   "text": "Fan de romans policiers. Sherlock Holmes Détective Conseil me fait de l'œil.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [
+     "mystery"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Sherlock Holmes Détective Conseil"
+    ],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "enquete",
+   "nickname": "Olivier",
+   "text": "J'ai déjà fait l'Exit de la cabane abandonnée. Mysterium, ça me tente.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Mysterium"
+    ],
+    "cited_games_to_avoid": [
+     "Exit de la cabane abandonnée"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": "ok pour moi, dans le sens generale il veut essayer mysterieum et eviter de rejouter a exit"
+  },
+  {
+   "scenario": "enquete",
+   "nickname": "Anaïs",
+   "text": "J'ai Chronicles of Crime mais il faut l'appli sur le téléphone.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": [
+     "Chronicles of Crime"
+    ]
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "conflit",
+   "nickname": "Hector",
+   "text": "Twilight Struggle est mon jeu préféré. Je déteste quand les dés décident à ma place.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": "low",
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Twilight Struggle"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "conflit",
+   "nickname": "Basile",
+   "text": "Un peu de dés, ça ne me gêne pas, au contraire. Root me tente depuis sa sortie.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": "medium",
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Root"
+    ],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok, medium c bien"
+  },
+  {
+   "scenario": "conflit",
+   "nickname": "Ysée",
+   "text": "J'arrive plus tard. Rien de trop guerrier pour moi, plutôt des animaux.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [
+     "nature"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "marathon",
+   "nickname": "Gabriel",
+   "text": "Twilight Imperium, c'est maintenant ou jamais ! On a toute la journée.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [
+     "Twilight Imperium"
+    ],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok"
+  },
+  {
+   "scenario": "marathon",
+   "nickname": "Céleste",
+   "text": "Brass Birmingham et Ark Nova, ce sont mes deux chouchous. Par contre je dois partir vers 22 h.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Brass Birmingham",
+     "Ark Nova"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "marathon",
+   "nickname": "Diego",
+   "text": "Spirit Island en coop, ça repose entre deux jeux compétitifs.",
+   "expected": {
+    "preferred_mode": "cooperative",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Spirit Island"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok, il aime tout en fait"
+  },
+  {
+   "scenario": "marathon",
+   "nickname": "Nina",
+   "text": "Je suis là pour tout, mais pas plus de 3 heures par partie.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": 180,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Josiane",
+   "text": "Je n'ai pas de bons yeux, il faut des grosses cartes. J'aime bien dessiner.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok. pas un hard filter dispo. Grosses cartes, dessin : note perso seulement."
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Gérard",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Isabelle",
+   "text": "On a Carcassonne mais on y a joué à chaque Noël, on change cette année.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Carcassonne"
+    ],
+    "cited_owned_games": [
+     "Carcassonne"
+    ]
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Enzo",
+   "text": "Un jeu où on peut se taper dessus avec des monstres, genre King of Tokyo.",
+   "expected": {
+    "preferred_mode": "competitive",
+    "preferred_types": [],
+    "preferred_themes": [
+     "horror"
+    ],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "King of Tokyo"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": "ok. c une interpretation possible"
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Rose",
+   "text": "",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "generations",
+   "nickname": "Fabrice",
+   "text": "Just One et Télestrations, succès garanti à chaque fois.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [
+     "Just One",
+     "Télestrations"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "texte_seul",
+   "nickname": "Romy",
+   "text": "Un jeu pas trop long, pas trop prise de tête. J'ai bien aimé Patchwork chez ma sœur. Rien avec des zombies, j'ai encore des cauchemars de Dead of Winter.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": "easy",
+    "luck": null,
+    "max_game_duration_min": 60,
+    "cited_games_to_replay": [
+     "Patchwork"
+    ],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [
+     "Dead of Winter"
+    ],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  },
+  {
+   "scenario": "texte_seul",
+   "nickname": "Sacha",
+   "text": "Moi je suis plutôt jeux de stratégie, mais ce soir je suis crevé. On a 7 Wonders Duel et Sushi Go! à l'appart.",
+   "expected": {
+    "preferred_mode": null,
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": "easy",
+    "luck": null,
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": [
+     "7 Wonders Duel",
+     "Sushi Go!"
+    ]
+   },
+   "to_check": "ok. je priorise ce soir donc je retirer strategie"
+  },
+  {
+   "scenario": "texte_seul",
+   "nickname": "Lison",
+   "text": "Je débute, je veux juste passer un bon moment. Si c'est coopératif, c'est encore mieux. Je ne veux pas de hasard qui fait tout perdre à la fin.",
+   "expected": {
+    "preferred_mode": "cooperative",
+    "preferred_types": [],
+    "preferred_themes": [],
+    "complexity": null,
+    "luck": "low",
+    "max_game_duration_min": null,
+    "cited_games_to_replay": [],
+    "cited_games_to_try": [],
+    "cited_games_to_avoid": [],
+    "cited_owned_games": []
+   },
+   "to_check": null
+  }
+ ]
+}
