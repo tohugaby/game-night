@@ -604,6 +604,7 @@ class AsyncWorkflowTests(TestCase):
         self.assertContains(resp, 'data-status-url="/api/plan/"')
         self.assertContains(resp, 'id="notif"')  # pastille de l'en-tête
         self.assertContains(resp, 'id="notif-cancel"')  # son bouton « Annuler »
+        self.assertContains(resp, 'data-notify-icon="/static/organizer/img/favicon.png')  # icône de la notification
 
     @override_settings(STATIC_VERSION="12345")
     def test_static_files_versioned_against_stale_cache(self, connection):

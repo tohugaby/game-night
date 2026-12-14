@@ -336,7 +336,9 @@
     sending = true;
     submitBtn.classList.add("sending");
     try {
-      const data = await callApi(req);
+      // Demande d'autorisation des notifications (une seule fois, pendant l'envoi) : la page de la soirée
+      // n'est ouverte qu'après la réponse, pour que la question du navigateur ne disparaisse pas.
+      const [data] = await Promise.all([callApi(req), Pending.askNotify()]);
       if (data.status === "pending") Pending.set(data.archive_id);  // la pastille suivra la préparation partout
       resetForm();
       window.location.assign(Pending.resultUrl(data.archive_id));

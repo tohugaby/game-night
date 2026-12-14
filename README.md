@@ -50,7 +50,11 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
   Le jeton reste dans `.env` (non committé) et n'est jamais écrit dans les journaux.
 - Appel en arrière-plan (`WORKFLOW_ASYNC=1`, par défaut) : Django enregistre la demande (`pending`), appelle n8n
   dans un thread et répond tout de suite. Le navigateur lit `/api/plan/<id>/` toutes les 3 s ; on peut changer de page,
-  une pastille d'en-tête prévient quand la soirée est prête. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.
+  une pastille d'en-tête prévient quand la soirée est prête. Si l'onglet est en arrière-plan, une notification du navigateur
+  s'affiche aussi (« Votre soirée est prête ! » ou échec ; un clic ouvre le résultat). L'autorisation est demandée une seule fois,
+  au clic sur « Préparer la soirée ». Elle ne fonctionne qu'en HTTPS ou sur `localhost` / `127.0.0.1` : sur une adresse
+  `http://192.168…` ou si elle est refusée, rien ne s'affiche en plus (pastille, alerte et titre de l'onglet restent).
+  Pour la réactiver après un refus : icône à gauche de l'adresse → Notifications → Autoriser. Seul le navigateur qui a fait la demande (ou un membre connecté) peut lire son état.
   Une soirée en préparation peut être annulée (pastille d'en-tête ou archive) : statut « Annulée ».
   Statuts : `pending` (en cours), `success`, `error`, `cancelled`.
   Limite : si le serveur redémarre pendant l'appel, la demande passe en erreur après `N8N_TIMEOUT_SECONDS` + 60 s.
@@ -65,7 +69,7 @@ Admin Django : http://127.0.0.1:8000/admin/ (comptes de l'équipe, demandes en l
 - `organizer/templates/organizer/result.html` + `static/organizer/result.js` : page d'une soirée lancée (`/soiree/<id>/`) : dés, messages, résultat, JSON.
 - `organizer/static/organizer/app.js` : formulaire ; `form-layout.js` : mise en page du formulaire ;
   `render.js` : affichage d'un résultat (cartes de jeu avec vignette BGG, pastilles mode, univers, types) ;
-  `pending.js` : suivi de la demande en cours et bandeau « soirée prête » (toutes les pages).
+  `pending.js` : suivi de la demande en cours, bandeau et notification « soirée prête » (toutes les pages).
 - Dés 3D pendant la préparation : source `organizer/dice_src/dice.js` (Three.js + cannon-es), servi compilé
   (`organizer/static/organizer/dice.bundle.js`, chargé seulement quand une demande part). Après modification :
   `cd organizer/dice_src && npm install && npm run build`. `MOCK_DELAY_SECONDS=20` (mode mock) pour les voir rouler.

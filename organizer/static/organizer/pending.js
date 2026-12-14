@@ -5,6 +5,7 @@
 // - À l'arrivée du résultat : une alerte (toast) en bas de l'écran et le titre de l'onglet qui change.
 // - Pendant l'attente : des dés en 3D (dice.bundle.js, chargé seulement à ce moment-là).
 // - Un bouton × à côté de la pastille annule la demande (l'archive a aussi son bouton « Annuler »).
+// - Notification du navigateur si l'onglet est en arrière-plan (autorisation demandée une fois, au lancement).
 window.SoireePending = (function () {
   "use strict";
   const KEY = "soiree-pending";
@@ -172,6 +173,37 @@ window.SoireePending = (function () {
     }
   }
 
+  // ---------- Notification du navigateur ----------
+  // Visible même depuis un autre onglet ou une autre application. L'autorisation est demandée une seule fois,
+  // au clic sur « Préparer la soirée ». Elle n'existe qu'en HTTPS ou sur localhost (« contexte sécurisé ») :
+  // ailleurs, ou si elle est refusée, on garde sans rien dire la pastille, l'alerte et le titre de l'onglet.
+  const ASKED_KEY = "soiree-notify-asked";
+  function notifySupported() { return window.isSecureContext && "Notification" in window; }
+  // Renvoie une promesse qui se résout toujours (au plus tard après maxWaitMs) : l'envoi n'attend pas la réponse indéfiniment.
+  function askNotify(maxWaitMs) {
+    if (!notifySupported() || Notification.permission !== "default") return Promise.resolve();
+    try { if (localStorage.getItem(ASKED_KEY)) return Promise.resolve(); localStorage.setItem(ASKED_KEY, "1"); } catch (e) { /* rien */ }
+    let asked;
+    try { asked = Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch (e) { return Promise.resolve(); }
+    return Promise.race([asked, new Promise((resolve) => setTimeout(resolve, maxWaitMs || 15000))]);
+  }
+  function notify(data, linkHref) {
+    if (!document.hidden || !notifySupported() || Notification.permission !== "granted") return;
+    const ok = data.status === "success";
+    try {
+      const n = new Notification(ok ? "🎲 Votre soirée est prête !" : "⚠ La préparation de la soirée a échoué", {
+        body: ok ? "Cliquez pour voir les jeux proposés et le planning." : "Cliquez pour voir le détail de l'erreur.",
+        icon: body.dataset.notifyIcon || undefined,
+        tag: "soiree-" + data.archive_id,  // plusieurs onglets ouverts : une seule notification
+      });
+      n.onclick = () => {
+        window.focus();
+        n.close();
+        if (linkHref !== "#result") { clear(data.archive_id); window.location.assign(linkHref); }
+      };
+    } catch (e) { /* ex. Chrome Android : notification impossible hors service worker, on n'insiste pas */ }
+  }
+
   // Appelé quand la demande est terminée (ou annulée). Sur la page de la soirée, le résultat vient d'être affiché.
   function done(data) {
     if (data.status !== "success" && data.status !== "error") { clear(data.archive_id); indicator(null); return; }
@@ -179,9 +211,11 @@ window.SoireePending = (function () {
       clear(data.archive_id);
       indicator(null);
       toast(data, "#result");
+      notify(data, "#result");
     } else {
       indicator(data.status, data.archive_id);
       toast(data, resultUrl(data.archive_id));
+      notify(data, resultUrl(data.archive_id));
     }
   }
 
@@ -192,5 +226,5 @@ window.SoireePending = (function () {
     watch(pending.id, done);
   }
 
-  return { resultUrl: resultUrl, dice: dice, get: get, set: set, clear: clear, watch: watch, cancel: cancel, fetchStatus: fetchStatus, indicator: indicator, done: done };
+  return { resultUrl: resultUrl, dice: dice, get: get, set: set, clear: clear, watch: watch, cancel: cancel, askNotify: askNotify, fetchStatus: fetchStatus, indicator: indicator, done: done };
 })();
