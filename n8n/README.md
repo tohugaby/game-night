@@ -36,7 +36,7 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 
 Nœuds IA (`openai/gpt-4o-mini`) et embedding : Retry On Fail (3 essais, 2 s d'attente).
 
-Température (Options > Sampling Temperature) : 0 pour 2a (profil) et 5a (tags), qui doivent rendre une réponse stable et sans fantaisie ; 0,5 pour 8a (explications), qui écrit des phrases. 2a et 5a étaient à 0,2 jusqu'au 14 déc.
+Température (Options > Sampling Temperature) : 0,2 pour 2a (profil) et 5a (tags) ; 0,5 pour 8a (explications), qui écrit des phrases. Essai à 0 le 14 déc. : aucun gain mesuré par l'évaluation E1 (voir `eval/README.md`), donc retour à 0,2.
 
 Coût IA : « Simplify Output » est désactivé sur les nœuds OpenAI 2a, 5a et 8a pour que leur réponse contienne `usage` (le texte reste dans `output[0].content[0].text`). LiteLLM renvoie `cost: null`, d'où le calcul en Python dans 8c ; les prix sont en haut du code.
 

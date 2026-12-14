@@ -18,13 +18,24 @@ Jedha demande au moins une métrique chiffrée sur la sortie de l'IA (« It look
 
 ```bash
 python eval/extraction/evaluer_extraction.py --self-test         # vérifie le calcul, sans appel IA
-python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 2a (température 0)
-python eval/extraction/evaluer_extraction.py --temperature 0.2   # ancien réglage, pour l'avant/après
+python eval/extraction/evaluer_extraction.py                     # réglages actuels du nœud 2a (température 0,2)
+python eval/extraction/evaluer_extraction.py --temperature 0     # pour comparer
 python eval/extraction/evaluer_extraction.py --schema            # Structured Outputs (json_schema strict)
 python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 passages (stabilité)
 ```
 
-**Température** : 2a est passé de 0,2 à 0 le 14 déc. (5a aussi). Mesure précédente du 11 déc., avec l'ancienne vérité terrain : 58 % de profils entièrement justes à 0,2, 61 % à 0. L'écart est faible : le confirmer avec `--runs 3` sur la vérité terrain fusionnée, et revenir à 0,2 si 0 ne fait pas mieux.
+**Température (mesure du 15 déc., vérité terrain fusionnée, `--runs 3`)** : aucune différence nette entre 0 et 0,2, donc 2a et 5a restent à 0,2.
+
+| | t = 0 | t = 0,2 |
+|---|---|---|
+| Profils entièrement justes (moyenne) | 66,7 % | 67,2 % |
+| Écart entre les 3 passages | 63,6 à 69,7 % | 66,7 à 68,2 % |
+| Durée : valeurs devinées (moyenne) | 0,3 | 0,7 |
+| Thèmes : F1 | 0,70 | 0,73 |
+| Jeux cités : F1 | 0,83 | 0,82 |
+| JSON invalides | 0 | 0 |
+
+À 0, le modèle n'est pas plus stable (les 3 passages varient même davantage). Les erreurs restantes sont les mêmes aux deux températures (ex. « je ramène Coup et Skull » non compris comme possédés, « rapide » converti en 60 au lieu de 30) : elles viennent du prompt, pas du hasard. Fichiers : `extraction/resultats/2026-12-15_*`.
 
 Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux.
 
