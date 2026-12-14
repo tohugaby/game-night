@@ -1,5 +1,5 @@
 {
- "_readme": "Profils attendus pour l'évaluation de l'extraction (nœud 2a). Pré-remplis par Claude le 11 déc. 2026 : à relire et corriger par l'équipe, surtout les lignes où « to_check » n'est pas null. N'étiqueter que ce que le TEXTE dit (le formulaire est fusionné après, par du code).",
+ "_readme": "Profils attendus pour l'évaluation de l'extraction (nœud 2a). Vérité terrain fusionnée le 14 déc. 2026 par vote majoritaire (2 sur 3) des annotations de tom, luc, giao (eval/extraction/annotations/, script fusionner_annotations.py, détail dans fusion_rapport.md). N'étiqueter que ce que le TEXTE dit. « to_check » non null = désaccord complet à trancher en équipe.",
  "players": [
   {
    "scenario": "famille",
@@ -46,7 +46,7 @@
    "nickname": "Léa",
    "text": "J'adore les animaux et les jolies cartes avec des dessins. Je veux gagner !",
    "expected": {
-    "preferred_mode": null,
+    "preferred_mode": "mixed",
     "preferred_types": [],
     "preferred_themes": [
      "nature"
@@ -329,7 +329,8 @@
     "preferred_mode": null,
     "preferred_types": [],
     "preferred_themes": [
-     "horror"
+     "horror",
+     "fantasy"
     ],
     "complexity": "easy",
     "luck": "high",
@@ -422,7 +423,7 @@
    "nickname": "Malo",
    "text": "Il adore les animaux et il est très mauvais perdant.",
    "expected": {
-    "preferred_mode": "cooperative",
+    "preferred_mode": null,
     "preferred_types": [],
     "preferred_themes": [
      "nature"
@@ -790,7 +791,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": null
+   "to_check": "preferred_mode à trancher (\"mixed\", null, \"competitive\")"
   },
   {
    "scenario": "bluff",
@@ -1109,7 +1110,7 @@
     "cited_games_to_avoid": [],
     "cited_owned_games": []
    },
-   "to_check": null
+   "to_check": "preferred_mode à trancher (\"mixed\", null, \"cooperative\")"
   },
   {
    "scenario": "marathon",
@@ -1276,9 +1277,7 @@
    "text": "Moi je suis plutôt jeux de stratégie, mais ce soir je suis crevé. On a 7 Wonders Duel et Sushi Go! à l'appart.",
    "expected": {
     "preferred_mode": null,
-    "preferred_types": [
-     "strategy"
-    ],
+    "preferred_types": [],
     "preferred_themes": [],
     "complexity": "easy",
     "luck": null,
