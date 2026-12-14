@@ -253,6 +253,37 @@ class N8nCallTests(TestCase):
         post.return_value = mock.Mock(status_code=500, text="boom")
         self.assertEqual(self.post().status_code, 502)
 
+    @mock.patch("organizer.services.requests.post")
+    def test_error_branch_message_shown(self, post):
+        body = {"status": "error", "error": {"step": "6b. Recherche jeux", "message": "relation games does not exist"}}
+        post.return_value = mock.Mock(status_code=500, text=json.dumps(body), json=lambda: body)
+        with self.assertLogs("organizer.services", level="ERROR"):
+            resp = self.post()
+        self.assertEqual(resp.status_code, 502)
+        error = resp.json()["errors"][0]
+        self.assertIn("« 6b. Recherche jeux »", error)
+        self.assertIn("relation games does not exist", error)
+        record = PartyRequest.objects.get()
+        self.assertEqual(record.status, PartyRequest.Status.ERROR)
+        self.assertIn("6b. Recherche jeux", record.error_message)
+
+    @mock.patch("organizer.services.requests.post")
+    def test_error_branch_with_http_200(self, post):
+        body = [{"status": "error", "error": {"step": "6d. Planning soirée", "message": "division by zero"}}]
+        post.return_value = mock.Mock(status_code=200, json=lambda: body)
+        with self.assertLogs("organizer.services", level="ERROR"):
+            resp = self.post()
+        self.assertEqual(resp.status_code, 502)
+        self.assertIn("« 6d. Planning soirée »", resp.json()["errors"][0])
+
+    @mock.patch("organizer.services.requests.post")
+    def test_generic_n8n_error_message(self, post):
+        body = {"code": 0, "message": "Error in workflow"}
+        post.return_value = mock.Mock(status_code=500, text=json.dumps(body), json=lambda: body)
+        with self.assertLogs("organizer.services", level="ERROR"):
+            resp = self.post()
+        self.assertIn("Error in workflow", resp.json()["errors"][0])
+
     @override_settings(N8N_WEBHOOK_TOKEN="")
     @mock.patch("organizer.services.requests.post")
     def test_no_token_no_header(self, post):
