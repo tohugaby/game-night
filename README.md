@@ -162,3 +162,14 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 - La page n'affiche que les jeux renvoyés par le workflow (aucune invention côté site).
   Si le format diffère, elle affiche quand même la réponse brute.
 - Délai max d'attente : `N8N_TIMEOUT_SECONDS` (180 s par défaut, les appels LLM sont lents).
+
+### Réponse en cas d'erreur dans le workflow
+
+Si un nœud plante, sa sortie d'erreur mène au nœud « Réponse erreur au site » (Respond to Webhook,
+code HTTP 500), qui renvoie :
+```json
+{"status": "error", "error": {"step": "6b. Recherche jeux", "message": "texte de l'erreur n8n"}}
+```
+Le site passe la soirée « En erreur » tout de suite et affiche
+« Le workflow a échoué à l'étape « 6b. Recherche jeux » : … », au lieu d'attendre `N8N_TIMEOUT_SECONDS`.
+Le même JSON avec un code 200 est aussi reconnu, ainsi que l'erreur générique de n8n (`{"message": "..."}`).

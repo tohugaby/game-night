@@ -203,6 +203,36 @@ def _normalize_response(data):
     return data
 
 
+def _workflow_error(data):
+    """Message lisible si n8n signale une erreur, sinon None.
+
+    Format renvoyé par la branche d'erreur du workflow (nœud « Réponse erreur au site ») :
+    {"status": "error", "error": {"step": "6b. Recherche jeux", "message": "..."}}.
+    Les erreurs génériques de n8n ({"message": "Error in workflow"}) sont aussi reconnues.
+    """
+    if isinstance(data, list):
+        data = data[0] if data else {}
+    if not isinstance(data, dict):
+        return None
+    error = data.get("error")
+    if data.get("status") != "error" and not isinstance(error, dict):
+        return None
+    error = error if isinstance(error, dict) else {"message": error or data.get("message")}
+    step = _clean_text(error.get("step"), 120)
+    detail = _clean_text(error.get("message"), 300) or "erreur sans détail"
+    if step:
+        return f"Le workflow a échoué à l'étape « {step} » : {detail}"
+    return f"Le workflow a échoué : {detail}"
+
+
+def _error_body(resp):
+    """Corps JSON d'une réponse d'erreur n8n, ou None s'il n'est pas lisible."""
+    try:
+        return resp.json()
+    except ValueError:
+        return None
+
+
 def call_workflow(payload: dict) -> dict:
     """Envoie la requête au webhook n8n et renvoie sa réponse (bloc 5)."""
     url = settings.N8N_WEBHOOK_URL
@@ -234,10 +264,19 @@ def call_workflow(payload: dict) -> dict:
                             "puis relancez le site.")
     if resp.status_code >= 400:
         logger.error("Webhook n8n en erreur %s : %s", resp.status_code, resp.text[:500])
-        raise WorkflowError(f"Le workflow a répondu avec une erreur (HTTP {resp.status_code}).")
+        body = _error_body(resp)
+        message = _workflow_error(body)
+        if message is None and isinstance(body, dict) and body.get("message"):
+            message = f"Le workflow a échoué : {_clean_text(body['message'], 300)}"
+        raise WorkflowError(message or f"Le workflow a répondu avec une erreur (HTTP {resp.status_code}).")
     try:
         data = resp.json()
     except ValueError as exc:
         logger.error("Réponse non JSON : %s", resp.text[:500])
         raise WorkflowError("Réponse du workflow illisible (JSON attendu).") from exc
+    # Branche d'erreur réglée avec un code 200 : on la reconnaît quand même.
+    message = _workflow_error(data)
+    if message:
+        logger.error("Workflow n8n en échec : %s", message)
+        raise WorkflowError(message)
     return _normalize_response(data)
