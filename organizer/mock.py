@@ -85,4 +85,29 @@ def mock_response(request: dict) -> dict:
             }
             for p in request.get("players", [])
         ],
+        # Compteurs du workflow. ai_cost : exemple de coût IA (chiffres fictifs, calculés en Python dans n8n).
+        "metrics": {"ai_cost": _mock_ai_cost(names)},
+    }
+
+
+def _mock_ai_cost(names):
+    """Coût IA d'exemple : un appel d'extraction par joueur + embedding + tags + explications."""
+    calls = [{"step": "3. Texte -> Profil IA", "player": name, "model": "gpt-4o-mini",
+              "input_tokens": 2400, "cached_tokens": 0, "output_tokens": 300, "cost_usd": 0.00054}
+             for name in names]
+    calls += [
+        {"step": "6a. Embedding requête", "player": None, "model": "text-embedding-3-small",
+         "input_tokens": 100, "cached_tokens": 0, "output_tokens": 0, "cost_usd": 0.000002},
+        {"step": "6c-4. IA notes en tags", "player": None, "model": "gpt-4o-mini",
+         "input_tokens": 2000, "cached_tokens": 0, "output_tokens": 200, "cost_usd": 0.00042},
+        {"step": "6e-2. IA explications", "player": None, "model": "gpt-4o-mini",
+         "input_tokens": 2000, "cached_tokens": 0, "output_tokens": 800, "cost_usd": 0.00078},
+    ]
+    return {
+        "currency": "USD",
+        "prices_checked_on": "2026-12-14",
+        "total_usd": round(sum(call["cost_usd"] for call in calls), 6),
+        "input_tokens": sum(call["input_tokens"] for call in calls),
+        "output_tokens": sum(call["output_tokens"] for call in calls),
+        "calls": calls,
     }

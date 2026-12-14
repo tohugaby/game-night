@@ -425,3 +425,8 @@ input[type=number] { width: 100%; padding: 10px 12px; border: 2px solid var(--bo
 .page-title:hover .title-dice.dice-ready, .theme-jdr .page-title:hover .title-dice.dice-ready { transform: scale(1.18); }
 .title-dice.dice-ready::after { display: none; }
 .title-dice.dice-ready canvas { display: block; width: 100%; height: 100%; }
+
+/* Coût IA d'une soirée (archive, réservé à l'équipe) */
+table.ai-cost-calls { border-collapse: collapse; width: 100%; font-size: .9rem; margin: 8px 0; }
+table.ai-cost-calls th, table.ai-cost-calls td { text-align: left; padding: 4px 8px; border-bottom: 1px solid rgba(0,0,0,.08); }
+table.ai-cost-calls td:nth-child(n+3), table.ai-cost-calls th:nth-child(n+3) { text-align: right; white-space: nowrap; }

@@ -363,6 +363,19 @@ class ArchiveTests(TestCase):
         self.assertContains(resp, 'id="game-labels-data"')
         self.assertContains(resp, '"cooperative": "Coop\\u00e9ratif"')
 
+    def test_archive_detail_shows_ai_cost(self):
+        """Le coût IA calculé par n8n (metrics.ai_cost) s'affiche dans le détail ; absent = rien d'affiché."""
+        record = PartyRequest.objects.get(pk=self.post().json()["archive_id"])
+        self.client.force_login(self.user)
+        url = reverse("organizer:archive_detail", args=[record.pk])
+        resp = self.client.get(url)
+        self.assertContains(resp, "Coût IA de la préparation")
+        self.assertContains(resp, "6c-4. IA notes en tags")
+        self.assertContains(resp, "3. Texte -&gt; Profil IA · Giao")
+        record.response_payload.pop("metrics")
+        record.save()
+        self.assertNotContains(self.client.get(url), "Coût IA de la préparation")
+
     def test_mock_games_have_traits(self):
         """Chaque jeu de la réponse d'exemple porte mode, types et univers (valeurs anglaises)."""
         record = PartyRequest.objects.get(pk=self.post().json()["archive_id"])

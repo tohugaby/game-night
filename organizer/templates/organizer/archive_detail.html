@@ -36,6 +36,25 @@
   <p class="meta">Demandé le {{ record.created_at|date:"d/m/Y à H:i" }}{% if record.duration_ms %} · réponse en {{ record.duration_ms }} ms{% endif %} · {{ record.party_id }}</p>
 </section>
 
+{% if ai_cost %}
+<section class="card ai-cost">
+  <h2>Coût IA de la préparation</h2>
+  <p><strong>{{ ai_cost.total_usd|floatformat:4 }} $</strong> pour {{ ai_cost.calls|length }} appel{{ ai_cost.calls|length|pluralize }}
+    · {{ ai_cost.input_tokens }} tokens en entrée, {{ ai_cost.output_tokens }} en sortie</p>
+  <table class="ai-cost-calls">
+    <thead><tr><th>Étape</th><th>Modèle</th><th>Entrée</th><th>Sortie</th><th>Coût ($)</th></tr></thead>
+    <tbody>
+    {% for call in ai_cost.calls %}
+      <tr><td>{{ call.step }}{% if call.player %} · {{ call.player }}{% endif %}</td><td>{{ call.model }}</td>
+        <td>{{ call.input_tokens }}{% if call.cached_tokens %} (dont {{ call.cached_tokens }} en cache){% endif %}</td>
+        <td>{{ call.output_tokens }}</td><td>{{ call.cost_usd|floatformat:6 }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="meta">Calculé par le workflow avec les tarifs publics OpenAI{% if ai_cost.prices_checked_on %} (vérifiés le {{ ai_cost.prices_checked_on }}){% endif %}. Le prix réellement payé via le proxy de Jedha peut différer.</p>
+</section>
+{% endif %}
+
 {% if record.status == "cancelled" %}<div class="status cancelled">{{ record.error_message }}{% if record.response_payload %} La réponse du workflow est arrivée après l'annulation : elle est affichée ci-dessous pour information.{% endif %}</div>
 {% elif record.error_message %}<div class="status error">{{ record.error_message }}</div>{% endif %}
 <section id="result"></section>
