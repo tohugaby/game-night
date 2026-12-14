@@ -15,7 +15,7 @@
   {% endif %}
   {% block extra_head %}{% endblock %}
 </head>
-<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-result-url="{% url 'organizer:result' 0 %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}">
+<body class="theme-{{ theme }}" data-page="{{ request.resolver_match.url_name }}" data-status-url="{% url 'organizer:plan' %}" data-csrf="{{ csrf_token }}" data-index-url="{% url 'organizer:index' %}" data-result-url="{% url 'organizer:result' 0 %}" data-dice-url="{% static 'organizer/dice.bundle.js' %}?v={{ static_version }}" data-notify-icon="{% static 'organizer/img/favicon.png' %}?v={{ static_version }}">
 <header class="topbar">
   <a class="brand" title="Game Night : accueil" href="{% url 'organizer:index' %}">
     <img class="brand-logo" src="{% static 'organizer/img/logo-game-night.png' %}?v={{ static_version }}" alt="" width="50" height="51">
