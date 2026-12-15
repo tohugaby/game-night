@@ -1,0 +1,77 @@
+{% extends "organizer/base.html" %}
+{% load l10n %}
+{% block title %}Fiabilité de l'IA{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1 class="page-title">{% include "organizer/_title_dice.html" %}{% if theme == "jdr" %}Le registre de l'oracle{% else %}Fiabilité de l'IA{% endif %}</h1>
+  <p class="subtitle">Extraction des profils (nœud 2a) : sur 66 textes libres annotés à la main, quelle part des profils l'IA remplit-elle sans aucune erreur ?</p>
+</section>
+
+{% if measures %}
+<section class="card reliability-chart">
+  <h2>Profils entièrement justes, mesure après mesure</h2>
+  <div class="chart-scroll">
+  {% localize off %}{# coordonnées SVG : point décimal, jamais la virgule française #}
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="chart-desc" class="chart">
+    <desc id="chart-desc">Part des profils entièrement justes pour chaque mesure, comparée à la référence humaine de {{ chart.human_label }}. Le détail est dans le tableau ci-dessous.</desc>
+    {% for g in chart.grid %}
+      <line class="grid" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ g.y }}" y2="{{ g.y }}"></line>
+      <text class="axis" x="{{ chart.axis_x }}" y="{{ g.y }}" text-anchor="end" dominant-baseline="middle">{{ g.label }}</text>
+    {% endfor %}
+    <line class="human" x1="{{ chart.left }}" x2="{{ chart.right }}" y1="{{ chart.human_y }}" y2="{{ chart.human_y }}"></line>
+    <text class="human-label" x="{{ chart.right }}" y="{{ chart.human_y }}" dy="-7" text-anchor="end">Annotateurs humains : {{ chart.human_label }}</text>
+    {% if chart.points|length > 1 %}<polyline class="series" points="{{ chart.line }}"></polyline>{% endif %}
+    {% for p in chart.points %}
+    <g class="point{% if p.old %} old{% endif %}">
+      {% if p.low_y is not None %}<line class="range" x1="{{ p.x }}" x2="{{ p.x }}" y1="{{ p.low_y }}" y2="{{ p.high_y }}"></line>{% endif %}
+      <circle cx="{{ p.x }}" cy="{{ p.y }}" r="5"></circle>
+      <text class="value" x="{{ p.x }}" y="{{ p.y }}" dy="-12" text-anchor="middle">{{ p.value }}</text>
+      <text class="axis label" x="{{ p.x }}" y="{{ chart.label_y }}" text-anchor="middle">{{ p.label|truncatechars:18 }}</text>
+      <text class="axis" x="{{ p.x }}" y="{{ chart.date_y }}" text-anchor="middle">{{ p.date|date:"d/m H:i" }}</text>
+      {# Zone de survol plus large que le point : infobulle native du navigateur. #}
+      <rect class="hit" x="{{ p.hit_x }}" y="{{ chart.top }}" width="{{ p.hit_w }}" height="{{ chart.plot_h }}"><title>{{ p.label }} : {{ p.value }}{% if p.range %} (de {{ p.range }} sur {{ p.runs }} passages){% endif %}{% if p.old %}, ancienne vérité terrain{% endif %}</title></rect>
+    </g>
+    {% endfor %}
+  </svg>
+  {% endlocalize %}
+  </div>
+  <p class="meta chart-legend">Trait vertical : écart entre les passages d'une même mesure.{% if has_old %} Point creux : mesure notée contre l'ancienne vérité terrain (un seul annotateur), pas tout à fait comparable.{% endif %}</p>
+</section>
+
+<section class="card reliability-table">
+  <h2>Détail par champ</h2>
+  <div class="table-scroll">
+  <table class="measures">
+    <thead>
+      <tr>
+        <th scope="col">Champ</th>
+        {% for m in measures %}<th scope="col" title="{{ m.file_name }}">{{ m.label }}<span class="meta">{{ m.measured_at|date:"d/m H:i" }}</span></th>{% endfor %}
+        <th scope="col" class="human-col">Humains</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr{% if row.main %} class="main"{% endif %}>
+        <th scope="row">{{ row.label }}</th>
+        {% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+        <td class="human-col">{{ row.human }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="settings">
+        <th scope="row">Température · passages</th>
+        {% for m in measures %}<td>t {{ m.temperature|default_if_none:"?" }}{% if m.json_schema %}, schéma{% endif %} · {{ m.runs }}×</td>{% endfor %}
+        <td class="human-col"></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  {% for m in measures %}{% if m.note %}<p class="meta"><strong>{{ m.label }}</strong> : {{ m.note }}</p>{% endif %}{% endfor %}
+  <p class="meta">Exactitude : part des joueurs où la valeur est exacte. F1 : équilibre entre ce que l'IA trouve et ce qu'elle ajoute à tort. Humains : un annotateur noté comme s'il était l'IA (moyenne des trois, rapport de fusion du 14 déc.). Méthode complète : eval/README.md.</p>
+</section>
+{% else %}
+<div class="card empty">
+  <p>Aucune mesure chargée pour l'instant.</p>
+  <p class="meta">Depuis la racine du dépôt : <code>python manage.py importer_mesures</code> charge tout le dossier <code>eval/extraction/resultats/</code>, puis <code>python manage.py importer_mesures &lt;fichier&gt; --label "v2"</code> donne un nom à une mesure.</p>
+</div>
+{% endif %}
+{% endblock %}

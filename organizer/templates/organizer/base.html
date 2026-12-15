@@ -27,6 +27,7 @@
     <a href="{% url 'organizer:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">Organiser</a>
     <a href="{% url 'organizer:archive' %}" class="{% if 'archive' in request.resolver_match.url_name %}active{% endif %}">Archive</a>
     {% if user.is_authenticated %}
+      <a href="{% url 'organizer:reliability' %}" class="{% if request.resolver_match.url_name == 'reliability' %}active{% endif %}" title="Fiabilité de l'IA (équipe)">Fiabilité</a>
       <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button type="submit" class="nav-btn" title="Déconnexion de {{ user.get_username }}">Déconnexion</button></form>
     {% endif %}
   </nav>

@@ -74,3 +74,36 @@ class PartyRequest(models.Model):
                 if name and name not in names:
                     names.append(name)
         return ", ".join(names)
+
+
+class ExtractionMeasure(models.Model):
+    """Une mesure E1 (fiabilité de l'extraction des profils), importée d'un fichier de
+    eval/extraction/resultats/ avec « python manage.py importer_mesures ». Page « Fiabilité »."""
+
+    class GroundTruth(models.TextChoices):
+        MERGED = "merged", "fusionnée (3 annotateurs, 14 déc.)"
+        OLD = "old", "ancienne (1 annotateur)"
+
+    file_name = models.CharField("fichier", max_length=120, unique=True)
+    label = models.CharField("libellé", max_length=80, help_text="ex. « Prompt d'origine », « v1 », « v2 »")
+    note = models.CharField("remarque", max_length=300, blank=True)
+    measured_at = models.DateTimeField("mesurée le", db_index=True)
+    ground_truth = models.CharField("vérité terrain", max_length=10, choices=GroundTruth.choices,
+                                    default=GroundTruth.MERGED)
+    model_name = models.CharField("modèle", max_length=80, blank=True)
+    temperature = models.FloatField("température", null=True, blank=True)
+    json_schema = models.BooleanField("json_schema strict", default=False)
+    runs = models.PositiveSmallIntegerField("passages", default=1)
+    players = models.PositiveSmallIntegerField("joueurs", default=0)
+    profiles_fully_correct = models.FloatField("profils entièrement justes")
+    metrics = models.JSONField("métriques (moyenne des passages)")
+    metrics_per_run = models.JSONField("métriques par passage", default=list, blank=True)
+    imported_at = models.DateTimeField("importée le", auto_now=True)
+
+    class Meta:
+        ordering = ["measured_at"]
+        verbose_name = "mesure de fiabilité (E1)"
+        verbose_name_plural = "mesures de fiabilité (E1)"
+
+    def __str__(self):
+        return f"{self.label} ({self.measured_at:%d/%m %H:%M})"

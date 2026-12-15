@@ -207,3 +207,8 @@
 /* Pagination de l'archive : jetons de parchemin, page courante en cire rouge. */
 .theme-jdr .pager-num, .theme-jdr .pager-step { border-radius: 4px; font-family: var(--font-title); font-size: .9rem; color: var(--leather); }
 .theme-jdr .pager-num.current { color: #f6e7c1; box-shadow: inset 0 0 0 1px var(--gold); }
+
+/* Page « Fiabilité » : chiffres en police de titre, comme le reste du grimoire. */
+.theme-jdr svg.chart { font-family: "EB Garamond", Georgia, serif; font-size: 14px; }
+.theme-jdr svg.chart .value, .theme-jdr svg.chart .axis.label { font-family: var(--font-title); }
+.theme-jdr table.measures thead th { font-family: var(--font-title); }

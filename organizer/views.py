@@ -16,7 +16,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from .demo_scenarios import scenarios_for_page
-from .models import PartyRequest
+from .evaluation import chart, table_rows
+from .models import ExtractionMeasure, PartyRequest
 from .services import GAME_LISTS, WorkflowError, build_workflow_request, call_workflow
 from .vocabulary import game_labels, get_vocabulary, search_games
 
@@ -316,3 +317,16 @@ def _player_summary(player, labels):
             shown = labels.get(key, {}).get(value, value)
         details.append((label, shown))
     return {"nickname": player.get("nickname"), "text": player.get("text"), "details": details}
+
+
+@login_required
+@require_GET
+def reliability(request):
+    """Évolution de la fiabilité de l'extraction des profils (mesure E1), réservée à l'équipe."""
+    measures = list(ExtractionMeasure.objects.all())
+    return render(request, "organizer/reliability.html", {
+        "measures": measures,
+        "chart": chart(measures) if measures else None,
+        "rows": table_rows(measures),
+        "has_old": any(m.ground_truth == "old" for m in measures),
+    })
