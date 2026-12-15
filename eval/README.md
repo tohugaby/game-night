@@ -52,7 +52,18 @@ python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 
 | Hasard | « des dés » oublié | dés ou hasard demandés = high, « un peu » = medium |
 
 **Mesure de la version 1 (15 déc. 1 h, `--runs 3`)** : 65,2 % de profils justes (67,2 % avant). Durée 99,5 %, complexité 99 %, hasard 100 %, mode 95,5 %, jeux à éviter F1 0,94 : corrigés. Mais deux règles trop strictes ont fait reculer d'autres champs : « à rejouer » réservé aux jeux « déjà joués et aimés » (les jeux simplement proposés partaient dans « à essayer » : rappel 0,64) et thèmes limités au décor (peur, rire et gestion oubliés). Fichier (en local) : `extraction/resultats/2026-12-15_0105_t0.2.json`.
-**Version 2** : « à rejouer » redevient la liste par défaut d'un jeu cité sans réserve (« à essayer » seulement si le jeu est nouveau pour le joueur) ; thèmes déduits aussi de ce que le joueur aime ressentir ou faire ; types seulement quand le joueur nomme un genre (une mécanique n'est pas un type) ; jouer en même temps n'est pas un mode ; possession notée même quand la phrase continue par « mais ». Mesure à refaire.
+**Version 2** : « à rejouer » redevient la liste par défaut d'un jeu cité sans réserve (« à essayer » seulement si le jeu est nouveau pour le joueur) ; thèmes déduits aussi de ce que le joueur aime ressentir ou faire ; types seulement quand le joueur nomme un genre (une mécanique n'est pas un type) ; jouer en même temps n'est pas un mode ; possession notée même quand la phrase continue par « mais ». **Mesure de la version 2 (15 déc. 1 h 37, `--runs 3`), prompt actuel du nœud 2a** :
+
+| | Avant correction | v1 | v2 (actuelle) | Annotateurs humains |
+|---|---|---|---|---|
+| Profils entièrement justes | 67,2 % | 65,2 % | **77,8 %** (77,3 à 78,8 %) | 89 % |
+| Mode / complexité / hasard / durée (exactitude) | 92 / 92 / 98,5 / 96 % | 95,5 / 99 / 100 / 99,5 % | 95,5 / 99 / 99,5 / 100 % | |
+| Thèmes : F1 | 0,73 | 0,74 | 0,75 | 0,92 |
+| Types : F1 | 0,49 | 0,55 | 0,56 | 0,79 |
+| Jeux cités : F1 | 0,82 | 0,79 | **0,92** | 0,99 |
+| JSON invalides | 0 | 0 | 0 | |
+
+Erreurs restantes (v2) : thèmes oubliés (peur, rire, gestion) ou ajoutés (fantasy), types (une mécanique prise pour un type), « le jeu du renard » pris pour un titre, possession seule rangée aussi dans une autre liste, et les annotations douteuses listées plus haut (Léa, Mehdi, Diego, Sacha).
 
 Limite : le prompt est corrigé et mesuré sur les mêmes 66 textes ; le gain mesuré est donc un peu optimiste. Le prompt est plus long (environ 1 000 tokens de plus par joueur, en partie mis en cache par OpenAI) : vérifier le coût par soirée dans l'archive.
 
