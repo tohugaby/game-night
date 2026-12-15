@@ -13,3 +13,6 @@ bgg_data/
 *.env
 !.env.example
 node_modules/
+
+# Résultats des évaluations : gardés en local seulement (chiffres repris dans eval/README.md)
+eval/extraction/resultats/

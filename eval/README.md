@@ -35,7 +35,7 @@ python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 
 | Jeux cités : F1 | 0,83 | 0,82 |
 | JSON invalides | 0 | 0 |
 
-À 0, le modèle n'est pas plus stable (les 3 passages varient même davantage). Les erreurs restantes sont les mêmes aux deux températures (ex. « je ramène Coup et Skull » non compris comme possédés, « rapide » converti en 60 au lieu de 30) : elles viennent du prompt, pas du hasard. Fichiers : `extraction/resultats/2026-12-15_*`.
+À 0, le modèle n'est pas plus stable (les 3 passages varient même davantage). Les erreurs restantes sont les mêmes aux deux températures (ex. « je ramène Coup et Skull » non compris comme possédés, « rapide » converti en 60 au lieu de 30) : elles viennent du prompt, pas du hasard. Fichiers (en local) : `extraction/resultats/2026-12-15_*`.
 
 **Correction du prompt 2a (15 déc.)** : les erreurs des 6 passages du 15 déc. (t = 0 et 0,2) ont été classées par cause, et le prompt reçoit une règle générale par cause, sans reprendre les phrases des scénarios :
 
@@ -51,7 +51,7 @@ python eval/extraction/evaluer_extraction.py --runs 3            # moyenne de 3 
 | Thèmes | thème déduit d'un titre cité, d'un dessin ou d'une activité | thèmes seulement depuis les mots du joueur, jamais depuis un titre ; liste de mots par thème |
 | Hasard | « des dés » oublié | dés ou hasard demandés = high, « un peu » = medium |
 
-**Mesure de la version 1 (15 déc. 1 h, `--runs 3`)** : 65,2 % de profils justes (67,2 % avant). Durée 99,5 %, complexité 99 %, hasard 100 %, mode 95,5 %, jeux à éviter F1 0,94 : corrigés. Mais deux règles trop strictes ont fait reculer d'autres champs : « à rejouer » réservé aux jeux « déjà joués et aimés » (les jeux simplement proposés partaient dans « à essayer » : rappel 0,64) et thèmes limités au décor (peur, rire et gestion oubliés). Fichier : `extraction/resultats/2026-12-15_0105_t0.2.json`.
+**Mesure de la version 1 (15 déc. 1 h, `--runs 3`)** : 65,2 % de profils justes (67,2 % avant). Durée 99,5 %, complexité 99 %, hasard 100 %, mode 95,5 %, jeux à éviter F1 0,94 : corrigés. Mais deux règles trop strictes ont fait reculer d'autres champs : « à rejouer » réservé aux jeux « déjà joués et aimés » (les jeux simplement proposés partaient dans « à essayer » : rappel 0,64) et thèmes limités au décor (peur, rire et gestion oubliés). Fichier (en local) : `extraction/resultats/2026-12-15_0105_t0.2.json`.
 **Version 2** : « à rejouer » redevient la liste par défaut d'un jeu cité sans réserve (« à essayer » seulement si le jeu est nouveau pour le joueur) ; thèmes déduits aussi de ce que le joueur aime ressentir ou faire ; types seulement quand le joueur nomme un genre (une mécanique n'est pas un type) ; jouer en même temps n'est pas un mode ; possession notée même quand la phrase continue par « mais ». Mesure à refaire.
 
 Limite : le prompt est corrigé et mesuré sur les mêmes 66 textes ; le gain mesuré est donc un peu optimiste. Le prompt est plus long (environ 1 000 tokens de plus par joueur, en partie mis en cache par OpenAI) : vérifier le coût par soirée dans l'archive.
@@ -62,7 +62,7 @@ Limite : le prompt est corrigé et mesuré sur les mêmes 66 textes ; le gain me
 - « histoire » : adventure attendu pour Maëlys, rien pour Lou ni Régis (Régis : type thematic).
 - « d'habitude X, mais ce soir … » : strategy gardé pour Marc, retiré pour Sacha.
 
-Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux.
+Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux. Ce dossier est ignoré par git (`.gitignore`) : les résultats restent sur le poste de chacun, et les chiffres utiles sont recopiés dans ce README.
 
 **Métriques**
 
