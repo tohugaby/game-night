@@ -149,7 +149,8 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
     "rank": 1, "title": "Le meilleur pour tout le groupe", "reason": "Phrase écrite par l'IA",
     "players_without_favorite": [],
     "games": [{"bgg_id": 30549, "name": "Pandemic", "duration_min": 45, "duration_estimated": false,
-               "rules_explanation_min": 10, "group_score": 7.5, "players_satisfied": ["Giao"], "owned_by": [],
+               "rules_explanation_min": 10, "group_score": 7.5, "player_scores": {"Giao": 8, "Luc": 7},
+               "players_satisfied": ["Giao", "Luc"], "owned_by": [],
                "bgg_url": "https://boardgamegeek.com/boardgame/30549", "buy_url": null,
                "mode": "cooperative", "types": ["strategy"], "themes": ["science_fiction"],
                "thumbnail": "https://…", "pitch": "Phrase de présentation écrite par l'IA"}],
@@ -157,7 +158,7 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
   }],
   "rejected_requests": [{"nickname": "…", "message": "…"}],
   "player_profiles": ["profil fusionné de chaque joueur, affiché replié"],
-  "metrics": {"invented_tags_count": 0, "invented_texts_count": 0, "ai_parse_ok": true,
+  "metrics": {"invented_tags_count": 0, "tags_ai_skipped": false, "invented_texts_count": 0, "ai_parse_ok": true,
               "duplicates_removed_count": 0, "games_without_pitch": [],
               "ai_cost": {"currency": "USD", "prices_checked_on": "2026-12-14", "total_usd": 0.0034,
                           "input_tokens": 13700, "output_tokens": 2200,
@@ -169,6 +170,10 @@ DATABASE_URL=... python manage.py loaddata archive.json                    # ver
 - `metrics.ai_cost` (facultatif) : coût IA de la préparation, calculé en Python dans n8n à partir des tokens
   renvoyés par chaque appel (un par joueur au nœud 2a, puis embedding, tags, explications). Affiché dans le
   détail d'une soirée archivée ; les anciennes soirées sans ce champ n'affichent rien.
+- `player_scores` : note de chaque joueur pour ce jeu (0 à 10, grille du nœud 6a), affichée sur la carte du jeu ;
+  `group_score` = moyenne ; `players_satisfied` = joueurs à 7 ou plus. Les anciennes réponses sans `player_scores`
+  affichent seulement « contents : … ».
+- `metrics.tags_ai_skipped` : vrai quand personne n'a écrit de note (organisateur ni joueurs) ; l'appel IA 5a est alors sauté.
 - Jusqu'à 3 propositions : « Le meilleur pour tout le groupe », « Chacun son coup de cœur »,
   « Avec les jeux de la table » (seulement si un joueur possède un jeu).
 - Le planning (heures, durées, pause) est calculé en Python dans le workflow ; la page ne fait qu'afficher.

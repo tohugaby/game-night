@@ -71,10 +71,15 @@ const players = synthese.players.map(player => ({
   games_to_avoid: (player.games_to_avoid || []).map(game => game.name),
 }));
 
-// 5. Un seul élément en sortie = le dossier de l'IA
+// 5. Y a-t-il au moins une note à traduire en tags ? Sinon, l'aiguillage 4d saute l'appel IA 5a (temps et coût en moins)
+const hasText = (text) => typeof text === 'string' && text.trim() !== '';
+const hasNotes = hasText(synthese.party.organizer_note) || players.some(player => hasText(player.personal_note));
+
+// 6. Un seul élément en sortie = le dossier de l'IA
 return [{ json: {
   party_id: synthese.party.party_id,
   organizer_note: synthese.party.organizer_note || null,
+  has_notes: hasNotes,                                                       // lu par l'aiguillage 4d : faux = aucune note, 5a est sauté
   start_time: synthese.party.start_time,                                     // heure de début (« 21:00 »), pour le planning 6b
   end_time: synthese.party.end_time,                                         // heure de fin (peut être après minuit)
   total_duration_min: synthese.total_duration_min,

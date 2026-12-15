@@ -5,6 +5,12 @@ Les jeux ci-dessous servent à tester l'affichage, ce ne sont pas des recommanda
 """
 
 
+def scored(player_scores: dict) -> dict:
+    """Notes par joueur + note du groupe (moyenne), comme le nœud 6a du workflow."""
+    return {"player_scores": player_scores,
+            "group_score": round(sum(player_scores.values()) / len(player_scores), 2)}
+
+
 def mock_response(request: dict) -> dict:
     names = [p["nickname"] for p in request.get("players", [])] or ["Joueur 1"]
     return {
@@ -26,6 +32,8 @@ def mock_response(request: dict) -> dict:
                         "themes": ["science_fiction"],
                         "duration_min": 90,
                         "rules_explanation_min": 15,
+                        # Note de chaque joueur (0 à 10), affichée en pastilles sur la carte du jeu ; groupe = moyenne.
+                        **scored({name: (8 if index < 2 else 5) for index, name in enumerate(names)}),
                         "players_satisfied": names[:2],
                         "bgg_url": "https://boardgamegeek.com/boardgame/18",
                         "buy_url": None,
@@ -39,6 +47,7 @@ def mock_response(request: dict) -> dict:
                         "themes": [],
                         "duration_min": 45,
                         "rules_explanation_min": 10,
+                        **scored({name: (7 + index % 2) for index, name in enumerate(names)}),
                         "players_satisfied": names,
                         "bgg_url": "https://boardgamegeek.com/boardgame/30549",
                         "buy_url": None,
@@ -64,6 +73,7 @@ def mock_response(request: dict) -> dict:
                         "themes": ["fantasy", "dragons_inconnus"],  # valeur hors vocabulaire : ignorée à l'affichage
                         "duration_min": 150,
                         "rules_explanation_min": 20,
+                        **scored({name: (9 if index == len(names) - 1 else 4) for index, name in enumerate(names)}),
                         "players_satisfied": names[-1:],
                         "bgg_url": None,
                         "buy_url": None,

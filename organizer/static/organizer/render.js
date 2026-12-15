@@ -45,6 +45,23 @@ window.SoireeRender = (function () {
   const icon = (field, value) => (ICONS[field] || {})[value] || "";
   const withIcon = (field, value) => (icon(field, value) ? icon(field, value) + " " : "") + GAME_LABELS[field][value];
 
+  // Note de chaque joueur pour ce jeu (0 à 10, calculée en Python par le nœud 6a) : une pastille par joueur,
+  // mise en avant pour les joueurs contents (liste players_satisfied, seuil fixé dans n8n). Rien si la réponse n'a pas de notes.
+  const decimal = (value) => String(Math.round(value * 10) / 10).replace(".", ",");
+  function renderScores(g) {
+    const scores = (g.player_scores && typeof g.player_scores === "object")
+      ? Object.entries(g.player_scores).filter(([, value]) => typeof value === "number") : [];
+    if (!scores.length) return null;
+    const happy = new Set(g.players_satisfied || []);
+    const group = typeof g.group_score === "number" ? " · groupe " + decimal(g.group_score) : "";
+    return el("div", { class: "scores" },
+      el("div", { class: "scores-title" }, "Notes sur 10" + group),
+      el("ul", { class: "score-list" }, scores.map(([nickname, value]) =>
+        el("li", { class: "score" + (happy.has(nickname) ? " happy" : ""),
+                   title: nickname + " : " + decimal(value) + "/10" + (happy.has(nickname) ? " (content)" : "") },
+          el("span", { class: "score-name" }, nickname),
+          el("b", { class: "score-value" }, decimal(value))))));
+  }
   // Un jeu proposé = une carte à jouer :
   //   ruban et cadre à la couleur du mode ; illustration et police du titre selon l'univers principal
   //   (le 1er univers connu de la liste) ; emblèmes ronds pour les univers ; types en légende.
@@ -56,7 +73,9 @@ window.SoireeRender = (function () {
     const meta = [];
     if (g.duration_min) meta.push(g.duration_min + " min de jeu");
     if (g.rules_explanation_min) meta.push(g.rules_explanation_min + " min de règles");
-    if (g.players_satisfied && g.players_satisfied.length) meta.push("contente : " + g.players_satisfied.join(", "));
+    const scores = renderScores(g);
+    // Anciennes réponses sans notes par joueur : on garde la liste des joueurs contents en texte.
+    if (!scores && g.players_satisfied && g.players_satisfied.length) meta.push("contente : " + g.players_satisfied.join(", "));
     const links = [g.bgg_url && safeLink(g.bgg_url, "Fiche BGG"), g.buy_url && safeLink(g.buy_url, "Acheter")].filter(Boolean);
     const linkSpan = el("span", { class: "meta links" });
     links.forEach((l, i) => { if (i) linkSpan.append(" · "); linkSpan.append(l); });
@@ -73,6 +92,7 @@ window.SoireeRender = (function () {
         types.length ? el("div", { class: "type-names" }, types.map((t) => withIcon("types", t)).join("  ·  ")) : null,
         // Phrase de présentation écrite par l'IA (nœud 6e-2) à partir de la description du jeu.
         g.pitch ? el("p", { class: "pitch" }, g.pitch) : null,
+        scores,
         meta.length ? el("div", { class: "meta" }, meta.join(" · ")) : null,
         links.length ? linkSpan : null));
   }
