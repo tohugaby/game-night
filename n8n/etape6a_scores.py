@@ -64,7 +64,7 @@ def player_score(player, game):
         score += 1
     return max(0, min(10, score))
 
-# 3. Score de groupe = moyenne ; le joueur le moins content sert à départager
+# 3. Score de groupe = moyenne ; à égalité : le joueur le moins content, puis la similarité RAG
 scored = []
 for game in unique_games:
     scores = {player["nickname"]: player_score(player, game) for player in players}
@@ -75,7 +75,18 @@ for game in unique_games:
         min_player_score=min(values),
         organizer_matches=matched(organizer_tags, game_tags(game)),       # pour expliquer la note pendant la démo
     ))
-scored.sort(key=lambda game: (-game["group_score"], -game["min_player_score"], -(game.get("bgg_rating") or 0)))
+
+def closeness(game):
+    """Similarité RAG (3c) : proximité entre la description du jeu et les envies du groupe (vecteurs, 0 à 1).
+    Sert seulement à départager deux jeux de même note : le plus proche des envies passe devant, pas le plus connu.
+    Un jeu cité hors recherche n'a pas de similarité : à égalité, il passe après les jeux trouvés par la recherche."""
+    similarity = game.get("similarity")
+    if similarity is None:
+        return (1, 0)
+    return (0, -similarity)
+
+scored.sort(key=lambda game: (-game["group_score"], -game["min_player_score"], closeness(game),
+                              -(game.get("bgg_rating") or 0)))     # note BGG : dernier recours (deux jeux cités sans similarité)
 
 dossier["candidates"] = scored
 dossier["duplicates_removed"] = duplicates_removed
