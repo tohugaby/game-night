@@ -24,7 +24,7 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 | 4d. Des notes à traduire ? | If (`has_notes` est vrai) | – | Vrai : 5a ; faux (aucune note organisateur ni joueur) : directement 5b, sans appel IA |
 | 5a. IA : notes en tags | OpenAI, JSON Object, On Error = Continue | `etape5a_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
 | 5b. Contrôle anti-invention | Code JS, All Items | `etape5b_controle.js` | Jette les tags et pseudos inventés, les compte ; sans note, tags vides et `ai_check.ai_skipped` |
-| 6a. Calcul des scores | Code Python natif, All Items | `etape6a_scores.py` | Doublons d'édition, grille de notation, classement |
+| 6a. Calcul des scores | Code Python natif, All Items | `etape6a_scores.py` | Doublons d'édition, grille de notation, classement (égalité : joueur le moins content, puis `similarity` de 3c ; note BGG en dernier recours) |
 | 6b. Planning de la soirée | Code Python natif, All Items | `etape6b_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` ; si aucune proposition, `message` (quoi assouplir) |
 | 7a. Descriptions des jeux retenus | Postgres | `etape7a_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes, thumbnail |
 | 8a. IA : explications | OpenAI, JSON Object, On Error = Continue | `etape8a_prompt_explications.txt` | Phrases en français à partir des descriptions |

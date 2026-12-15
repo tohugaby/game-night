@@ -112,7 +112,24 @@ class DoublonsEtClassementTest(unittest.TestCase):
         self.assertEqual([g["bgg_id"] for g in result["candidates"]], [2, 1])
         self.assertEqual(result["candidates"][1]["min_player_score"], 5)
 
-    def test_puis_par_note_bgg(self):
+    def test_puis_par_similarite_et_pas_par_popularite(self):
+        games = [game(1, "Tres connu, loin des envies", bgg_rating=8.5, similarity=0.41),
+                 game(2, "Moins connu, proche des envies", bgg_rating=6.1, similarity=0.58)]
+        result = scores(games, [player("Tom")])
+        self.assertEqual([g["bgg_id"] for g in result["candidates"]], [2, 1])
+
+    def test_similarite_ne_change_pas_la_grille(self):
+        games = [game(1, "Coop", mode="cooperative", similarity=0.30), game(2, "Proche", similarity=0.90)]
+        result = scores(games, [player("Tom", preferred_mode="cooperative")])
+        self.assertEqual([g["bgg_id"] for g in result["candidates"]], [1, 2])   # 7 contre 5 : la grille passe avant
+        self.assertEqual(score_of(result, 2, "Tom"), 5)
+
+    def test_jeu_cite_sans_similarite_passe_apres_a_egalite(self):
+        games = [game(1, "Cite hors recherche", bgg_rating=9.0), game(2, "Trouve par la recherche", similarity=0.35)]
+        result = scores(games, [player("Tom")])
+        self.assertEqual([g["bgg_id"] for g in result["candidates"]], [2, 1])
+
+    def test_sans_similarite_puis_par_note_bgg(self):
         result = scores([game(1, "Moins bien note", bgg_rating=6.1), game(2, "Mieux note", bgg_rating=8.5)],
                         [player("Tom")])
         self.assertEqual([g["bgg_id"] for g in result["candidates"]], [2, 1])

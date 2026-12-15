@@ -61,7 +61,7 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 
 ```
 ## ⑥ Scores et planning en Python
-Grille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe, doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).
+Grille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne du groupe (égalité : le joueur le moins content, puis le jeu le plus proche des envies, et non le plus connu), doublons d'édition retirés. Puis jusqu'à 3 propositions avec **horaires calculés** (règles, transitions, pause).
 ```
 
 ## ⑦ Descriptions des jeux retenus
