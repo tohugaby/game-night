@@ -75,6 +75,15 @@ Limite : le prompt est corrigé et mesuré sur les mêmes 66 textes ; le gain me
 
 Environ 1 à 2 minutes par passage (66 appels). Chaque passage écrit un fichier dans `extraction/resultats/` avec les métriques et le détail des profils faux. Ce dossier est ignoré par git (`.gitignore`) : les résultats restent sur le poste de chacun, et les chiffres utiles sont recopiés dans ce README.
 
+**Page « Fiabilité » du site (réservée à l'équipe connectée, `/fiabilite/`)** : courbe des profils entièrement justes mesure après mesure, avec la référence humaine (89 %), et tableau par champ. Les fichiers de `extraction/resultats/` restant en local, on les charge dans la base du site :
+
+```bash
+python manage.py importer_mesures                       # tout le dossier extraction/resultats/
+python manage.py importer_mesures eval/extraction/resultats/2026-12-15_0137_t0.2.json --label "v2" --note "prompt actuel"
+```
+
+Sans `--label`, une mesure reçoit un libellé provisoire (date, température), à changer en relançant avec `--label` ou dans l'admin Django. Réimporter un fichier garde son libellé. Une mesure d'avant le 14 déc. est marquée « ancienne vérité terrain » (point creux sur la courbe) ; `--ground-truth merged|old` force le choix. La référence humaine vient de `fusion_rapport.md` (`organizer/evaluation.py`, à mettre à jour si les annotations sont refusionnées).
+
 **Métriques**
 
 | Métrique | Champs | Sens |

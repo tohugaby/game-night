@@ -14,4 +14,5 @@ urlpatterns = [
     path("archive/", views.archive, name="archive"),
     path("archive/<int:pk>/", views.archive_detail, name="archive_detail"),
     path("archive/<int:pk>/cancel/", views.archive_cancel, name="archive_cancel"),
+    path("fiabilite/", views.reliability, name="reliability"),
 ]
