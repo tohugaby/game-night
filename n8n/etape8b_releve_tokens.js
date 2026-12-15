@@ -14,6 +14,8 @@ const players = $('1d. Ajout du vocabulaire').all();                            
 const calls = $('2a. IA : profil depuis le texte').all()
   .map((item, index) => readUsage('2a. IA : profil depuis le texte', item, players[index]?.json.nickname ?? null));
 calls.push(readUsage('3b. Embedding des envies', $('3b. Embedding des envies').first(), null));
-calls.push(readUsage('5a. IA : notes en tags', $('5a. IA : notes en tags').first(), null));
+if ($('5a. IA : notes en tags').isExecuted) {                            // 5a est sauté (aiguillage 4d) quand personne n'a écrit de note
+  calls.push(readUsage('5a. IA : notes en tags', $('5a. IA : notes en tags').first(), null));
+}
 calls.push(readUsage('8a. IA : explications', $input.first(), null));    // l'entrée directe = réponse de 8a
 return [{ json: { calls } }];

@@ -108,6 +108,7 @@ def game_card(game):
         "duration_estimated": not (game.get("max_duration_min") or game.get("min_duration_min")),
         "rules_explanation_min": rules_min(game),
         "group_score": game["group_score"],
+        "player_scores": {player["nickname"]: game["player_scores"][player["nickname"]] for player in players},  # note de chaque joueur (0 à 10), ordre des joueurs
         "players_satisfied": [name for name, score in game["player_scores"].items() if score >= SATISFIED_FROM],
         "owned_by": [cite["player"] for cite in game["cited_by"] if cite["list"] == "owned_games"],
         "bgg_url": "https://boardgamegeek.com/boardgame/" + str(game["bgg_id"]),

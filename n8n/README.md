@@ -20,14 +20,15 @@ Après une modification dans n8n : réexporter (⋯ → Download), remplacer `wo
 | 3e. Réponse aucun jeu | Code JS, All Items | `etape3e_aucun_jeu.js` | Réponse sans proposition (`status: no_result`) + message avec les filtres à assouplir, envoyée par 8e puis enregistrée par 9a |
 | 4a. Regroupement des candidats | Aggregate (champ `candidates`) | – | Un seul élément avec tous les candidats |
 | 4b. Détails des jeux | Postgres | `etape4b_details_jeux.sql` | Catégories, mécaniques et `blocked_by` des candidats et des jeux cités |
-| 4c. Préparation du dossier IA | Code JS, All Items | `etape4c_dossier_ia.js` | Candidats + jeux cités jouables, refusés, inconnus ; `bgg_tags` |
+| 4c. Préparation du dossier IA | Code JS, All Items | `etape4c_dossier_ia.js` | Candidats + jeux cités jouables, refusés, inconnus ; `bgg_tags` ; `has_notes` |
+| 4d. Des notes à traduire ? | If (`has_notes` est vrai) | – | Vrai : 5a ; faux (aucune note organisateur ni joueur) : directement 5b, sans appel IA |
 | 5a. IA : notes en tags | OpenAI, JSON Object, On Error = Continue | `etape5a_prompt_tags.txt` | Traduit les notes (organisateur, joueurs) en tags BGG |
-| 5b. Contrôle anti-invention | Code JS, All Items | `etape5b_controle.js` | Jette les tags et pseudos inventés, les compte |
+| 5b. Contrôle anti-invention | Code JS, All Items | `etape5b_controle.js` | Jette les tags et pseudos inventés, les compte ; sans note, tags vides et `ai_check.ai_skipped` |
 | 6a. Calcul des scores | Code Python natif, All Items | `etape6a_scores.py` | Doublons d'édition, grille de notation, classement |
 | 6b. Planning de la soirée | Code Python natif, All Items | `etape6b_planning.py` | Jusqu'à 3 propositions avec horaires, `rejected_requests` ; si aucune proposition, `message` (quoi assouplir) |
 | 7a. Descriptions des jeux retenus | Postgres | `etape7a_descriptions.sql` | Descriptions BGG (documents du RAG) + mode, types, themes, thumbnail |
 | 8a. IA : explications | OpenAI, JSON Object, On Error = Continue | `etape8a_prompt_explications.txt` | Phrases en français à partir des descriptions |
-| 8b. Relevé des tokens | Code JS, All Items, On Error = Continue | `etape8b_releve_tokens.js` | Tokens de chaque appel IA (2a, 3b, 5a, 8a) |
+| 8b. Relevé des tokens | Code JS, All Items, On Error = Continue | `etape8b_releve_tokens.js` | Tokens de chaque appel IA (2a, 3b, 5a s'il a tourné, 8a) |
 | 8c. Calcul du coût IA | Code Python natif, All Items, On Error = Continue | `etape8c_cout_ia.py` | Grille de prix OpenAI, coût par appel et total |
 | 8d. Assemblage de la réponse | Code JS, All Items | `etape8d_reponse.js` | Format du site + `metrics` (dont `ai_cost`) |
 | 8e. Réponse au site | Respond to Webhook (First Incoming Item) | – | Renvoie la réponse au site |

@@ -1,10 +1,14 @@
 // Nœud « 5b. Contrôle anti-invention » (Code, JavaScript, Run Once for All Items)
 // But : lire la réponse de l'IA (5a) et ne garder que des tags qui existent vraiment chez les candidats,
 //       et des pseudos qui existent vraiment. L'IA ne peut donc rien ajouter : ni jeu, ni tag, ni joueur.
+//       Deux entrées possibles : la réponse de 5a, ou directement le dossier 4c quand l'aiguillage 4d a sauté l'IA (aucune note).
 
 // 1. Lire le dossier (plomberie n8n) et la réponse de l'IA
 const dossier = $('4c. Préparation du dossier IA').first().json;
-let answer = $input.first().json.output?.[0]?.content?.[0]?.text;           // objet si « JSON Object » est activé
+const aiSkipped = dossier.has_notes === false;                              // aucune note : 5a n'a pas tourné, rien à traduire
+let answer = aiSkipped
+  ? { organizer_note_tags: [], personal_note_tags: {} }                     // réponse vide, sans appel IA
+  : $input.first().json.output?.[0]?.content?.[0]?.text;                     // objet si « JSON Object » est activé
 if (typeof answer === 'string') {                                           // sécurité : texte, avec ou sans balises ```json
   try { answer = JSON.parse(answer.replace(/```(json)?/g, '').trim()); } catch (error) { answer = null; }
 }
@@ -28,6 +32,7 @@ return [{ json: {
   organizer_note_tags: keepAllowed(answer?.organizer_note_tags),
   personal_note_tags: personalTags,
   ai_check: {
+    ai_skipped: aiSkipped,                                                  // vrai : aucune note, l'appel IA 5a a été sauté
     ai_parse_ok: answer != null,                                            // != (et pas !==) : faux pour null ET pour undefined (IA en erreur)
     invented_tags: [...inventedTags],
     invented_tags_count: inventedTags.size,                                 // métrique d'évaluation : nombre d'inventions jetées

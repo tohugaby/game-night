@@ -49,7 +49,7 @@ Derrière, un seul workflow n8n, en neuf blocs.
 ## 3. Le résultat sur le site (environ 1 min 05)
 
 **[Retour au site, page du résultat]**
-Voilà notre soirée : jusqu'à trois propositions, avec le planning. Sur chaque jeu, une phrase de présentation et les joueurs qu'il va contenter.
+Voilà notre soirée : jusqu'à trois propositions, avec le planning. Sur chaque jeu, une phrase de présentation et la note sur 10 de chaque joueur, en couleur pour ceux qu'il va contenter.
 
 **[Bloc « Demandes écartées »]**
 Quand un jeu demandé est refusé, on dit pourquoi : trop complexe pour le groupe, trop long, ou pas adapté à l'âge.

@@ -98,6 +98,7 @@ class PropositionsTest(unittest.TestCase):
         result = planning([game(1, "A", tom=8, luc=4)])
         proposal = result["proposals"][0]
         self.assertEqual(proposal["games"][0]["players_satisfied"], ["Tom"])
+        self.assertEqual(proposal["games"][0]["player_scores"], {"Tom": 8, "Luc": 4})  # note de chaque joueur, pour les cartes du site
         self.assertEqual(proposal["players_without_favorite"], ["Luc"])
 
     def test_aucun_jeu(self):

@@ -52,6 +52,7 @@ return [{ json: {
   player_profiles: synthese.players,                                        // profils compris par l'IA, affichés repliés sur le site
   metrics: {                                                                // compteurs pour l'évaluation (enregistrés en base ensuite)
     invented_tags_count: planning.ai_check?.invented_tags_count ?? null,
+    tags_ai_skipped: Boolean(planning.ai_check?.ai_skipped),                // vrai : aucune note, l'appel IA 5a a été sauté (4d)
     invented_texts_count: inventedCount,
     ai_parse_ok: Boolean(planning.ai_check?.ai_parse_ok) && answer != null,   // != : faux pour null ET pour undefined (IA en erreur)
     duplicates_removed_count: planning.duplicates_removed.length,

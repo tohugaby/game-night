@@ -200,6 +200,16 @@ button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 .game-card .pitch { margin: 0; font-style: italic; }
 .game-card .meta { font-size: .85rem; }
 .game-card .card-body > .meta:first-of-type { margin-top: auto; }
+/* Notes par joueur : une pastille par joueur, en couleur pour les joueurs contents (7/10 ou plus). */
+.game-card .scores { margin-top: auto; }
+.game-card .scores + .meta { margin-top: 0; }
+.game-card .scores-title { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+.game-card .score-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.game-card .score { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; padding: 1px 3px 1px 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.game-card .score-value { min-width: 1.6em; text-align: center; padding: 0 4px; border-radius: 999px; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.game-card .score.happy { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.game-card .score.happy .score-value { background: var(--green); color: #fff; }
 /* Univers : fond de l'illustration, couleur et police du titre, couleurs de l'emblème. */
 .th-none            { --th-bg: linear-gradient(135deg, #5b3a21, #8a6440); --th-ink: #fbf0d6; --th-font: var(--font-title); --th-soft: #f3e6cc; --th-dark: #6b4c22; }
 .th-fantasy         { --th-bg: linear-gradient(135deg, #3b1f5e, #7a4a9e); --th-ink: #f3d98a; --th-font: "Cinzel Decorative", serif; --th-soft: #e9dcf5; --th-dark: #4b2a72; }

@@ -135,6 +135,11 @@
 .theme-jdr .game-card { border-radius: 10px; background: #fffaf0; }
 .theme-jdr .game-card .ribbon { color: #f6e7c1; }
 .theme-jdr .game-card .type-names { color: var(--leather); }
+.theme-jdr .game-card .scores-title { font-family: var(--font-title); color: var(--leather); }
+.theme-jdr .game-card .score { border-color: rgba(107, 76, 34, .35); background: rgba(184, 137, 45, .1); }
+.theme-jdr .game-card .score-value { background: rgba(107, 76, 34, .18); }
+.theme-jdr .game-card .score.happy { border-color: var(--gold); background: rgba(184, 137, 45, .22); }
+.theme-jdr .game-card .score.happy .score-value { background: var(--accent); color: #fbeacc; }
 .theme-jdr table.schedule td { background: rgba(184, 137, 45, .12); }
 .theme-jdr table.schedule td:first-child { color: var(--accent); font-family: var(--font-title); border-radius: 3px 0 0 3px; }
 .theme-jdr table.schedule td:last-child { border-radius: 0 3px 3px 0; }

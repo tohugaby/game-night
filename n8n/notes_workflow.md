@@ -39,7 +39,7 @@ Le site Django envoie la soirée en JSON. On lit la liste des valeurs autorisée
 ```
 
 ## ④ Candidats : jeux trouvés + jeux cités
-*Position (0, 838), taille 780 × 338*
+*Position (0, 838), taille 780 × 478*
 
 ```
 ## ④ Candidats : jeux trouvés + jeux cités
@@ -47,16 +47,17 @@ On réunit les jeux trouvés + les jeux **cités** par les joueurs (à rejouer, 
 ```
 
 ## ⑤ Notes traduites en tags + anti-invention
-*Position (820, 838), taille 540 × 338*
+*Position (820, 838), taille 540 × 478*
 
 ```
 ## ⑤ Notes traduites en tags + anti-invention
 **IA** : traduit seulement les notes (organisateur, joueurs) en **tags BGG** pris dans une liste fermée.
+**Aucune note ?** 4d saute l'IA : pas d'appel, pas de coût.
 **Contrôle** : jette tout tag ou pseudo inventé et le compte (anti-invention).
 ```
 
 ## ⑥ Scores et planning en Python
-*Position (1400, 838), taille 1260 × 338*
+*Position (1400, 838), taille 1260 × 478*
 
 ```
 ## ⑥ Scores et planning en Python
@@ -64,7 +65,7 @@ Grille de score par joueur (base 5, bonus mode/thème/tags/jeux cités), moyenne
 ```
 
 ## ⑦ Descriptions des jeux retenus
-*Position (0, 1276), taille 400 × 294*
+*Position (0, 1416), taille 400 × 294*
 
 ```
 ## ⑦ Descriptions des jeux retenus
@@ -72,7 +73,7 @@ Lit dans la base la description des jeux retenus, en **un seul** élément (json
 ```
 
 ## ⑧ Textes IA, coût IA et réponse au site
-*Position (440, 1276), taille 1260 × 294*
+*Position (440, 1416), taille 1260 × 294*
 
 ```
 ## ⑧ Textes IA, coût IA et réponse au site
@@ -80,7 +81,7 @@ Lit dans la base la description des jeux retenus, en **un seul** élément (json
 ```
 
 ## ⑨ Enregistrement en base
-*Position (1740, 1276), taille 920 × 294*
+*Position (1740, 1416), taille 920 × 294*
 
 ```
 ## ⑨ Enregistrement en base
