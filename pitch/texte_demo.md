@@ -1,7 +1,13 @@
 # Démo : texte à lire par Tom (moins de 3 minutes)
 
-Mis à jour le 14 déc. 2026. À mettre à jour à chaque changement du site ou du workflow qui touche ce texte.
+Mis à jour le 15 déc. 2026. À mettre à jour à chaque changement du site ou du workflow qui touche ce texte.
 Entre crochets : ce qu'on fait à l'écran. Le reste se lit tel quel.
+
+Avant la démo : lancer une soirée une fois sur le navigateur de la démo et cliquer « Autoriser » pour les notifications
+(sinon le navigateur pose la question en pleine démo). La notification « Votre soirée est prête » s'affichera alors
+pendant la partie 2, sur l'onglet n8n : c'est le signal pour passer à la partie 3.
+Être connecté (compte de l'équipe) et avoir chargé les mesures : `python manage.py importer_mesures`, puis un `--label` par fichier
+(« Prompt d'origine », « v1 », « v2 »…), pour que la page Fiabilité montre la courbe.
 
 Déroulé : on lance la soirée sur le site, on présente le workflow n8n pendant la préparation,
 puis on revient au site pour le résultat. Si le résultat arrive avant la fin du workflow, finir
@@ -19,7 +25,7 @@ Ce bouton remplit le formulaire avec notre soirée, à nous quatre.
 Un onglet par joueur : un pseudo, un âge, et des envies écrites comme on parle. Le reste est facultatif.
 
 **[Clic sur « Préparer la soirée »]**
-On lance. Les dés roulent, et une pastille nous préviendra quand c'est prêt. En attendant, regardons ce qui se passe.
+On lance. Les dés roulent, et le site nous préviendra quand c'est prêt, même depuis un autre onglet. En attendant, regardons ce qui se passe.
 
 ## 2. Pendant la préparation : le workflow n8n (environ 1 min 10)
 
@@ -46,7 +52,7 @@ Derrière, un seul workflow n8n, en neuf blocs.
 
 **[Sortie d'erreur]** Si une étape importante échoue, le site affiche l'erreur tout de suite.
 
-## 3. Le résultat sur le site (environ 1 min 05)
+## 3. Le résultat sur le site (environ 1 min 15)
 
 **[Retour au site, page du résultat]**
 Voilà notre soirée : jusqu'à trois propositions, avec le planning. Sur chaque jeu, une phrase de présentation et la note sur 10 de chaque joueur, en couleur pour ceux qu'il va contenter.
@@ -60,11 +66,11 @@ Pour chaque joueur, son texte, et ce que l'IA en a tiré. Tout est vérifiable.
 **[Face au public]**
 Deux garde-fous : l'IA ne choisit que dans une liste fermée de valeurs, et tout ce qu'elle écrit sur un jeu inconnu est jeté.
 
-**[Archive → détail de la soirée]**
-Pour l'équipe, chaque soirée est archivée, avec son coût IA étape par étape : environ deux millièmes de dollar pour quatre joueurs.
+**[Archive → détail de la soirée, pointer « Relancer cette demande »]**
+Pour l'équipe, chaque soirée est archivée, avec son coût IA : environ deux millièmes de dollar pour quatre joueurs. Et on peut la relancer à l'identique.
 
-**[Bouton « Relancer cette demande »]**
-Et on peut relancer une soirée : le formulaire se remplit à l'identique.
+**[Menu « Fiabilité »]**
+Et on mesure l'IA au lieu de la croire : sur 66 textes annotés à la main, les profils compris sans erreur sont passés de 58 à 78 %. La ligne pointillée, c'est nous, les humains : 89 %.
 
 **[Face au public]**
 Chaque modification est vérifiée par des tests automatiques. En résumé : l'IA comprend, le code décide.
