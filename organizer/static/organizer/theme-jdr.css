@@ -212,3 +212,5 @@
 .theme-jdr svg.chart { font-family: "EB Garamond", Georgia, serif; font-size: 14px; }
 .theme-jdr svg.chart .value, .theme-jdr svg.chart .axis.label { font-family: var(--font-title); }
 .theme-jdr table.measures thead th { font-family: var(--font-title); }
+.theme-jdr .info-text { font-family: "EB Garamond", Georgia, serif; font-size: .85rem; }
+.theme-jdr .info-btn { border-radius: 50%; font-family: Georgia, "Times New Roman", serif; text-transform: none; }

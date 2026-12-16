@@ -16,7 +16,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from .demo_scenarios import scenarios_for_page
-from .evaluation import chart, table_rows
+from .evaluation import HUMAN_HELP, MEASURE_HELP, SETTINGS_HELP, chart, table_rows
 from .models import ExtractionMeasure, PartyRequest
 from .services import GAME_LISTS, WorkflowError, build_workflow_request, call_workflow
 from .vocabulary import game_labels, get_vocabulary, search_games
@@ -329,4 +329,5 @@ def reliability(request):
         "chart": chart(measures) if measures else None,
         "rows": table_rows(measures),
         "has_old": any(m.ground_truth == "old" for m in measures),
+        "measure_help": MEASURE_HELP, "human_help": HUMAN_HELP, "settings_help": SETTINGS_HELP,
     })

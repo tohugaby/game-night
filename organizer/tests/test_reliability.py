@@ -80,3 +80,15 @@ class ReliabilityPageTests(TestCase):
         self.assertContains(response, "75,8 % à 78,8 %")  # écart entre les passages, dans l'infobulle
         self.assertContains(response, "Annotateurs humains : 89 %")
         self.assertContains(response, "Univers (F1)")
+
+
+class ReliabilityHelpTests(TestCase):
+    def test_each_label_has_an_explanation(self):
+        self.client.force_login(User.objects.create_user("tom"))
+        folder = tempfile.mkdtemp()
+        result_file(folder, "2026-12-15_0251_t0.2.json", 0.773)
+        call_command("import_measurements", folder, stdout=StringIO())
+        response = self.client.get(reverse("organizer:reliability"))
+        # 10 lignes de métriques + réglages + en-têtes « Champ » et « Humains »
+        self.assertContains(response, 'role="tooltip"', count=13)
+        self.assertContains(response, "Champs remplis par l&#x27;IA alors que le texte n&#x27;en disait rien")
