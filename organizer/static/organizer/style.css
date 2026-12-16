@@ -468,3 +468,15 @@ table.measures thead th .meta { display: block; font-weight: 400; font-size: .78
 table.measures tr.main td, table.measures tr.main th { font-weight: 700; }
 table.measures tr.settings td { color: var(--muted); font-size: .8rem; }
 table.measures .human-col { color: var(--green); border-left: 2px dashed var(--border); }
+/* Explications des libellés du tableau Fiabilité : bouton « i » + infobulle. */
+table.measures th[scope="row"] { white-space: normal; }
+.info-tip { position: relative; display: inline-block; margin-left: 6px; vertical-align: 1px; }
+.info-btn { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; font: 700 11px/1 Georgia, "Times New Roman", serif; cursor: help; }
+.info-btn:hover { background: transparent; }
+.info-btn:hover, .info-btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+.info-text { position: absolute; left: -8px; top: calc(100% + 8px); z-index: 20; width: min(280px, 62vw); padding: 8px 10px; border-radius: 8px;
+  background: var(--ink); color: var(--card); font-size: .8rem; font-weight: 400; line-height: 1.35; text-align: left; white-space: normal;
+  font-family: inherit; text-transform: none; letter-spacing: 0; box-shadow: var(--shadow); visibility: hidden; opacity: 0; transition: opacity .12s; }
+.info-tip:hover .info-text, .info-btn:focus + .info-text { visibility: visible; opacity: 1; }
+.human-col .info-text { left: auto; right: -8px; }

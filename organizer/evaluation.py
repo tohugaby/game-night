@@ -14,19 +14,36 @@ from django.utils import timezone
 # contre l'annotation d'un seul membre, elle n'est donc pas tout à fait comparable.
 MERGED_GROUND_TRUTH_SINCE = datetime(2026, 12, 14)
 
-# Lignes du tableau : (clé dans metrics, sous-clé, libellé, type d'affichage).
+# Lignes du tableau : (clé dans metrics, sous-clé, libellé, type d'affichage, explication affichée).
+F1_HELP = "F1 : équilibre entre ce que l'IA trouve et ce qu'elle ajoute à tort (100 % = liste parfaite)."
 FIELD_ROWS = [
-    ("profiles_fully_correct", None, "Profils entièrement justes", "pct"),
-    ("preferred_mode", "accuracy", "Mode de jeu (exactitude)", "pct"),
-    ("complexity", "accuracy", "Complexité (exactitude)", "pct"),
-    ("luck", "accuracy", "Hasard (exactitude)", "pct"),
-    ("max_game_duration_min", "accuracy", "Durée max (exactitude)", "pct"),
-    ("preferred_types", "f1", "Types de jeux (F1)", "pct"),
-    ("preferred_themes", "f1", "Univers (F1)", "pct"),
-    ("all_games", "f1", "Jeux cités (F1)", "pct"),
-    ("guessed", None, "Valeurs devinées par passage", "count"),
-    ("json_invalid", None, "JSON invalides", "count"),
+    ("profiles_fully_correct", None, "Profils entièrement justes", "pct",
+     "Part des 66 joueurs dont l'IA a rempli tout le profil sans aucune erreur."),
+    ("preferred_mode", "accuracy", "Mode de jeu (exactitude)", "pct",
+     "Compétitif, coopératif ou mixte : part des joueurs où l'IA donne la bonne valeur, "
+     "ou ne met rien quand le texte n'en parle pas."),
+    ("complexity", "accuracy", "Complexité (exactitude)", "pct",
+     "Poids des règles (simple, moyen, lourd) : part des joueurs où la valeur est exacte."),
+    ("luck", "accuracy", "Hasard (exactitude)", "pct",
+     "Peu, moyen ou beaucoup de hasard : part des joueurs où la valeur est exacte."),
+    ("max_game_duration_min", "accuracy", "Durée max (exactitude)", "pct",
+     "Durée maximale d'un jeu en minutes (« rapide » = 30) : part des joueurs où elle est exacte."),
+    ("preferred_types", "f1", "Types de jeux (F1)", "pct",
+     "Genres demandés (stratégie, ambiance, famille…). " + F1_HELP),
+    ("preferred_themes", "f1", "Univers (F1)", "pct",
+     "Thèmes demandés (horreur, fantasy, nature…). " + F1_HELP),
+    ("all_games", "f1", "Jeux cités (F1)", "pct",
+     "Jeux nommés par les joueurs, rangés dans la bonne liste (à rejouer, à essayer, à éviter, possédés). " + F1_HELP),
+    ("guessed", None, "Valeurs devinées par passage", "count",
+     "Champs remplis par l'IA alors que le texte n'en disait rien. Objectif : 0."),
+    ("json_invalid", None, "JSON invalides", "count",
+     "Réponses de l'IA illisibles par le workflow. Objectif : 0."),
 ]
+SETTINGS_HELP = ("Température de l'IA (0 = réponses les plus constantes) et nombre de passages sur les 66 textes ; "
+                 "les chiffres affichés sont la moyenne des passages.")
+MEASURE_HELP = "Une colonne = une mesure, nommée d'après la version de la consigne de l'IA testée."
+HUMAN_HELP = ("Un membre de l'équipe noté comme s'il était l'IA, contre la réponse retenue par l'équipe "
+              "(moyenne des trois annotateurs) : le plafond réaliste.")
 SINGLE_FIELDS = ["preferred_mode", "complexity", "luck", "max_game_duration_min"]
 
 # Référence humaine : un annotateur noté comme s'il était l'IA, contre la vérité fusionnée.
@@ -99,10 +116,10 @@ def format_value(value, kind):
 def table_rows(measures):
     """Une ligne par champ : valeurs de chaque mesure, puis la référence humaine."""
     rows = []
-    for key, sub, label, kind in FIELD_ROWS:
+    for key, sub, label, kind, help_text in FIELD_ROWS:
         cells = [format_value(metric_value(m.metrics, key, sub), kind) for m in measures]
         human = HUMAN_REFERENCE.get(key)
-        rows.append({"label": label, "cells": cells, "human": format_value(human, kind) if human else "",
+        rows.append({"label": label, "help": help_text, "cells": cells, "human": format_value(human, kind) if human else "",
                      "main": key == "profiles_fully_correct"})
     return rows
 

@@ -44,21 +44,21 @@
   <table class="measures">
     <thead>
       <tr>
-        <th scope="col">Champ</th>
+        <th scope="col">Champ{% include "organizer/_help.html" with text=measure_help label="colonnes" tip_id="cols" %}</th>
         {% for m in measures %}<th scope="col" title="{{ m.file_name }}">{{ m.label }}<span class="meta">{{ m.measured_at|date:"d/m H:i" }}</span></th>{% endfor %}
-        <th scope="col" class="human-col">Humains</th>
+        <th scope="col" class="human-col">Humains{% include "organizer/_help.html" with text=human_help label="Humains" tip_id="human" %}</th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       <tr{% if row.main %} class="main"{% endif %}>
-        <th scope="row">{{ row.label }}</th>
+        <th scope="row">{{ row.label }}{% include "organizer/_help.html" with text=row.help label=row.label tip_id=forloop.counter %}</th>
         {% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
         <td class="human-col">{{ row.human }}</td>
       </tr>
       {% endfor %}
       <tr class="settings">
-        <th scope="row">Température · passages</th>
+        <th scope="row">Température · passages{% include "organizer/_help.html" with text=settings_help label="Température · passages" tip_id="settings" %}</th>
         {% for m in measures %}<td>t {{ m.temperature|default_if_none:"?" }}{% if m.json_schema %}, schéma{% endif %} · {{ m.runs }}×</td>{% endfor %}
         <td class="human-col"></td>
       </tr>
@@ -66,7 +66,7 @@
   </table>
   </div>
   {% for m in measures %}{% if m.note %}<p class="meta"><strong>{{ m.label }}</strong> : {{ m.note }}</p>{% endif %}{% endfor %}
-  <p class="meta">Exactitude : part des joueurs où la valeur est exacte. F1 : équilibre entre ce que l'IA trouve et ce qu'elle ajoute à tort. Humains : un annotateur noté comme s'il était l'IA (moyenne des trois, rapport de fusion du 14 déc.). Méthode complète : eval/README.md.</p>
+  <p class="meta">Survolez ou touchez le « i » d'un libellé pour son explication. Méthode complète : eval/README.md.</p>
 </section>
 {% else %}
 <div class="card empty">
