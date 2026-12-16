@@ -78,7 +78,7 @@ class PartyRequest(models.Model):
 
 class ExtractionMeasure(models.Model):
     """Une mesure E1 (fiabilité de l'extraction des profils), importée d'un fichier de
-    eval/extraction/resultats/ avec « python manage.py importer_mesures ». Page « Fiabilité »."""
+    eval/extraction/resultats/ avec « python manage.py import_measurements ». Page « Fiabilité »."""
 
     class GroundTruth(models.TextChoices):
         MERGED = "merged", "fusionnée (3 annotateurs, 14 déc.)"

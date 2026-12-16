@@ -8,7 +8,7 @@ un workflow n8n (IA + base de jeux Supabase) propose jusqu'à 3 soirées avec ho
 - **Archive** (réservée à l'équipe) : chaque demande et sa réponse (SQLite en local, Supabase en version hébergée),
   recherche par pseudo, jeu proposé ou mot d'un texte, filtres date et statut, pagination, relance ou annulation.
 - **Fiabilité** (réservée à l'équipe, `/fiabilite/`) : évolution de la mesure E1 (profils justes, détail par champ,
-  référence humaine), chargée avec `python manage.py importer_mesures` (voir `eval/README.md`).
+  référence humaine), chargée avec `python manage.py import_measurements` (voir `eval/README.md`).
 - **Workflow n8n** : 9 étapes (`n8n/`), l'IA extrait et rédige, Python note et planifie, aucun jeu inventé.
 - **Base de jeux** : 31 918 jeux BGG classés, filtres SQL + recherche sémantique (pgvector), scripts dans `rag/`.
 

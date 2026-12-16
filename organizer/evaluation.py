@@ -1,7 +1,7 @@
 """Page « Fiabilité de l'IA » : lecture des fichiers de mesure E1 et mise en forme pour l'affichage.
 
 Les fichiers viennent de eval/extraction/evaluer_extraction.py (dossier resultats/, ignoré par git).
-On les charge en base avec « python manage.py importer_mesures » (voir eval/README.md).
+On les charge en base avec « python manage.py import_measurements » (voir eval/README.md).
 """
 import json
 import re

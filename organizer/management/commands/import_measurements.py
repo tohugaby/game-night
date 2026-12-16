@@ -1,9 +1,9 @@
 """Charge les fichiers de mesure E1 (eval/extraction/resultats/*.json) dans la base du site.
 
 Exemples (depuis la racine du dépôt) :
-    python manage.py importer_mesures                                   # tout le dossier resultats/
-    python manage.py importer_mesures eval/extraction/resultats/2026-12-15_0251_t0.2.json --label "v2"
-    python manage.py importer_mesures fichier.json --label "Prompt d'origine" --note "ancienne vérité terrain"
+    python manage.py import_measurements                                   # tout le dossier resultats/
+    python manage.py import_measurements eval/extraction/resultats/2026-12-15_0251_t0.2.json --label "v2"
+    python manage.py import_measurements fichier.json --label "Prompt d'origine" --note "ancienne vérité terrain"
 
 Réimporter un fichier met ses chiffres à jour sans changer son libellé (sauf si --label est donné).
 """
