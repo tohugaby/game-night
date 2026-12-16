@@ -35,7 +35,7 @@ class ImportCommandTests(TestCase):
     def test_import_folder_then_label_then_reimport_keeps_label(self):
         result_file(self.folder, "2026-12-11_1000_t0.2.json", 0.58)
         path = result_file(self.folder, "2026-12-15_0251_t0.2.json", 0.773)
-        call_command("importer_mesures", self.folder, stdout=StringIO())
+        call_command("import_measurements", self.folder, stdout=StringIO())
         self.assertEqual(ExtractionMeasure.objects.count(), 2)
         old, new = ExtractionMeasure.objects.all()
         self.assertEqual(old.ground_truth, "old")  # avant la vérité terrain fusionnée du 14 déc.
@@ -43,8 +43,8 @@ class ImportCommandTests(TestCase):
         self.assertEqual(new.label, "15/12 02:51, t 0,2")
         self.assertEqual(timezone.localtime(new.measured_at).hour, 2)  # heure du nom de fichier, en heure de Paris
 
-        call_command("importer_mesures", str(path), "--label", "v2", "--note", "prompt actuel", stdout=StringIO())
-        call_command("importer_mesures", str(path), stdout=StringIO())
+        call_command("import_measurements", str(path), "--label", "v2", "--note", "prompt actuel", stdout=StringIO())
+        call_command("import_measurements", str(path), stdout=StringIO())
         new.refresh_from_db()
         self.assertEqual((new.label, new.note), ("v2", "prompt actuel"))
         self.assertEqual(ExtractionMeasure.objects.count(), 2)
@@ -52,7 +52,7 @@ class ImportCommandTests(TestCase):
     def test_skips_files_that_are_not_measures(self):
         (Path(self.folder) / "autre.json").write_text("{}", encoding="utf-8")
         err = StringIO()
-        call_command("importer_mesures", self.folder, stdout=StringIO(), stderr=err)
+        call_command("import_measurements", self.folder, stdout=StringIO(), stderr=err)
         self.assertIn("Ignoré", err.getvalue())
         self.assertFalse(ExtractionMeasure.objects.exists())
 
@@ -68,11 +68,11 @@ class ReliabilityPageTests(TestCase):
 
     def test_empty_then_chart_and_table(self):
         self.client.force_login(User.objects.create_user("tom"))
-        self.assertContains(self.client.get(self.url), "importer_mesures")
+        self.assertContains(self.client.get(self.url), "import_measurements")
         folder = tempfile.mkdtemp()
         result_file(folder, "2026-12-14_2300_t0.2.json", 0.672)
         result_file(folder, "2026-12-15_0251_t0.2.json", 0.773, per_run=(0.758, 0.788, 0.773))
-        call_command("importer_mesures", folder, stdout=StringIO())
+        call_command("import_measurements", folder, stdout=StringIO())
         response = self.client.get(self.url)
         self.assertContains(response, "<svg", html=False)
         self.assertContains(response, "67,2 %")

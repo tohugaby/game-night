@@ -6,7 +6,7 @@ Entre crochets : ce qu'on fait à l'écran. Le reste se lit tel quel.
 Avant la démo : lancer une soirée une fois sur le navigateur de la démo et cliquer « Autoriser » pour les notifications
 (sinon le navigateur pose la question en pleine démo). La notification « Votre soirée est prête » s'affichera alors
 pendant la partie 2, sur l'onglet n8n : c'est le signal pour passer à la partie 3.
-Être connecté (compte de l'équipe) et avoir chargé les mesures : `python manage.py importer_mesures`, puis un `--label` par fichier
+Être connecté (compte de l'équipe) et avoir chargé les mesures : `python manage.py import_measurements`, puis un `--label` par fichier
 (« Prompt d'origine », « v1 », « v2 »…), pour que la page Fiabilité montre la courbe.
 
 Déroulé : on lance la soirée sur le site, on présente le workflow n8n pendant la préparation,

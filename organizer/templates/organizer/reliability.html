@@ -71,7 +71,7 @@
 {% else %}
 <div class="card empty">
   <p>Aucune mesure chargée pour l'instant.</p>
-  <p class="meta">Depuis la racine du dépôt : <code>python manage.py importer_mesures</code> charge tout le dossier <code>eval/extraction/resultats/</code>, puis <code>python manage.py importer_mesures &lt;fichier&gt; --label "v2"</code> donne un nom à une mesure.</p>
+  <p class="meta">Depuis la racine du dépôt : <code>python manage.py import_measurements</code> charge tout le dossier <code>eval/extraction/resultats/</code>, puis <code>python manage.py import_measurements &lt;fichier&gt; --label "v2"</code> donne un nom à une mesure.</p>
 </div>
 {% endif %}
 {% endblock %}
