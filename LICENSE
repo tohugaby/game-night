@@ -1,0 +1,92 @@
+Game Night — Licence propriétaire / Proprietary License
+Copyright (c) 2026 Tom (GitHub : tohugaby). Tous droits réservés. All rights reserved.
+
+English version below.
+
+=====================================================================
+FRANÇAIS
+=====================================================================
+
+1. Titulaire des droits
+   Le code source, la documentation, les prompts, les workflows n8n, les
+   scripts SQL et Python, les images et tous les autres fichiers de ce dépôt
+   (« le Logiciel ») sont la propriété de Tom (GitHub : tohugaby).
+   Tous droits réservés.
+
+2. Consultation uniquement
+   Le Logiciel est rendu public dans le seul but d'être consulté (lecture du
+   code, présentation du projet de fin de formation Jedha AI Essentials).
+   La publication du dépôt ne vaut pas licence et ne confère aucun droit
+   d'utilisation.
+
+3. Interdictions
+   Sauf autorisation écrite et préalable du titulaire des droits, il est
+   interdit de :
+   - copier ou reproduire tout ou partie du Logiciel ;
+   - le modifier, l'adapter, le traduire ou créer des œuvres dérivées ;
+   - le redistribuer, le publier, le vendre, le louer ou le sous-licencier ;
+   - l'exécuter, l'héberger ou le mettre à disposition comme service ;
+   - en faire un usage commercial, de quelque nature que ce soit.
+
+4. Fork sur GitHub
+   Les conditions d'utilisation de GitHub permettent techniquement de
+   « forker » un dépôt public et de le consulter sur la plateforme. Un fork
+   ne confère aucun droit de réutilisation : les interdictions de l'article 3
+   s'appliquent pleinement à toute copie, y compris un fork.
+
+5. Contributions
+   Seules les personnes explicitement invitées comme collaborateurs du dépôt
+   par le titulaire des droits peuvent y contribuer. Toute autre pull
+   request, issue ou proposition de modification pourra être fermée sans
+   examen. Voir CONTRIBUTING.md.
+
+6. Absence de garantie
+   Le Logiciel est fourni « en l'état », sans aucune garantie, expresse ou
+   implicite. Le titulaire des droits ne pourra être tenu responsable
+   d'aucun dommage lié à sa consultation.
+
+7. Contact
+   Pour toute demande d'autorisation, contacter tohugaby via GitHub.
+
+=====================================================================
+ENGLISH
+=====================================================================
+
+1. Copyright holder
+   The source code, documentation, prompts, n8n workflows, SQL and Python
+   scripts, images and every other file in this repository ("the Software")
+   are the property of Tom (GitHub: tohugaby). All rights reserved.
+
+2. Viewing only
+   The Software is made public solely so that it can be viewed (reading the
+   code, presenting the Jedha AI Essentials final project). Publishing the
+   repository does not grant a license or any right of use.
+
+3. Restrictions
+   Without the prior written permission of the copyright holder, you may not:
+   - copy or reproduce the Software, in whole or in part;
+   - modify, adapt, translate it or create derivative works;
+   - redistribute, publish, sell, rent or sublicense it;
+   - run, host or make it available as a service;
+   - use it for any commercial purpose whatsoever.
+
+4. Forks on GitHub
+   GitHub's Terms of Service technically allow users to fork a public
+   repository and view it on the platform. A fork grants no right of reuse:
+   the restrictions in section 3 fully apply to any copy, including a fork.
+
+5. Contributions
+   Only people explicitly invited as collaborators on this repository by the
+   copyright holder may contribute. Any other pull request, issue or change
+   proposal may be closed without review. See CONTRIBUTING.md.
+
+6. No warranty
+   The Software is provided "as is", without warranty of any kind, express or
+   implied. The copyright holder shall not be liable for any damage arising
+   from viewing it.
+
+7. Contact
+   To request permission, contact tohugaby through GitHub.
+
+In case of discrepancy between the two versions, the French version prevails.
+En cas de divergence entre les deux versions, la version française prévaut.

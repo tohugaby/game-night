@@ -193,3 +193,9 @@ code HTTP 500), qui renvoie :
 Le site passe la soirée « En erreur » tout de suite et affiche
 « Le workflow a échoué à l'étape « 3c. Recherche des jeux » : … », au lieu d'attendre `N8N_TIMEOUT_SECONDS`.
 Le même JSON avec un code 200 est aussi reconnu, ainsi que l'erreur générique de n8n (`{"message": "..."}`).
+
+## Licence / License
+
+Copyright (c) 2026 Tom (tohugaby). Tous droits réservés / All rights reserved.
+Code publié pour consultation uniquement : voir [LICENSE](LICENSE) et [CONTRIBUTING.md](CONTRIBUTING.md).
+Code published for viewing only: see [LICENSE](LICENSE) and [CONTRIBUTING.md](CONTRIBUTING.md).
